@@ -1,0 +1,14 @@
+{
+  "agent:b1-mwsub5yh": 3,
+  "agent:b2-mwsub5yh": 5,
+  "agent:impl-msn-1795412609008-aj1q": 5,
+  "agent:qa-msn-1795412609008-aj1q": 5,
+  "agent:rev-msn-1795412609008-aj1q": 5,
+  "machine:control-plane": 6,
+  "agent:b1-mwsucp9q": 3,
+  "agent:b2-mwsucp9q": 5,
+  "agent:impl-msn-1795412680548-6bi0": 5,
+  "agent:qa-msn-1795412680548-6bi0": 5,
+  "agent:rev-msn-1795412680548-6bi0": 5,
+  "operator:root-admin": 1
+}

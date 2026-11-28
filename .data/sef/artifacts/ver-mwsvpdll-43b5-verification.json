@@ -1,0 +1,21 @@
+{
+  "runId": "ver-mwsvpdll-43b5",
+  "timestamp": "2026-11-23T06:22:33.583Z",
+  "overallOk": true,
+  "checks": [
+    {
+      "check": "tsc",
+      "ok": true,
+      "exitCode": 0,
+      "durationMs": 1868,
+      "output": "tsc passed (exit 0)."
+    },
+    {
+      "check": "build",
+      "ok": true,
+      "exitCode": 0,
+      "durationMs": 1802,
+      "output": "vite v8.3.8 building client environment for production...\ntransforming...\n✓ 1676 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   1.38 kB │ gzip:   0.60 kB\ndist/assets/index-Bcx6o6p7.css   52.08 kB │ gzip:   8.59 kB\ndist/assets/index-DK1MU3mo.js   724.54 kB │ gzip: 180.62 kB\n\n✓ built in 1.22s\n\n(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:\n  - `__dirname` (vite.config.ts:22:40). Use `import.meta.dirname` instead\nSet `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit."
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+[
+  {
+    "modelId": "gemini-4-hydrogen",
+    "provider": "google-genai",
+    "displayName": "Gemini 4 Hydrogen",
+    "lifecycleState": "supported",
+    "modalities": [
+      "text",
+      "code",
+      "tools"
+    ],
+    "contextWindow": 1000000,
+    "supportsTools": true,
+    "supportsStreaming": true,
+    "costPer1MTokensUsd": 0.15,
+    "rateLimitRpm": 1000,
+    "reliabilityScore": 0.99,
+    "lastHealthCheckAt": "2026-11-23T05:44:43.147Z",
+    "lastError": "GEMINI_API_KEY missing in server environment; cannot authenticate."
+  },
+  {
+    "modelId": "gemini-4-neon",
+    "provider": "google-genai",
+    "displayName": "Gemini 4 Neon",
+    "lifecycleState": "supported",
+    "modalities": [
+      "text",
+      "code",
+      "deep-reasoning",
+      "tools"
+    ],
+    "contextWindow": 1000000,
+    "supportsTools": true,
+    "supportsStreaming": true,
+    "costPer1MTokensUsd": 1.25,
+    "rateLimitRpm": 360,
+    "reliabilityScore": 0.99,
+    "lastHealthCheckAt": null,
+    "lastError": "GEMINI_API_KEY not configured in runtime environment"
+  },
+  {
+    "modelId": "local-openai-compatible",
+    "provider": "openai-compatible-local",
+    "displayName": "Local OpenAI-Compatible Inference Endpoint (Ollama / llama.cpp)",
+    "lifecycleState": "configured",
+    "modalities": [
+      "text",
+      "code"
+    ],
+    "contextWindow": 32768,
+    "supportsTools": false,
+    "supportsStreaming": true,
+    "costPer1MTokensUsd": 0,
+    "rateLimitRpm": null,
+    "reliabilityScore": 0.85,
+    "lastHealthCheckAt": "2026-11-23T05:44:43.147Z",
+    "lastError": "Local inference endpoint unreachable (http://127.0.0.1:11434): fetch failed",
+    "endpointUrl": "http://127.0.0.1:11434"
+  },
+  {
+    "modelId": "deterministic-big5-coordinator",
+    "provider": "deterministic-big5",
+    "displayName": "Deterministic BIG5 & AST Control Plane Engine (Zero-LLM-Token)",
+    "lifecycleState": "operational",
+    "modalities": [
+      "control-plane",
+      "ast",
+      "ed25519-verification"
+    ],
+    "contextWindow": 0,
+    "supportsTools": true,
+    "supportsStreaming": false,
+    "costPer1MTokensUsd": 0,
+    "rateLimitRpm": null,
+    "reliabilityScore": 1,
+    "lastHealthCheckAt": "2026-11-23T05:44:43.146Z",
+    "lastError": null
+  }
+]

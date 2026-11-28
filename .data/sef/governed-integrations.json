@@ -1,0 +1,39 @@
+[
+  {
+    "integrationId": "mcp-test-mwsucp9q",
+    "kind": "MCP",
+    "name": "Test MCP Tool Server",
+    "endpoint": "https://mcp.example.invalid/sse",
+    "version": "1.0.0",
+    "authType": "BEARER_ENV",
+    "permissions": [
+      "READ_DOCS"
+    ],
+    "toolScopes": [
+      "docs:read"
+    ],
+    "resourceLimits": {
+      "timeoutMs": 5000,
+      "maxPayloadBytes": 262144
+    },
+    "schemaValidated": true,
+    "trusted": false,
+    "revoked": true,
+    "lastHealthCheckAt": null,
+    "healthStatus": "REVOKED",
+    "auditHistory": [
+      {
+        "timestamp": "2026-11-23T05:44:43.162Z",
+        "actor": "operator",
+        "action": "REGISTERED_UNTRUSTED",
+        "detail": "Registered MCP integration v1.0.0; awaiting explicit trust approval."
+      },
+      {
+        "timestamp": "2026-11-23T05:44:43.162Z",
+        "actor": "operator",
+        "action": "REVOKED",
+        "detail": "Integration access revoked."
+      }
+    ]
+  }
+]

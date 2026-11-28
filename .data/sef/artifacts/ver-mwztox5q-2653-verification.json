@@ -1,0 +1,14 @@
+{
+  "runId": "ver-mwztox5q-2653",
+  "timestamp": "2026-11-28T03:00:37.530Z",
+  "overallOk": true,
+  "checks": [
+    {
+      "check": "tsc",
+      "ok": true,
+      "exitCode": 0,
+      "durationMs": 4924,
+      "output": "tsc passed (exit 0)."
+    }
+  ]
+}

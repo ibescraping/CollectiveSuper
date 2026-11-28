@@ -1,0 +1,14 @@
+{
+  "runId": "ver-mwsvpc2x-7c10",
+  "timestamp": "2026-11-23T06:22:29.701Z",
+  "overallOk": true,
+  "checks": [
+    {
+      "check": "tsc",
+      "ok": true,
+      "exitCode": 0,
+      "durationMs": 1755,
+      "output": "tsc passed (exit 0)."
+    }
+  ]
+}

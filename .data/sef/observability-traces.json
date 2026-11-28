@@ -1,0 +1,2071 @@
+[
+  {
+    "traceId": "6d7d72b2e81ef5b27fd2cef88db15f5e",
+    "spanId": "afec5361f8e7ee9c",
+    "timestamp": "2026-11-23T05:43:27.217Z",
+    "name": "big5.identity.enrolled",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "system-bootstrap",
+      "agent": "none",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "inc-3050",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_ENROLL"
+    },
+    "attributes": {
+      "identityId": "operator:root-admin",
+      "kind": "operator",
+      "keyId": "[REDACTED]"
+    },
+    "redactedFields": [
+      "keyId"
+    ]
+  },
+  {
+    "traceId": "92c1429114a316f3634e9460c22cfc20",
+    "spanId": "12577236465eb4fa",
+    "timestamp": "2026-11-23T05:43:27.220Z",
+    "name": "big5.identity.enrolled",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "system-bootstrap",
+      "agent": "none",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "inc-3050",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_ENROLL"
+    },
+    "attributes": {
+      "identityId": "machine:control-plane",
+      "kind": "machine",
+      "keyId": "[REDACTED]"
+    },
+    "redactedFields": [
+      "keyId"
+    ]
+  },
+  {
+    "traceId": "a4049d1828a50c4ed6808514aa375393",
+    "spanId": "9300e024f5677117",
+    "timestamp": "2026-11-23T05:43:27.238Z",
+    "name": "big5.identity.enrolled",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "none",
+      "machine": "machine:gce-test-mwsub5yh",
+      "runtimeIncarnation": "inc-mwsub5z8",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_ENROLL"
+    },
+    "attributes": {
+      "identityId": "machine:gce-test-mwsub5yh",
+      "kind": "machine",
+      "keyId": "[REDACTED]"
+    },
+    "redactedFields": [
+      "keyId"
+    ]
+  },
+  {
+    "traceId": "270ffe7da329bdd55a3fa3d8da02135d",
+    "spanId": "ef644d32cdd61ba8",
+    "timestamp": "2026-11-23T05:43:27.295Z",
+    "name": "big5.identity.revoked",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "none",
+      "machine": "machine:gce-test-mwsub5yh",
+      "runtimeIncarnation": "inc-mwsub5z8",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_REVOKE"
+    },
+    "attributes": {
+      "identityId": "machine:gce-test-mwsub5yh",
+      "reason": "Acceptance test cleanup"
+    },
+    "redactedFields": []
+  },
+  {
+    "traceId": "54814f1e6679724decd8d029d6a4a28f",
+    "spanId": "fe3364cf70ca8a74",
+    "timestamp": "2026-11-23T05:43:27.297Z",
+    "name": "big5.identity.enrolled",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "agent:b1-mwsub5yh",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub60w-yzqy",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_ENROLL"
+    },
+    "attributes": {
+      "identityId": "agent:b1-mwsub5yh",
+      "kind": "agent",
+      "keyId": "[REDACTED]"
+    },
+    "redactedFields": [
+      "keyId"
+    ]
+  },
+  {
+    "traceId": "4ea9bfd16dde22f8f2933df89768d64f",
+    "spanId": "ae50e018e3006522",
+    "timestamp": "2026-11-23T05:43:27.299Z",
+    "name": "big5.identity.enrolled",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "agent:b2-mwsub5yh",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub60y-rm25",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_ENROLL"
+    },
+    "attributes": {
+      "identityId": "agent:b2-mwsub5yh",
+      "kind": "agent",
+      "keyId": "[REDACTED]"
+    },
+    "redactedFields": [
+      "keyId"
+    ]
+  },
+  {
+    "traceId": "47848cd8e7ccd03dabfd568e01402f4d",
+    "spanId": "91b5c84332230c04",
+    "timestamp": "2026-11-23T05:43:27.858Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:b1-mwsub5yh",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub60w-yzqy",
+      "mission": "corr-a807554d-c05",
+      "workspace": "/app/applet",
+      "permissionGrant": "AGENT_ANNOUNCE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "CAPABILITY_ANNOUNCE",
+      "sequence": 1,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "7656d8826c4f6e714abeeae4dc477b4e",
+    "spanId": "b714fcc696175ee8",
+    "timestamp": "2026-11-23T05:43:28.353Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:b2-mwsub5yh",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub60y-rm25",
+      "mission": "corr-f9af4837-398",
+      "workspace": "/app/applet",
+      "permissionGrant": "AGENT_ANNOUNCE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "CAPABILITY_ANNOUNCE",
+      "sequence": 1,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "d49c17470e66cf6ff8d7ab0dca0f7f7f",
+    "spanId": "e98122ec954075c8",
+    "timestamp": "2026-11-23T05:43:28.383Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:b1-mwsub5yh",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub60w-yzqy",
+      "mission": "corr-80958211-52d",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "agent:b2-mwsub5yh",
+      "messageType": "TASK_OFFER",
+      "sequence": 2,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "ae0d8b23fc3514566f431be9e645fe35",
+    "spanId": "7c64e8725f280ec1",
+    "timestamp": "2026-11-23T05:43:28.386Z",
+    "name": "big5.message.rejected",
+    "kind": "INTERNAL",
+    "status": "ERROR",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:b1-mwsub5yh",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub60w-yzqy",
+      "mission": "corr-80958211-52d",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "code": "REPLAY_IDEMPOTENCY",
+      "messageType": "TASK_OFFER",
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "04e0ae47808752d32597d7193857691a",
+    "spanId": "e074093b76bace3e",
+    "timestamp": "2026-11-23T05:43:28.399Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:b2-mwsub5yh",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub60y-rm25",
+      "mission": "msn-b-mwsub5yh",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "TASK_ACCEPT",
+      "sequence": 2,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "edc9a0dad72f2f90244850bee8afc39b",
+    "spanId": "7ddac77ebaf8e593",
+    "timestamp": "2026-11-23T05:43:28.404Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:b2-mwsub5yh",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub60y-rm25",
+      "mission": "msn-b-mwsub5yh",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "PROGRESS_REPORT",
+      "sequence": 3,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "001876b01d47eed1d5e7b65fd1e472a1",
+    "spanId": "b09890fa0d29f37a",
+    "timestamp": "2026-11-23T05:43:28.486Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:b2-mwsub5yh",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub60y-rm25",
+      "mission": "msn-b-mwsub5yh",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "ARTIFACT_TRANSFER",
+      "sequence": 4,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "862d0f94770898503ba0bde0def9ab4a",
+    "spanId": "3add08c916806168",
+    "timestamp": "2026-11-23T05:43:28.493Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:b2-mwsub5yh",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub60y-rm25",
+      "mission": "msn-b-mwsub5yh",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "RESULT_SUBMIT",
+      "sequence": 5,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "bb491ebbd6ec27b2665f1eb44732a1c0",
+    "spanId": "8b22eb04a6a5d100",
+    "timestamp": "2026-11-23T05:43:28.976Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:b1-mwsub5yh",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub60w-yzqy",
+      "mission": "corr-52b55f18-f2a",
+      "workspace": "/app/applet",
+      "permissionGrant": "AGENT_ANNOUNCE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "CAPABILITY_ANNOUNCE",
+      "sequence": 3,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "3ace2f5f14d92cd7ec1e5544338f4f8c",
+    "spanId": "40063d5406fbd65a",
+    "timestamp": "2026-11-23T05:43:29.002Z",
+    "name": "big5.identity.revoked",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "agent:b1-mwsub5yh",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub60w-yzqy",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_REVOKE"
+    },
+    "attributes": {
+      "identityId": "agent:b1-mwsub5yh",
+      "reason": "Milestone B revocation test"
+    },
+    "redactedFields": []
+  },
+  {
+    "traceId": "f39bf8a1ae7ad70870fed7be4f0f0ab4",
+    "spanId": "d45629d662b4d8e3",
+    "timestamp": "2026-11-23T05:43:29.004Z",
+    "name": "big5.identity.revoked",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "agent:b1-mwsub5yh",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub60w-yzqy",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_REVOKE"
+    },
+    "attributes": {
+      "identityId": "agent:b1-mwsub5yh",
+      "reason": "Agent revoked via workforce manager"
+    },
+    "redactedFields": []
+  },
+  {
+    "traceId": "b0bb8f04b831cd88d7f99b88b2031a14",
+    "spanId": "723a24903a32ffab",
+    "timestamp": "2026-11-23T05:43:29.005Z",
+    "name": "big5.identity.revoked",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "agent:b2-mwsub5yh",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub60y-rm25",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_REVOKE"
+    },
+    "attributes": {
+      "identityId": "agent:b2-mwsub5yh",
+      "reason": "Agent revoked via workforce manager"
+    },
+    "redactedFields": []
+  },
+  {
+    "traceId": "18f26cd03122ad4b0e1aab2f47f8a63f",
+    "spanId": "05ee8af0b7a593d6",
+    "timestamp": "2026-11-23T05:43:29.283Z",
+    "name": "big5.identity.enrolled",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "agent:impl-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub7k2-qttw",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_ENROLL"
+    },
+    "attributes": {
+      "identityId": "agent:impl-msn-1795412609008-aj1q",
+      "kind": "agent",
+      "keyId": "[REDACTED]"
+    },
+    "redactedFields": [
+      "keyId"
+    ]
+  },
+  {
+    "traceId": "653d279cf1193da26f4a09494104c4bc",
+    "spanId": "f672b9c9c1a509f1",
+    "timestamp": "2026-11-23T05:43:29.286Z",
+    "name": "big5.identity.enrolled",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "agent:qa-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub7k5-67cc",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_ENROLL"
+    },
+    "attributes": {
+      "identityId": "agent:qa-msn-1795412609008-aj1q",
+      "kind": "agent",
+      "keyId": "[REDACTED]"
+    },
+    "redactedFields": [
+      "keyId"
+    ]
+  },
+  {
+    "traceId": "21a10b1989db3ab50a66144d6e5db04a",
+    "spanId": "f6ebe48683f6ca5d",
+    "timestamp": "2026-11-23T05:43:29.288Z",
+    "name": "big5.identity.enrolled",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "agent:rev-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub7k7-6gq3",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_ENROLL"
+    },
+    "attributes": {
+      "identityId": "agent:rev-msn-1795412609008-aj1q",
+      "kind": "agent",
+      "keyId": "[REDACTED]"
+    },
+    "redactedFields": [
+      "keyId"
+    ]
+  },
+  {
+    "traceId": "f127599c84f8d669def429263da6444f",
+    "spanId": "a45a701da835fb9a",
+    "timestamp": "2026-11-23T05:43:29.737Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:impl-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub7k2-qttw",
+      "mission": "corr-9039b110-ae3",
+      "workspace": "/app/applet",
+      "permissionGrant": "AGENT_ANNOUNCE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "CAPABILITY_ANNOUNCE",
+      "sequence": 1,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "b224c8f0faec47755ae576030794dc78",
+    "spanId": "9db7e27b459d3505",
+    "timestamp": "2026-11-23T05:43:30.171Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:qa-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub7k5-67cc",
+      "mission": "corr-cc9544f8-dc1",
+      "workspace": "/app/applet",
+      "permissionGrant": "AGENT_ANNOUNCE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "CAPABILITY_ANNOUNCE",
+      "sequence": 1,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "b10364aa367b1a537fc6b9245f63f4e8",
+    "spanId": "bad653aa4098469d",
+    "timestamp": "2026-11-23T05:43:30.679Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:rev-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub7k7-6gq3",
+      "mission": "corr-337b5b96-f84",
+      "workspace": "/app/applet",
+      "permissionGrant": "AGENT_ANNOUNCE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "CAPABILITY_ANNOUNCE",
+      "sequence": 1,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "789e2b01f029c1f2e6545b897c374241",
+    "spanId": "8a3b3a66aa7424b8",
+    "timestamp": "2026-11-23T05:43:30.714Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "machine:control-plane",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "inc-3050",
+      "mission": "msn-1795412609008-aj1q",
+      "workspace": "/app/applet",
+      "permissionGrant": "CONTROL_PLANE_DISPATCH"
+    },
+    "attributes": {
+      "recipientId": "agent:impl-msn-1795412609008-aj1q",
+      "messageType": "TASK_OFFER",
+      "sequence": 1,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "e9e3880d28a3920098d270c9fb7ec21a",
+    "spanId": "d992f10ff385a13c",
+    "timestamp": "2026-11-23T05:43:30.719Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "machine:control-plane",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "inc-3050",
+      "mission": "msn-1795412609008-aj1q",
+      "workspace": "/app/applet",
+      "permissionGrant": "CONTROL_PLANE_DISPATCH"
+    },
+    "attributes": {
+      "recipientId": "agent:qa-msn-1795412609008-aj1q",
+      "messageType": "TASK_OFFER",
+      "sequence": 2,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "e6b71bae0a89c33eef64094278245530",
+    "spanId": "b6ad58ef0a620dca",
+    "timestamp": "2026-11-23T05:43:30.724Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "machine:control-plane",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "inc-3050",
+      "mission": "msn-1795412609008-aj1q",
+      "workspace": "/app/applet",
+      "permissionGrant": "CONTROL_PLANE_DISPATCH"
+    },
+    "attributes": {
+      "recipientId": "agent:rev-msn-1795412609008-aj1q",
+      "messageType": "TASK_OFFER",
+      "sequence": 3,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "536c66e12acc9f3215759b29067f8721",
+    "spanId": "df984c85e2b35571",
+    "timestamp": "2026-11-23T05:43:30.750Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:impl-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub7k2-qttw",
+      "mission": "msn-1795412609008-aj1q",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "TASK_ACCEPT",
+      "sequence": 2,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "2798cc83f353af13aff82b152f992c76",
+    "spanId": "3d8a7f9556e3abc4",
+    "timestamp": "2026-11-23T05:43:30.761Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:impl-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub7k2-qttw",
+      "mission": "msn-1795412609008-aj1q",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "PROGRESS_REPORT",
+      "sequence": 3,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "78731ed842b33801cc5c7d7385907056",
+    "spanId": "e4b3a7d8cfef517d",
+    "timestamp": "2026-11-23T05:43:30.766Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:impl-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub7k2-qttw",
+      "mission": "msn-1795412609008-aj1q",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "ARTIFACT_TRANSFER",
+      "sequence": 4,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "612bf54fdcfece34b4cfab0ba44695dd",
+    "spanId": "673aff8c5c8e6030",
+    "timestamp": "2026-11-23T05:43:30.771Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:impl-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub7k2-qttw",
+      "mission": "msn-1795412609008-aj1q",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "RESULT_SUBMIT",
+      "sequence": 5,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "b25b2cc21e2fe8a352b68779631bef18",
+    "spanId": "da3fb8ac088ff9d4",
+    "timestamp": "2026-11-23T05:43:30.787Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:qa-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub7k5-67cc",
+      "mission": "msn-1795412609008-aj1q",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "TASK_ACCEPT",
+      "sequence": 2,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "121a805ff8f20210b88a12cd0a75cffe",
+    "spanId": "a3b3b14397f591e8",
+    "timestamp": "2026-11-23T05:43:30.794Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:qa-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub7k5-67cc",
+      "mission": "msn-1795412609008-aj1q",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "PROGRESS_REPORT",
+      "sequence": 3,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "ab5e5db05b77c3960b2d035b3f96ffa0",
+    "spanId": "24b01e6cc4afe3a5",
+    "timestamp": "2026-11-23T05:43:30.896Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:qa-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub7k5-67cc",
+      "mission": "msn-1795412609008-aj1q",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "ARTIFACT_TRANSFER",
+      "sequence": 4,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "30504f46454b3c3a8a1aca0c510d919f",
+    "spanId": "6987efe0432f02c0",
+    "timestamp": "2026-11-23T05:43:30.901Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:qa-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub7k5-67cc",
+      "mission": "msn-1795412609008-aj1q",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "RESULT_SUBMIT",
+      "sequence": 5,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "1ca8ecbcad276bc7057def8ff3723cd0",
+    "spanId": "5b713cf708aa85fe",
+    "timestamp": "2026-11-23T05:43:30.919Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:rev-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub7k7-6gq3",
+      "mission": "msn-1795412609008-aj1q",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "TASK_ACCEPT",
+      "sequence": 2,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "587cdf81551ad27cb95472157995d016",
+    "spanId": "5eb6c72d50d0de12",
+    "timestamp": "2026-11-23T05:43:30.927Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:rev-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub7k7-6gq3",
+      "mission": "msn-1795412609008-aj1q",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "PROGRESS_REPORT",
+      "sequence": 3,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "1a6e58eb507ba17a6d4fee7129bf6496",
+    "spanId": "dfa504ce6beef232",
+    "timestamp": "2026-11-23T05:43:30.932Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:rev-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub7k7-6gq3",
+      "mission": "msn-1795412609008-aj1q",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "ARTIFACT_TRANSFER",
+      "sequence": 4,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "95f5b8b3e8eb5ba3932e81769632be85",
+    "spanId": "a1c7bd85cb05ae27",
+    "timestamp": "2026-11-23T05:43:30.941Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:rev-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsub7k7-6gq3",
+      "mission": "msn-1795412609008-aj1q",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "RESULT_SUBMIT",
+      "sequence": 5,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "f859c0be27750da9f79d8aa49d94b7b0",
+    "spanId": "671dbe107bc072d0",
+    "timestamp": "2026-11-23T05:43:30.954Z",
+    "name": "sef.factory.multi_agent_mission_completed",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator:root-admin",
+      "agent": "agent:impl-msn-1795412609008-aj1q,agent:qa-msn-1795412609008-aj1q,agent:rev-msn-1795412609008-aj1q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "inc-3050",
+      "mission": "msn-1795412609008-aj1q",
+      "workspace": "/app/applet/.data/sef/worktrees/wt-msn-1795412609008-aj1q",
+      "permissionGrant": "AUTONOMY_NORMAL"
+    },
+    "attributes": {
+      "releaseManifestSha256": "a24fb711846068668a417430e07cbb8f9a53dfbcf1a6f5d86d189b6d8c6f75b9",
+      "rollbackRef": "caeddb2afe3eff04d27f5145eb7faa983205521c",
+      "reviewApproved": true
+    },
+    "redactedFields": []
+  },
+  {
+    "traceId": "6054e5fa0368cdc370931b54e80e8988",
+    "spanId": "2a3fc738ac855b64",
+    "timestamp": "2026-11-23T05:44:38.915Z",
+    "name": "big5.identity.enrolled",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "none",
+      "machine": "machine:gce-test-mwsucp9q",
+      "runtimeIncarnation": "inc-mwsucpa6",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_ENROLL"
+    },
+    "attributes": {
+      "identityId": "machine:gce-test-mwsucp9q",
+      "kind": "machine",
+      "keyId": "[REDACTED]"
+    },
+    "redactedFields": [
+      "keyId"
+    ]
+  },
+  {
+    "traceId": "c37f4459e92751a7abb8279d9d4ec247",
+    "spanId": "d1572a4dd9935ace",
+    "timestamp": "2026-11-23T05:44:38.974Z",
+    "name": "big5.identity.revoked",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "none",
+      "machine": "machine:gce-test-mwsucp9q",
+      "runtimeIncarnation": "inc-mwsucpa6",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_REVOKE"
+    },
+    "attributes": {
+      "identityId": "machine:gce-test-mwsucp9q",
+      "reason": "Acceptance test cleanup"
+    },
+    "redactedFields": []
+  },
+  {
+    "traceId": "f2af6282f554a4f8d78cbfda0610d0f2",
+    "spanId": "07feab5c56f107c4",
+    "timestamp": "2026-11-23T05:44:38.977Z",
+    "name": "big5.identity.enrolled",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "agent:b1-mwsucp9q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucpc0-1r1y",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_ENROLL"
+    },
+    "attributes": {
+      "identityId": "agent:b1-mwsucp9q",
+      "kind": "agent",
+      "keyId": "[REDACTED]"
+    },
+    "redactedFields": [
+      "keyId"
+    ]
+  },
+  {
+    "traceId": "69765438134cf4be222dac2c15623d3c",
+    "spanId": "c3b17cd9994295f3",
+    "timestamp": "2026-11-23T05:44:38.980Z",
+    "name": "big5.identity.enrolled",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "agent:b2-mwsucp9q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucpc3-ixnv",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_ENROLL"
+    },
+    "attributes": {
+      "identityId": "agent:b2-mwsucp9q",
+      "kind": "agent",
+      "keyId": "[REDACTED]"
+    },
+    "redactedFields": [
+      "keyId"
+    ]
+  },
+  {
+    "traceId": "f62733a85d7b3f36a01da010b4d632f3",
+    "spanId": "3b1f9b681dd78deb",
+    "timestamp": "2026-11-23T05:44:39.404Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:b1-mwsucp9q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucpc0-1r1y",
+      "mission": "corr-e3a1ad23-fa9",
+      "workspace": "/app/applet",
+      "permissionGrant": "AGENT_ANNOUNCE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "CAPABILITY_ANNOUNCE",
+      "sequence": 1,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "cd343fb745dd9f4bbd55b03f6f8af097",
+    "spanId": "62de3555ef6690a4",
+    "timestamp": "2026-11-23T05:44:39.886Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:b2-mwsucp9q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucpc3-ixnv",
+      "mission": "corr-b374a19e-1ef",
+      "workspace": "/app/applet",
+      "permissionGrant": "AGENT_ANNOUNCE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "CAPABILITY_ANNOUNCE",
+      "sequence": 1,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "33fda41bc0cd29814020ae9c1e77a4ea",
+    "spanId": "e117ec7249044800",
+    "timestamp": "2026-11-23T05:44:39.919Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:b1-mwsucp9q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucpc0-1r1y",
+      "mission": "corr-8102739e-8ab",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "agent:b2-mwsucp9q",
+      "messageType": "TASK_OFFER",
+      "sequence": 2,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "838d1ee378bfb7ea70e415be50320b40",
+    "spanId": "7a7d3ef7b1295761",
+    "timestamp": "2026-11-23T05:44:39.923Z",
+    "name": "big5.message.rejected",
+    "kind": "INTERNAL",
+    "status": "ERROR",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:b1-mwsucp9q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucpc0-1r1y",
+      "mission": "corr-8102739e-8ab",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "code": "REPLAY_IDEMPOTENCY",
+      "messageType": "TASK_OFFER",
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "74cb7da0565d0154b36ec66a862511a3",
+    "spanId": "28e258636a1ea973",
+    "timestamp": "2026-11-23T05:44:39.938Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:b2-mwsucp9q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucpc3-ixnv",
+      "mission": "msn-b-mwsucp9q",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "TASK_ACCEPT",
+      "sequence": 2,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "1dca9123cb08f6306b2d29e78257afd6",
+    "spanId": "fe4d3f5b282c2ae9",
+    "timestamp": "2026-11-23T05:44:39.947Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:b2-mwsucp9q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucpc3-ixnv",
+      "mission": "msn-b-mwsucp9q",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "PROGRESS_REPORT",
+      "sequence": 3,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "1cdcb809b93292a7426c1b99222dbf6d",
+    "spanId": "f145c280ea9ff436",
+    "timestamp": "2026-11-23T05:44:40.030Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:b2-mwsucp9q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucpc3-ixnv",
+      "mission": "msn-b-mwsucp9q",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "ARTIFACT_TRANSFER",
+      "sequence": 4,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "d27a47c1f8246f2cb385a015fb76045a",
+    "spanId": "96eddfb3541308fe",
+    "timestamp": "2026-11-23T05:44:40.037Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:b2-mwsucp9q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucpc3-ixnv",
+      "mission": "msn-b-mwsucp9q",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "RESULT_SUBMIT",
+      "sequence": 5,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "564c3fadadb970cf88e286e57348acbc",
+    "spanId": "25be16f347403a1f",
+    "timestamp": "2026-11-23T05:44:40.507Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:b1-mwsucp9q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucpc0-1r1y",
+      "mission": "corr-3b319b4b-fc5",
+      "workspace": "/app/applet",
+      "permissionGrant": "AGENT_ANNOUNCE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "CAPABILITY_ANNOUNCE",
+      "sequence": 3,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "5b2a43a0c191931eaecde8a0fe107ad3",
+    "spanId": "1f7a507675e7a058",
+    "timestamp": "2026-11-23T05:44:40.540Z",
+    "name": "big5.identity.revoked",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "agent:b1-mwsucp9q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucpc0-1r1y",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_REVOKE"
+    },
+    "attributes": {
+      "identityId": "agent:b1-mwsucp9q",
+      "reason": "Milestone B revocation test"
+    },
+    "redactedFields": []
+  },
+  {
+    "traceId": "f1f0e56043f81b62f090e13f0e5aa7d8",
+    "spanId": "e0fb1fb4cf1ce89c",
+    "timestamp": "2026-11-23T05:44:40.543Z",
+    "name": "big5.identity.revoked",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "agent:b1-mwsucp9q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucpc0-1r1y",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_REVOKE"
+    },
+    "attributes": {
+      "identityId": "agent:b1-mwsucp9q",
+      "reason": "Agent revoked via workforce manager"
+    },
+    "redactedFields": []
+  },
+  {
+    "traceId": "37a91aa00dae0eb4484a5c6dc141916f",
+    "spanId": "54641ba188b3a2a0",
+    "timestamp": "2026-11-23T05:44:40.544Z",
+    "name": "big5.identity.revoked",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "agent:b2-mwsucp9q",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucpc3-ixnv",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_REVOKE"
+    },
+    "attributes": {
+      "identityId": "agent:b2-mwsucp9q",
+      "reason": "Agent revoked via workforce manager"
+    },
+    "redactedFields": []
+  },
+  {
+    "traceId": "b048ae07a25c8ceb7f63f9004a65441d",
+    "spanId": "b2a45f5f470519c9",
+    "timestamp": "2026-11-23T05:44:40.717Z",
+    "name": "big5.identity.enrolled",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "agent:impl-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucqoc-ej4q",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_ENROLL"
+    },
+    "attributes": {
+      "identityId": "agent:impl-msn-1795412680548-6bi0",
+      "kind": "agent",
+      "keyId": "[REDACTED]"
+    },
+    "redactedFields": [
+      "keyId"
+    ]
+  },
+  {
+    "traceId": "b507166a41d62bbd515a28d8827e5246",
+    "spanId": "d8cb180aa840a723",
+    "timestamp": "2026-11-23T05:44:40.720Z",
+    "name": "big5.identity.enrolled",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "agent:qa-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucqof-fil2",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_ENROLL"
+    },
+    "attributes": {
+      "identityId": "agent:qa-msn-1795412680548-6bi0",
+      "kind": "agent",
+      "keyId": "[REDACTED]"
+    },
+    "redactedFields": [
+      "keyId"
+    ]
+  },
+  {
+    "traceId": "c72c0e799485798284ed51a10a293e16",
+    "spanId": "16c0528e3091707b",
+    "timestamp": "2026-11-23T05:44:40.728Z",
+    "name": "big5.identity.enrolled",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "agent:rev-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucqon-zdea",
+      "mission": "identity-governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "OPERATOR_ENROLL"
+    },
+    "attributes": {
+      "identityId": "agent:rev-msn-1795412680548-6bi0",
+      "kind": "agent",
+      "keyId": "[REDACTED]"
+    },
+    "redactedFields": [
+      "keyId"
+    ]
+  },
+  {
+    "traceId": "dd8abfb1a3afce49e6e6f599793cd5fd",
+    "spanId": "7b3108ae428e602b",
+    "timestamp": "2026-11-23T05:44:41.142Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:impl-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucqoc-ej4q",
+      "mission": "corr-109c2306-4a2",
+      "workspace": "/app/applet",
+      "permissionGrant": "AGENT_ANNOUNCE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "CAPABILITY_ANNOUNCE",
+      "sequence": 1,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "71e9023cc4be1e7f3b33920b6939a2a2",
+    "spanId": "9ec1d7cc2b6301f2",
+    "timestamp": "2026-11-23T05:44:41.573Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:qa-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucqof-fil2",
+      "mission": "corr-20fd15f4-cf7",
+      "workspace": "/app/applet",
+      "permissionGrant": "AGENT_ANNOUNCE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "CAPABILITY_ANNOUNCE",
+      "sequence": 1,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "2f80237e39b5a8660900e11bb8d2f6f2",
+    "spanId": "41cf58eb7cd7c887",
+    "timestamp": "2026-11-23T05:44:42.034Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:rev-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucqon-zdea",
+      "mission": "corr-b5302351-f6b",
+      "workspace": "/app/applet",
+      "permissionGrant": "AGENT_ANNOUNCE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "CAPABILITY_ANNOUNCE",
+      "sequence": 1,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "22f5852e4b6558942267d05c5088f378",
+    "spanId": "e7e7e42701f7e64c",
+    "timestamp": "2026-11-23T05:44:42.070Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "machine:control-plane",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "inc-3050",
+      "mission": "msn-1795412680548-6bi0",
+      "workspace": "/app/applet",
+      "permissionGrant": "CONTROL_PLANE_DISPATCH"
+    },
+    "attributes": {
+      "recipientId": "agent:impl-msn-1795412680548-6bi0",
+      "messageType": "TASK_OFFER",
+      "sequence": 4,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "b246a2200d045dc8a393d4e021ff7bb9",
+    "spanId": "539def07e9128e93",
+    "timestamp": "2026-11-23T05:44:42.076Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "machine:control-plane",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "inc-3050",
+      "mission": "msn-1795412680548-6bi0",
+      "workspace": "/app/applet",
+      "permissionGrant": "CONTROL_PLANE_DISPATCH"
+    },
+    "attributes": {
+      "recipientId": "agent:qa-msn-1795412680548-6bi0",
+      "messageType": "TASK_OFFER",
+      "sequence": 5,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "6db6b23e8b49a23a5bc333dcc5eaf40d",
+    "spanId": "9088367511119855",
+    "timestamp": "2026-11-23T05:44:42.082Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "machine:control-plane",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "inc-3050",
+      "mission": "msn-1795412680548-6bi0",
+      "workspace": "/app/applet",
+      "permissionGrant": "CONTROL_PLANE_DISPATCH"
+    },
+    "attributes": {
+      "recipientId": "agent:rev-msn-1795412680548-6bi0",
+      "messageType": "TASK_OFFER",
+      "sequence": 6,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "d0908ee7f8141fd8baf344933052215f",
+    "spanId": "7695fdcae50aa047",
+    "timestamp": "2026-11-23T05:44:42.095Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:impl-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucqoc-ej4q",
+      "mission": "msn-1795412680548-6bi0",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "TASK_ACCEPT",
+      "sequence": 2,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "aaf614b73be822a51d74e50103d780d2",
+    "spanId": "35931264d6627718",
+    "timestamp": "2026-11-23T05:44:42.107Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:impl-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucqoc-ej4q",
+      "mission": "msn-1795412680548-6bi0",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "PROGRESS_REPORT",
+      "sequence": 3,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "343abaf806be696f01d5c10e1201f22b",
+    "spanId": "42fa700c92f577bb",
+    "timestamp": "2026-11-23T05:44:42.114Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:impl-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucqoc-ej4q",
+      "mission": "msn-1795412680548-6bi0",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "ARTIFACT_TRANSFER",
+      "sequence": 4,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "d6d7c6b96855e78f636a9e858d489192",
+    "spanId": "1be6d61c0dcbca1b",
+    "timestamp": "2026-11-23T05:44:42.124Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:impl-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucqoc-ej4q",
+      "mission": "msn-1795412680548-6bi0",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "RESULT_SUBMIT",
+      "sequence": 5,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "311f3fa464287667f6e521c4055a48df",
+    "spanId": "18d6395cc6b13ad4",
+    "timestamp": "2026-11-23T05:44:42.146Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:qa-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucqof-fil2",
+      "mission": "msn-1795412680548-6bi0",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "TASK_ACCEPT",
+      "sequence": 2,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "5c842ec9dd08787f8a101a95d6f2dfc9",
+    "spanId": "76c855312323f27e",
+    "timestamp": "2026-11-23T05:44:42.158Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:qa-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucqof-fil2",
+      "mission": "msn-1795412680548-6bi0",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "PROGRESS_REPORT",
+      "sequence": 3,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "d5ec45b8fcff13fd72b93891a1312416",
+    "spanId": "69e60c61bfd7fa36",
+    "timestamp": "2026-11-23T05:44:42.250Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:qa-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucqof-fil2",
+      "mission": "msn-1795412680548-6bi0",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "ARTIFACT_TRANSFER",
+      "sequence": 4,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "2f7d062a4a2274e27ee12ad8993c36a3",
+    "spanId": "e708072278b2e2cb",
+    "timestamp": "2026-11-23T05:44:42.260Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:qa-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucqof-fil2",
+      "mission": "msn-1795412680548-6bi0",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "RESULT_SUBMIT",
+      "sequence": 5,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "90fd948bbb898d6623eb9fcf2f79b6d2",
+    "spanId": "fd3ebfa6d807beb1",
+    "timestamp": "2026-11-23T05:44:42.279Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:rev-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucqon-zdea",
+      "mission": "msn-1795412680548-6bi0",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "TASK_ACCEPT",
+      "sequence": 2,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "440662ca05aad30b5c20a6f2525de736",
+    "spanId": "9abe8c284bac5de8",
+    "timestamp": "2026-11-23T05:44:42.290Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:rev-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucqon-zdea",
+      "mission": "msn-1795412680548-6bi0",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "PROGRESS_REPORT",
+      "sequence": 3,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "cd0c932304d4d7af25a8bf42de793e82",
+    "spanId": "89224605890048f3",
+    "timestamp": "2026-11-23T05:44:42.298Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:rev-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucqon-zdea",
+      "mission": "msn-1795412680548-6bi0",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "ARTIFACT_TRANSFER",
+      "sequence": 4,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "b63cfea90979e70d643430d8a0b7e4cf",
+    "spanId": "fdc91a0778a6a1cd",
+    "timestamp": "2026-11-23T05:44:42.308Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "agent:rev-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "agent-inc-mwsucqon-zdea",
+      "mission": "msn-1795412680548-6bi0",
+      "workspace": "/app/applet",
+      "permissionGrant": "TASK_EXECUTE"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "RESULT_SUBMIT",
+      "sequence": 5,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  },
+  {
+    "traceId": "bdf3f244a33811b1bc14c44310bbaef6",
+    "spanId": "f45e01e52cb6da64",
+    "timestamp": "2026-11-23T05:44:42.321Z",
+    "name": "sef.factory.multi_agent_mission_completed",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator:root-admin",
+      "agent": "agent:impl-msn-1795412680548-6bi0,agent:qa-msn-1795412680548-6bi0,agent:rev-msn-1795412680548-6bi0",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "inc-3316",
+      "mission": "msn-1795412680548-6bi0",
+      "workspace": "/app/applet/.data/sef/worktrees/wt-msn-1795412680548-6bi0",
+      "permissionGrant": "AUTONOMY_NORMAL"
+    },
+    "attributes": {
+      "releaseManifestSha256": "35c0e0317e20b90c6d23118919edf79f5fbe9954c54ce24c6e1a58005a43b7f2",
+      "rollbackRef": "53d76a22b0fcbcb4468d18fab291629c90bc4165",
+      "reviewApproved": true
+    },
+    "redactedFields": []
+  },
+  {
+    "traceId": "abab09c3fcc7976ad9313a34b23203a5",
+    "spanId": "6899be3160d85cff",
+    "timestamp": "2026-11-23T05:44:43.158Z",
+    "name": "sef.autonomy_mode.changed",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "none",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "inc-3316",
+      "mission": "governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "AUTONOMY_EXTREME_EXPERIMENTAL"
+    },
+    "attributes": {
+      "mode": "EXTREME_EXPERIMENTAL",
+      "securityControlsLockedOn": true
+    },
+    "redactedFields": []
+  },
+  {
+    "traceId": "cf3ad3003864a9be21a53c0dd0a1e7ae",
+    "spanId": "546d820ea22c8105",
+    "timestamp": "2026-11-23T05:44:43.160Z",
+    "name": "sef.autonomy_mode.changed",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator",
+      "agent": "none",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "inc-3316",
+      "mission": "governance",
+      "workspace": "/app/applet",
+      "permissionGrant": "AUTONOMY_NORMAL"
+    },
+    "attributes": {
+      "mode": "NORMAL",
+      "securityControlsLockedOn": true
+    },
+    "redactedFields": []
+  },
+  {
+    "traceId": "71994e8122a8acdddd32f6fbdf0d73de",
+    "spanId": "008a95ee48253269",
+    "timestamp": "2026-11-23T05:44:43.163Z",
+    "name": "test.redaction",
+    "kind": "INTERNAL",
+    "status": "OK",
+    "attribution": {
+      "operator": "operator:root-admin",
+      "agent": "none",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "inc-3316",
+      "mission": "acceptance",
+      "workspace": "/app/applet",
+      "permissionGrant": "TEST"
+    },
+    "attributes": {
+      "API_KEY": "[REDACTED]",
+      "cmd": "curl -H [REDACTED] https://example.com"
+    },
+    "redactedFields": [
+      "API_KEY",
+      "cmd"
+    ]
+  },
+  {
+    "traceId": "a249fb0ccba4c782e515761b10a4d971",
+    "spanId": "07780af38fe8db1e",
+    "timestamp": "2026-11-23T05:45:33.954Z",
+    "name": "big5.message.dispatched",
+    "kind": "PRODUCER",
+    "status": "OK",
+    "attribution": {
+      "operator": "control-plane",
+      "agent": "operator:root-admin",
+      "machine": "machine:control-plane",
+      "runtimeIncarnation": "inc-3050",
+      "mission": "corr-6085154e-393",
+      "workspace": "/app/applet",
+      "permissionGrant": "*"
+    },
+    "attributes": {
+      "recipientId": "machine:control-plane",
+      "messageType": "HEARTBEAT",
+      "sequence": 1,
+      "llmTokensUsed": "[REDACTED]"
+    },
+    "redactedFields": [
+      "llmTokensUsed"
+    ]
+  }
+]

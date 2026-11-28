@@ -1,0 +1,6 @@
+{
+  "name": "Nexus AI Creative Studio",
+  "description": "An advanced AI-powered creative workspace featuring intelligent content generation, brainstorming assistant, idea Kanban boards, and prompt engineering tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,186 @@
+[
+  {
+    "resourceId": "infra:aistudio-dev-container",
+    "targetType": "AI_STUDIO_DEV",
+    "provider": "google-ai-studio",
+    "project": "ais-dev-htf2atirqslro5yhqki33d",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "inc-3544",
+    "operatingSystem": "Linux 4.19.0-gvisor (x64)",
+    "availability": "ONLINE",
+    "cpuCores": 2,
+    "memoryBytes": 4294967296,
+    "storageBytes": 0,
+    "networkCapabilities": {
+      "egressDefaultBlocked": true,
+      "sshPortReachable": false,
+      "websocketSupported": true,
+      "notes": "Diagnostics & development UI container only. Root elevation on platform host is prohibited."
+    },
+    "authStatus": "ENROLLED_VERIFIED",
+    "adminCapable": false,
+    "assignedWorkloads": [
+      "control-plane-ui",
+      "ast-indexer",
+      "unit-security-tests"
+    ],
+    "healthHistory": [
+      {
+        "timestamp": "2026-11-23T05:45:33.351Z",
+        "state": "HEALTHY",
+        "detail": "Node v22.23.2, load1m=0.00"
+      }
+    ],
+    "costAndUsage": {
+      "estimatedHourlyUsd": 0,
+      "cpuLoad1m": 0,
+      "memoryUsedBytes": 885071872,
+      "source": "os.totalmem/os.freemem/os.loadavg"
+    },
+    "enrolledAt": "2026-11-23T05:45:33.351Z"
+  },
+  {
+    "resourceId": "infra:cloud-run-sandbox",
+    "targetType": "CLOUD_RUN_SANDBOX",
+    "provider": "google-cloud-run-gen2",
+    "project": "unconfigured",
+    "machineIdentityId": "machine:cloud-run-sandbox",
+    "runtimeIncarnationId": "unprovisioned",
+    "operatingSystem": "Linux (Cloud Run Gen2 Sandbox)",
+    "availability": "PROVISIONING_REQUIRED",
+    "cpuCores": 2,
+    "memoryBytes": 4294967296,
+    "storageBytes": 0,
+    "networkCapabilities": {
+      "egressDefaultBlocked": true,
+      "sshPortReachable": false,
+      "websocketSupported": true,
+      "notes": "Requires Cloud Run Gen2 deployment with --sandbox-launcher (/usr/local/gcp/bin/sandbox)."
+    },
+    "authStatus": "UNAUTHENTICATED",
+    "adminCapable": false,
+    "assignedWorkloads": [],
+    "healthHistory": [
+      {
+        "timestamp": "2026-11-23T05:45:33.351Z",
+        "state": "UNREACHABLE",
+        "detail": "/usr/local/gcp/bin/sandbox absent in current container"
+      }
+    ],
+    "costAndUsage": {
+      "estimatedHourlyUsd": null,
+      "cpuLoad1m": 0,
+      "memoryUsedBytes": 0,
+      "source": "Cloud Run Gen2 spec"
+    },
+    "enrolledAt": "2026-11-23T05:45:33.351Z"
+  },
+  {
+    "resourceId": "infra:gce-test-mwsub5yh",
+    "targetType": "GCE_LINUX_VM",
+    "provider": "google-compute-engine",
+    "project": "test-operator-proj",
+    "machineIdentityId": "machine:gce-test-mwsub5yh",
+    "runtimeIncarnationId": "inc-mwsub5z8",
+    "operatingSystem": "Debian/Ubuntu Linux (x86_64)",
+    "availability": "REVOKED",
+    "cpuCores": 4,
+    "memoryBytes": 8589934592,
+    "storageBytes": 107374182400,
+    "networkCapabilities": {
+      "egressDefaultBlocked": false,
+      "sshPortReachable": false,
+      "websocketSupported": true,
+      "notes": "Operator SSH (opadmin) & Restricted Worker (aiworker) accounts separated."
+    },
+    "authStatus": "REVOKED",
+    "adminCapable": true,
+    "assignedWorkloads": [],
+    "healthHistory": [
+      {
+        "timestamp": "2026-11-23T05:43:27.248Z",
+        "state": "UNKNOWN",
+        "detail": "Enrolled Ed25519 key ed25519-688f17768373feaa; install publicKeyPem into ~/.ssh/authorized_keys on 127.0.0.1 and probe health."
+      },
+      {
+        "timestamp": "2026-11-23T05:43:27.258Z",
+        "state": "UNREACHABLE",
+        "detail": "SSH unreachable: connect ECONNREFUSED 127.0.0.1:22999"
+      },
+      {
+        "timestamp": "2026-11-23T05:43:27.294Z",
+        "state": "REVOKED",
+        "detail": "Revoked by operator: Acceptance test cleanup"
+      }
+    ],
+    "costAndUsage": {
+      "estimatedHourlyUsd": null,
+      "cpuLoad1m": 0,
+      "memoryUsedBytes": 0,
+      "source": "Pending live SSH probe"
+    },
+    "sshEndpoint": {
+      "host": "127.0.0.1",
+      "port": 22999,
+      "operatorUsername": "opadmin",
+      "workerUsername": "aiworker",
+      "keyId": "ed25519-688f17768373feaa"
+    },
+    "enrolledAt": "2026-11-23T05:43:27.248Z",
+    "revokedAt": "2026-11-23T05:43:27.294Z"
+  },
+  {
+    "resourceId": "infra:gce-test-mwsucp9q",
+    "targetType": "GCE_LINUX_VM",
+    "provider": "google-compute-engine",
+    "project": "test-operator-proj",
+    "machineIdentityId": "machine:gce-test-mwsucp9q",
+    "runtimeIncarnationId": "inc-mwsucpa6",
+    "operatingSystem": "Debian/Ubuntu Linux (x86_64)",
+    "availability": "REVOKED",
+    "cpuCores": 4,
+    "memoryBytes": 8589934592,
+    "storageBytes": 107374182400,
+    "networkCapabilities": {
+      "egressDefaultBlocked": false,
+      "sshPortReachable": false,
+      "websocketSupported": true,
+      "notes": "Operator SSH (opadmin) & Restricted Worker (aiworker) accounts separated."
+    },
+    "authStatus": "REVOKED",
+    "adminCapable": true,
+    "assignedWorkloads": [],
+    "healthHistory": [
+      {
+        "timestamp": "2026-11-23T05:44:38.926Z",
+        "state": "UNKNOWN",
+        "detail": "Enrolled Ed25519 key ed25519-ec249e59dd6578ac; install publicKeyPem into ~/.ssh/authorized_keys on 127.0.0.1 and probe health."
+      },
+      {
+        "timestamp": "2026-11-23T05:44:38.939Z",
+        "state": "UNREACHABLE",
+        "detail": "SSH unreachable: connect ECONNREFUSED 127.0.0.1:22999"
+      },
+      {
+        "timestamp": "2026-11-23T05:44:38.972Z",
+        "state": "REVOKED",
+        "detail": "Revoked by operator: Acceptance test cleanup"
+      }
+    ],
+    "costAndUsage": {
+      "estimatedHourlyUsd": null,
+      "cpuLoad1m": 0,
+      "memoryUsedBytes": 0,
+      "source": "Pending live SSH probe"
+    },
+    "sshEndpoint": {
+      "host": "127.0.0.1",
+      "port": 22999,
+      "operatorUsername": "opadmin",
+      "workerUsername": "aiworker",
+      "keyId": "ed25519-ec249e59dd6578ac"
+    },
+    "enrolledAt": "2026-11-23T05:44:38.926Z",
+    "revokedAt": "2026-11-23T05:44:38.972Z"
+  }
+]

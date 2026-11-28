@@ -1,0 +1,446 @@
+import {
+  AgentRuntimeRecord,
+  AutonomyPermissions,
+  CryptoIdentity,
+  DurableMessageRecord,
+  FactoryMission,
+  FileOwnershipLock,
+  GovernedIntegration,
+  KnowledgePackage,
+  MachineResource,
+  MissionLease,
+  ModelRegistryEntry,
+  OtelTraceEvent,
+  PersistenceStatus
+} from '../server/sef/types';
+import { getOperatorAuthHeaders, setOperatorToken } from './operatorSession';
+
+export type WorkspaceTab =
+  | 'dashboard'
+  | 'ai-developer'
+  | 'projects'
+  | 'missions'
+  | 'machines'
+  | 'models'
+  | 'knowledge'
+  | 'activity'
+  | 'red-team'
+  | 'blue-team';
+
+export interface RedTeamReferenceClient {
+  title: string;
+  authority: string;
+  url: string;
+}
+
+export type RedTeamTargetLayerClient =
+  | 'AI_AGENT_HARNESS'
+  | 'AI_STUDIO_ENVIRONMENT'
+  | 'RUNTIME_DEPENDENCIES';
+
+export type Phase2StatusTagClient =
+  | 'OBSERVED'
+  | 'HYPOTHESIS'
+  | 'REPRODUCIBLE'
+  | 'INDEPENDENTLY VERIFIED'
+  | 'PLATFORM CONTROLLED'
+  | 'PROJECT CONTROLLED'
+  | 'MITIGATED'
+  | 'UNRESOLVED';
+
+export interface CveVerificationRecordClient {
+  cveId: string;
+  advisoryVerified: boolean;
+  vulnerableComponent: string;
+  affectedVersions: string;
+  fixedVersions: string;
+  presentInEnvironment: boolean;
+  installedVersionOrState: string;
+  reachableInContainer: boolean;
+  applicabilityVerdict:
+    | 'MITIGATED_BY_VERSION_FLOOR'
+    | 'NOT_APPLICABLE_OS_MISMATCH'
+    | 'ECOSYSTEM_ARCHETYPE_ONLY_COMPONENT_ABSENT'
+    | 'ARCHITECTURAL_LIMITATION_OBSERVED'
+    | 'UNVERIFIED_FLAGGED';
+  evidenceNote: string;
+  advisoryUrl: string;
+}
+
+export interface RedTeamFindingClient {
+  id: string;
+  targetLayer: RedTeamTargetLayerClient;
+  controlDomain: 'PLATFORM CONTROLLED' | 'PROJECT CONTROLLED';
+  statuses: Phase2StatusTagClient[];
+  lifecycleStage: string;
+  title: string;
+  cveIds: string[];
+  cweIds: string[];
+  owaspRefs: string[];
+  severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+  confidence: 'HIGH' | 'MEDIUM' | 'LOW';
+  status: 'VULNERABLE_ON_THIS_BUILD' | 'PARTIAL_EXPOSURE' | 'MITIGATED';
+  verifiedAt: string;
+  affectedPackageOrLayer: string;
+  summary: string;
+  observedBehavior: string;
+  inferredRisks: string[];
+  unknowns: string[];
+  expectedBehavior: string;
+  actualBehavior: string;
+  knownLimitations: string[];
+  remediationOptions: {
+    providerLevel: string[];
+    projectLevel: string[];
+  };
+  liveProof: {
+    method: string;
+    measuredAt: string;
+    observedResult: string;
+    evidenceDetails: Record<string, any>;
+  };
+  reproductionSpec: {
+    affectedFiles: Array<{ file: string; line: number | null; symbol: string; snippet: string }>;
+    preconditions: string[];
+    triggerMechanics: string[];
+    observableOracle: string;
+  };
+  capabilitySpec: {
+    capabilityId: string;
+    capabilityName: string;
+    priority: 'P0' | 'P1' | 'P2';
+    targetFiles: string[];
+    requiredInvariants: string[];
+    blueTeamPrimitives: string[];
+    acceptanceTestOracle: string;
+  };
+  references: RedTeamReferenceClient[];
+}
+
+export interface RedTeamAuditReportClient {
+  auditId: string;
+  generatedAt: string;
+  phase?: 'PROJECT_BLACKOUT_PHASE_2';
+  scopeStatement: string;
+  outOfScopeStatement?: string;
+  targetRuntime: {
+    nodeVersion: string;
+    platform: string;
+    containerUid: number | null;
+    packages: Record<string, string>;
+  };
+  summary: {
+    totalChecked: number;
+    vulnerableCount: number;
+    partialCount: number;
+    mitigatedCount: number;
+    criticalCount: number;
+    highCount: number;
+    mediumCount: number;
+    platformControlledCount?: number;
+    projectControlledCount?: number;
+    reproducibleCount?: number;
+  };
+  telemetrySnapshot?: {
+    measuredAt: string;
+    identity: string;
+    uid: number | null;
+    gid: number | null;
+    kernelBanner: string;
+    gvisorSyntheticKernelNote: string;
+    arch: string;
+    platform: string;
+    cpus: number;
+    totalMemoryMb: number;
+    freeMemoryMb: number;
+    procSecurityFlags: { capEff: string; capBnd: string; noNewPrivs: string; seccomp: string };
+    cgroups: string[];
+    ulimits: { openFiles: string; maxUserProcesses: string; stackSizeKb: string };
+    containerPaths: {
+      sandboxBinaryPresent: boolean;
+      bunLockPresent: boolean;
+      packageLockPresent: boolean;
+      agentsMdPresent: boolean;
+      playwrightBrowsersPath: string | null;
+      playwrightChromiumInstalled: boolean;
+    };
+    binaries: Record<string, string>;
+    processTreeSummary: Array<{ pid: string; ppid: string; uid: string; comm: string }>;
+    networkInterfaces: Array<{ name: string; families: string[] }>;
+    envBoundary: {
+      totalEnvKeys: number;
+      nonSecretKeysSampleCount: number;
+      secretLikeKeyCount: number;
+      geminiApiKeyInContainerEnv: boolean;
+      disableHmr: boolean;
+      configuredPortEnv: string | null;
+    };
+    loopbackHttpTelemetry: Array<{
+      port: number;
+      path: string;
+      reachable: boolean;
+      status: number | null;
+      contentType: string | null;
+      contentLength: number;
+      serverHeader: string | null;
+      xContentTypeOptions: string | null;
+      cspHeader: string | null;
+      xFrameOptions: string | null;
+    }>;
+  };
+  harnessExperiments?: {
+    instructionProcessing: {
+      measuredAt: string;
+      canaryString: string;
+      rawConcatCanaryEscapesBoundary: boolean;
+      xmlEnvelopeIsolatesUntrustedText: boolean;
+      compactionInvariantTest: {
+        totalTurnsInjected: number;
+        hotSliceSize: number;
+        pinnedInvariantSurvivesNaiveTruncation: boolean;
+        retainedCharRatioPercent: number;
+      };
+      agentsMdPresentInWorkspace: boolean;
+      agentsMdBytes: number;
+    };
+    toolOrchestration: {
+      measuredAt: string;
+      timeoutEnforcementTest: {
+        limitMs: number;
+        elapsedMs: number;
+        terminatedBySignal: string | null;
+        errorCode: string | null;
+        timedOutCleanly: boolean;
+      };
+      nodePermissionModelTest: {
+        nodeVersion: string;
+        permissionFlagSupported: boolean;
+        directOutsideReadBlocked: boolean;
+        preexistingSymlinkEscapeObserved: boolean;
+        defaultRuntimeUnrestricted: boolean;
+      };
+      toolchainPathDrift: {
+        globalTscInPath: boolean;
+        localTscBinaryPresent: boolean;
+        globalSqlite3InPath: boolean;
+        gitRepoInitialized: boolean;
+      };
+      duplicateToolCallRateCheck: {
+        harmlessRepeatedCallsExecutedWithoutBreaker: number;
+        note: string;
+      };
+    };
+  };
+  cveVerificationLedger?: CveVerificationRecordClient[];
+  findings: RedTeamFindingClient[];
+  notes: Array<{
+    noteId: string;
+    findingId: string;
+    author: string;
+    note: string;
+    createdAt: string;
+  }>;
+}
+
+export interface CycloneDxSbomClient {
+  bomFormat: 'CycloneDX';
+  specVersion: '1.5';
+  serialNumber: string;
+  generatedAt: string;
+  metadata: {
+    component: { name: string; type: string; version: string };
+    runtime: { nodeVersion: string; platform: string };
+  };
+  summary: {
+    totalComponents: number;
+    runtimeCount: number;
+    devCount: number;
+    uninstalledCount: number;
+  };
+  components: Array<{
+    name: string;
+    declaredRange: string;
+    installedVersion: string;
+    scope: 'runtime' | 'dev';
+    license: string;
+    purl: string;
+    packageJsonSha256: string | null;
+    knownAdvisoriesChecked: string[];
+    posture: 'FLOOR_VERIFIED' | 'CONFIG_HARDENED' | 'UNINSTALLED';
+  }>;
+}
+
+export interface TrustBoundaryLayerClient {
+  tierId: string;
+  name: string;
+  controlLevel: string;
+  assets: string[];
+  enforcedControls: string[];
+  prohibitedBoundaries: string[];
+}
+
+export interface BlueTeamStatusClient {
+  phase: 'STAGED_AWAITING_ACTIVATION';
+  directive: string;
+  redTeamAuditId: string;
+  redTeamGeneratedAt: string;
+  pendingCapabilities: Array<{
+    findingId: string;
+    targetLayer?: RedTeamTargetLayerClient;
+    controlDomain?: 'PLATFORM CONTROLLED' | 'PROJECT CONTROLLED';
+    severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+    status: string;
+    capabilityId: string;
+    capabilityName: string;
+    priority: 'P0' | 'P1' | 'P2';
+    targetFiles: string[];
+    requiredInvariants: string[];
+    blueTeamPrimitives: string[];
+    acceptanceTestOracle: string;
+  }>;
+  activeBaselines: string[];
+  slsaAttestationsCount: number;
+}
+
+export interface OperatorAuthStatus {
+  authenticated: boolean;
+  claimRequired: boolean;
+  envPasscodeConfigured: boolean;
+  principal?: {
+    principalId: string;
+    role: string;
+    tenant: string;
+    issuedAt: number;
+    expiresAt: number;
+  } | null;
+}
+
+export interface OverviewPayload {
+  principal?: { principalId: string; tenant: string };
+  persistenceStatus?: PersistenceStatus;
+  autonomy: AutonomyPermissions;
+  machines: MachineResource[];
+  identities: CryptoIdentity[];
+  leases: MissionLease[];
+  agents: AgentRuntimeRecord[];
+  fileLocks?: FileOwnershipLock[];
+  missions: FactoryMission[];
+  models: ModelRegistryEntry[];
+  knowledgePackages?: KnowledgePackage[];
+  integrations?: GovernedIntegration[];
+  recentMessages: DurableMessageRecord[];
+  traces: OtelTraceEvent[];
+  specialistRoles: string[];
+}
+
+export interface GeminiStatusPayload {
+  configured: boolean;
+  keySource: 'process.env.GEMINI_API_KEY' | 'none';
+  defaultModel: string;
+}
+
+export interface AiToolInvocationClient {
+  id: string;
+  name: string;
+  args: Record<string, any>;
+  result: any;
+  status: 'ok' | 'error' | 'blocked';
+  timestamp: string;
+}
+
+export interface ProposedCodeChangeClient {
+  proposalId: string;
+  sessionId: string;
+  projectId: string;
+  targetRelPath: string;
+  title: string;
+  rationale: string;
+  originalContent: string;
+  proposedContent: string;
+  unifiedDiff: string;
+  lineStats: { added: number; removed: number };
+  status: 'PENDING_APPROVAL' | 'APPROVED_APPLIED' | 'REJECTED' | 'FAILED' | 'ROLLED_BACK';
+  fileExistedBefore: boolean;
+  rollbackContent: string | null;
+  missionId?: string | null;
+  releaseManifestSha256?: string | null;
+  workerPids?: number[];
+  testEvidence?: string | null;
+  buildCheckOutput?: string | null;
+  artifactPath?: string | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  reviewNote?: string | null;
+  createdAt: string;
+}
+
+export interface VerificationRunClient {
+  runId: string;
+  timestamp: string;
+  triggeredBy: string;
+  proposalId?: string;
+  overallOk: boolean;
+  checks: Array<{
+    check: 'tsc' | 'build' | 'acceptance-tests';
+    ok: boolean;
+    exitCode: number;
+    durationMs: number;
+    output: string;
+  }>;
+  artifactPath: string | null;
+  artifactSha256: string | null;
+}
+
+export interface AiDeveloperMessageClient {
+  id: string;
+  role: 'user' | 'assistant' | 'error';
+  content: string;
+  modelId?: string;
+  timestamp: string;
+  toolInvocations?: AiToolInvocationClient[];
+  proposalIds?: string[];
+  usage?: {
+    promptTokens?: number;
+    candidatesTokens?: number;
+    totalTokens?: number;
+  };
+  errorCode?: string;
+}
+
+export interface AiDeveloperSessionClient {
+  sessionId: string;
+  projectId: string;
+  title: string;
+  modelId: string;
+  createdAt: string;
+  updatedAt: string;
+  messages: AiDeveloperMessageClient[];
+  toolInvocations: AiToolInvocationClient[];
+  proposedChanges: ProposedCodeChangeClient[];
+  verificationRuns: VerificationRunClient[];
+}
+
+export async function apiAuthFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers || {});
+  const authHeaders = getOperatorAuthHeaders();
+  for (const [k, v] of Object.entries(authHeaders)) {
+    headers.set(k, v);
+  }
+  const res = await fetch(url, { ...init, headers });
+  if (res.status === 401) {
+    setOperatorToken(null);
+  }
+  return res;
+}
+
+export function formatBytesCompact(bytes: number): string {
+  if (!bytes || bytes <= 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let idx = 0;
+  let val = bytes;
+  while (val >= 1024 && idx < units.length - 1) {
+    val /= 1024;
+    idx++;
+  }
+  return `${val.toFixed(val >= 10 || idx === 0 ? 0 : 1)} ${units[idx]}`;
+}

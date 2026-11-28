@@ -1,0 +1,186 @@
+[
+  {
+    "leaseId": "lease-5632ca43-6",
+    "taskId": "task-b-mwsub5yh",
+    "missionId": "msn-b-mwsub5yh",
+    "holderAgentId": "agent:b2-mwsub5yh",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsub60y-rm25",
+    "fencingToken": 1,
+    "status": "COMPLETED",
+    "acquiredAt": "2026-11-23T05:43:28.400Z",
+    "expiresAt": "2026-11-23T05:44:28.401Z",
+    "renewCount": 1,
+    "checkpoint": {
+      "phase": "COMPLETED",
+      "artifactSha256": "27acffe5a0ff0f6428b6e94c0363ae8e809ad5be224810977c779bb82e08b732"
+    },
+    "lastHeartbeatAt": "2026-11-23T05:43:28.487Z",
+    "externalOutcome": "COMMITTED"
+  },
+  {
+    "leaseId": "lease-d1b8b647-a",
+    "taskId": "fenced-mwsub5yh",
+    "missionId": "msn-b-mwsub5yh",
+    "holderAgentId": "agent:b1-mwsub5yh",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsub60w-yzqy",
+    "fencingToken": 2,
+    "status": "OUTCOME_UNKNOWN",
+    "acquiredAt": "2026-11-23T05:43:28.496Z",
+    "expiresAt": "2026-11-23T05:45:28.496Z",
+    "renewCount": 0,
+    "checkpoint": null,
+    "lastHeartbeatAt": "2026-11-23T05:43:28.497Z",
+    "externalOutcome": "OUTCOME_UNKNOWN"
+  },
+  {
+    "leaseId": "lease-c5af2051-8",
+    "taskId": "task-impl-msn-1795412609008-aj1q",
+    "missionId": "msn-1795412609008-aj1q",
+    "holderAgentId": "agent:impl-msn-1795412609008-aj1q",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsub7k2-qttw",
+    "fencingToken": 3,
+    "status": "COMPLETED",
+    "acquiredAt": "2026-11-23T05:43:30.753Z",
+    "expiresAt": "2026-11-23T05:44:30.756Z",
+    "renewCount": 1,
+    "checkpoint": {
+      "phase": "COMPLETED",
+      "artifactSha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1"
+    },
+    "lastHeartbeatAt": "2026-11-23T05:43:30.767Z",
+    "externalOutcome": "COMMITTED"
+  },
+  {
+    "leaseId": "lease-b6c92f9b-8",
+    "taskId": "task-qa-msn-1795412609008-aj1q",
+    "missionId": "msn-1795412609008-aj1q",
+    "holderAgentId": "agent:qa-msn-1795412609008-aj1q",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsub7k5-67cc",
+    "fencingToken": 4,
+    "status": "COMPLETED",
+    "acquiredAt": "2026-11-23T05:43:30.788Z",
+    "expiresAt": "2026-11-23T05:44:30.790Z",
+    "renewCount": 1,
+    "checkpoint": {
+      "phase": "COMPLETED",
+      "artifactSha256": "789d9a1e0d2e83605ba2614c8aa1ba54df9e4e53036c5e2e54ca92745fd57a83"
+    },
+    "lastHeartbeatAt": "2026-11-23T05:43:30.897Z",
+    "externalOutcome": "COMMITTED"
+  },
+  {
+    "leaseId": "lease-ef19fc33-3",
+    "taskId": "task-rev-msn-1795412609008-aj1q",
+    "missionId": "msn-1795412609008-aj1q",
+    "holderAgentId": "agent:rev-msn-1795412609008-aj1q",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsub7k7-6gq3",
+    "fencingToken": 5,
+    "status": "COMPLETED",
+    "acquiredAt": "2026-11-23T05:43:30.920Z",
+    "expiresAt": "2026-11-23T05:44:30.922Z",
+    "renewCount": 1,
+    "checkpoint": {
+      "phase": "COMPLETED",
+      "artifactSha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1"
+    },
+    "lastHeartbeatAt": "2026-11-23T05:43:30.934Z",
+    "externalOutcome": "COMMITTED"
+  },
+  {
+    "leaseId": "lease-75b090e8-0",
+    "taskId": "task-b-mwsucp9q",
+    "missionId": "msn-b-mwsucp9q",
+    "holderAgentId": "agent:b2-mwsucp9q",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsucpc3-ixnv",
+    "fencingToken": 6,
+    "status": "COMPLETED",
+    "acquiredAt": "2026-11-23T05:44:39.940Z",
+    "expiresAt": "2026-11-23T05:45:39.942Z",
+    "renewCount": 1,
+    "checkpoint": {
+      "phase": "COMPLETED",
+      "artifactSha256": "27acffe5a0ff0f6428b6e94c0363ae8e809ad5be224810977c779bb82e08b732"
+    },
+    "lastHeartbeatAt": "2026-11-23T05:44:40.031Z",
+    "externalOutcome": "COMMITTED"
+  },
+  {
+    "leaseId": "lease-e881ddc4-c",
+    "taskId": "fenced-mwsucp9q",
+    "missionId": "msn-b-mwsucp9q",
+    "holderAgentId": "agent:b1-mwsucp9q",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsucpc0-1r1y",
+    "fencingToken": 7,
+    "status": "OUTCOME_UNKNOWN",
+    "acquiredAt": "2026-11-23T05:44:40.042Z",
+    "expiresAt": "2026-11-23T05:46:40.042Z",
+    "renewCount": 0,
+    "checkpoint": null,
+    "lastHeartbeatAt": "2026-11-23T05:44:40.045Z",
+    "externalOutcome": "OUTCOME_UNKNOWN"
+  },
+  {
+    "leaseId": "lease-d1c03cf0-f",
+    "taskId": "task-impl-msn-1795412680548-6bi0",
+    "missionId": "msn-1795412680548-6bi0",
+    "holderAgentId": "agent:impl-msn-1795412680548-6bi0",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsucqoc-ej4q",
+    "fencingToken": 8,
+    "status": "COMPLETED",
+    "acquiredAt": "2026-11-23T05:44:42.097Z",
+    "expiresAt": "2026-11-23T05:45:42.100Z",
+    "renewCount": 1,
+    "checkpoint": {
+      "phase": "COMPLETED",
+      "artifactSha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1"
+    },
+    "lastHeartbeatAt": "2026-11-23T05:44:42.116Z",
+    "externalOutcome": "COMMITTED"
+  },
+  {
+    "leaseId": "lease-60279fa8-c",
+    "taskId": "task-qa-msn-1795412680548-6bi0",
+    "missionId": "msn-1795412680548-6bi0",
+    "holderAgentId": "agent:qa-msn-1795412680548-6bi0",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsucqof-fil2",
+    "fencingToken": 9,
+    "status": "COMPLETED",
+    "acquiredAt": "2026-11-23T05:44:42.148Z",
+    "expiresAt": "2026-11-23T05:45:42.152Z",
+    "renewCount": 1,
+    "checkpoint": {
+      "phase": "COMPLETED",
+      "artifactSha256": "789d9a1e0d2e83605ba2614c8aa1ba54df9e4e53036c5e2e54ca92745fd57a83"
+    },
+    "lastHeartbeatAt": "2026-11-23T05:44:42.252Z",
+    "externalOutcome": "COMMITTED"
+  },
+  {
+    "leaseId": "lease-94df8bac-d",
+    "taskId": "task-rev-msn-1795412680548-6bi0",
+    "missionId": "msn-1795412680548-6bi0",
+    "holderAgentId": "agent:rev-msn-1795412680548-6bi0",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsucqon-zdea",
+    "fencingToken": 10,
+    "status": "COMPLETED",
+    "acquiredAt": "2026-11-23T05:44:42.280Z",
+    "expiresAt": "2026-11-23T05:45:42.284Z",
+    "renewCount": 1,
+    "checkpoint": {
+      "phase": "COMPLETED",
+      "artifactSha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1"
+    },
+    "lastHeartbeatAt": "2026-11-23T05:44:42.300Z",
+    "externalOutcome": "COMMITTED"
+  }
+]

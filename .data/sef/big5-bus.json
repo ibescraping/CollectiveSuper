@@ -1,0 +1,4284 @@
+{
+  "messages": [
+    {
+      "messageId": "msg-corr-a807554d-c05-1-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b1-mwsub5yh",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub60w-yzqy",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-a807554d-c05",
+        "idempotencyKey": "idem-92b2624c-9c0e-4faa-8a49-2578a0bcf574",
+        "expiresAt": "2026-11-23T05:48:27.850Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "2473e3d96abbf3a05a398f600a92464f460a2771e71c66be296e3a65cb307280",
+        "payload": {
+          "agentId": "agent:b1-mwsub5yh",
+          "role": "Backend Engineer",
+          "pid": 3084,
+          "worktreePath": "/app/applet",
+          "bootedAt": "2026-11-23T05:43:27.849Z"
+        },
+        "keyId": "ed25519-5b3f05906d95870c",
+        "issuedAt": "2026-11-23T05:43:27.850Z",
+        "llmTokensUsed": 0,
+        "signature": "TbjlvB9Jf1wrZ2ITu/K85FtPT1MxXlOPu1Jmr/n14r4ZvuAGMoQCrxovOd7qjwA2sacSMRcDjPX9bGKKpVDTDQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:27.856Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-a807554d-c05-1",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b1-mwsub5yh",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub60w-yzqy",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-a807554d-c05",
+        "idempotencyKey": "idem-92b2624c-9c0e-4faa-8a49-2578a0bcf574",
+        "expiresAt": "2026-11-23T05:48:27.850Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "2473e3d96abbf3a05a398f600a92464f460a2771e71c66be296e3a65cb307280",
+        "payload": {
+          "agentId": "agent:b1-mwsub5yh",
+          "role": "Backend Engineer",
+          "pid": 3084,
+          "worktreePath": "/app/applet",
+          "bootedAt": "2026-11-23T05:43:27.849Z"
+        },
+        "keyId": "ed25519-5b3f05906d95870c",
+        "issuedAt": "2026-11-23T05:43:27.850Z",
+        "llmTokensUsed": 0,
+        "signature": "TbjlvB9Jf1wrZ2ITu/K85FtPT1MxXlOPu1Jmr/n14r4ZvuAGMoQCrxovOd7qjwA2sacSMRcDjPX9bGKKpVDTDQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:27.856Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-f9af4837-398-1-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsub5yh",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub60y-rm25",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-f9af4837-398",
+        "idempotencyKey": "idem-9d9dffd0-6726-492c-a568-880484a972aa",
+        "expiresAt": "2026-11-23T05:48:28.347Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "06ffb661929f02336f5294960baf13f9f3455434b10d79da3e4f87a05011094d",
+        "payload": {
+          "agentId": "agent:b2-mwsub5yh",
+          "role": "Integration Engineer",
+          "pid": 3113,
+          "worktreePath": "/app/applet",
+          "bootedAt": "2026-11-23T05:43:28.345Z"
+        },
+        "keyId": "ed25519-0161470176d0f48e",
+        "issuedAt": "2026-11-23T05:43:28.347Z",
+        "llmTokensUsed": 0,
+        "signature": "f97o0LaElQwNzmFm8g2wdKUaIy2uiWL3q2eOPjiaMuuUmUeOqYQOXcE9tmzXZRqEH01KvCN9oZz1xXvXyRanCQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:28.352Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-f9af4837-398-1",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsub5yh",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub60y-rm25",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-f9af4837-398",
+        "idempotencyKey": "idem-9d9dffd0-6726-492c-a568-880484a972aa",
+        "expiresAt": "2026-11-23T05:48:28.347Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "06ffb661929f02336f5294960baf13f9f3455434b10d79da3e4f87a05011094d",
+        "payload": {
+          "agentId": "agent:b2-mwsub5yh",
+          "role": "Integration Engineer",
+          "pid": 3113,
+          "worktreePath": "/app/applet",
+          "bootedAt": "2026-11-23T05:43:28.345Z"
+        },
+        "keyId": "ed25519-0161470176d0f48e",
+        "issuedAt": "2026-11-23T05:43:28.347Z",
+        "llmTokensUsed": 0,
+        "signature": "f97o0LaElQwNzmFm8g2wdKUaIy2uiWL3q2eOPjiaMuuUmUeOqYQOXcE9tmzXZRqEH01KvCN9oZz1xXvXyRanCQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:28.352Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-80958211-52d-2-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b1-mwsub5yh",
+        "recipientId": "agent:b2-mwsub5yh",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub60w-yzqy",
+        "messageType": "TASK_OFFER",
+        "sequence": 2,
+        "correlationId": "corr-80958211-52d",
+        "idempotencyKey": "idem-00b4b9f7-605a-4c78-a08f-6fa94aebbb1d",
+        "expiresAt": "2026-11-23T05:48:28.378Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "6f2a10675c78d00389f123d6413091e310ead08b9e4ea4bc4ab5ffae4311f7c0",
+        "payload": {
+          "hello": "big5",
+          "step": 1
+        },
+        "keyId": "ed25519-5b3f05906d95870c",
+        "issuedAt": "2026-11-23T05:43:28.378Z",
+        "llmTokensUsed": 0,
+        "signature": "9zRgkBWE8bJ3tpqXFjfdK+Pyy47eo7SBlSNnEPclBHL2dxghJZv8CUXLwrGcuXFZY5G9At475++Oo7z0l8SjBw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:28.383Z",
+          "receiverId": "agent:b2-mwsub5yh",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-80958211-52d-2",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b1-mwsub5yh",
+        "recipientId": "agent:b2-mwsub5yh",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub60w-yzqy",
+        "messageType": "TASK_OFFER",
+        "sequence": 2,
+        "correlationId": "corr-80958211-52d",
+        "idempotencyKey": "idem-00b4b9f7-605a-4c78-a08f-6fa94aebbb1d",
+        "expiresAt": "2026-11-23T05:48:28.378Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "6f2a10675c78d00389f123d6413091e310ead08b9e4ea4bc4ab5ffae4311f7c0",
+        "payload": {
+          "hello": "big5",
+          "step": 1
+        },
+        "keyId": "ed25519-5b3f05906d95870c",
+        "issuedAt": "2026-11-23T05:43:28.378Z",
+        "llmTokensUsed": 0,
+        "signature": "9zRgkBWE8bJ3tpqXFjfdK+Pyy47eo7SBlSNnEPclBHL2dxghJZv8CUXLwrGcuXFZY5G9At475++Oo7z0l8SjBw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:28.383Z",
+          "receiverId": "agent:b2-mwsub5yh",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": "2026-11-23T05:43:28.396Z",
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-80958211-52d-2",
+      "box": "dead_letter",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b1-mwsub5yh",
+        "recipientId": "agent:b2-mwsub5yh",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub60w-yzqy",
+        "messageType": "TASK_OFFER",
+        "sequence": 2,
+        "correlationId": "corr-80958211-52d",
+        "idempotencyKey": "idem-00b4b9f7-605a-4c78-a08f-6fa94aebbb1d",
+        "expiresAt": "2026-11-23T05:48:28.378Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "6f2a10675c78d00389f123d6413091e310ead08b9e4ea4bc4ab5ffae4311f7c0",
+        "payload": {
+          "hello": "big5",
+          "step": 1
+        },
+        "keyId": "ed25519-5b3f05906d95870c",
+        "issuedAt": "2026-11-23T05:43:28.378Z",
+        "llmTokensUsed": 0,
+        "signature": "9zRgkBWE8bJ3tpqXFjfdK+Pyy47eo7SBlSNnEPclBHL2dxghJZv8CUXLwrGcuXFZY5G9At475++Oo7z0l8SjBw=="
+      },
+      "verified": false,
+      "verificationError": "REPLAY_IDEMPOTENCY: Duplicate idempotencyKey detected (replay rejected).",
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:28.385Z",
+          "receiverId": "agent:b2-mwsub5yh",
+          "status": "REJECTED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0,
+      "deadLetterReason": "Duplicate idempotencyKey detected (replay rejected)."
+    },
+    {
+      "messageId": "msg-msn-b-mwsub5yh-2-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsub5yh",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub60y-rm25",
+        "messageType": "TASK_ACCEPT",
+        "sequence": 2,
+        "correlationId": "msn-b-mwsub5yh",
+        "idempotencyKey": "idem-e59515d7-3d40-44bd-9652-768e4cd242b8",
+        "expiresAt": "2026-11-23T05:48:28.397Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "2b2a76597aa4aecc5ed1bae19378fb85b4dddefce68f54e496974482349b6fff",
+        "payload": {
+          "taskId": "task-b-mwsub5yh",
+          "role": "Integration Engineer",
+          "pid": 3113
+        },
+        "keyId": "ed25519-0161470176d0f48e",
+        "issuedAt": "2026-11-23T05:43:28.397Z",
+        "llmTokensUsed": 0,
+        "signature": "qCuJ6YqAaAyEZjsYOcJHgs64ZqXleDElaxY4fR85Bf7QNGeH+3SizFwOWiqIDu2BzJsWvIJnzZjDenG93aVOBw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:28.398Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-b-mwsub5yh-2",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsub5yh",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub60y-rm25",
+        "messageType": "TASK_ACCEPT",
+        "sequence": 2,
+        "correlationId": "msn-b-mwsub5yh",
+        "idempotencyKey": "idem-e59515d7-3d40-44bd-9652-768e4cd242b8",
+        "expiresAt": "2026-11-23T05:48:28.397Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "2b2a76597aa4aecc5ed1bae19378fb85b4dddefce68f54e496974482349b6fff",
+        "payload": {
+          "taskId": "task-b-mwsub5yh",
+          "role": "Integration Engineer",
+          "pid": 3113
+        },
+        "keyId": "ed25519-0161470176d0f48e",
+        "issuedAt": "2026-11-23T05:43:28.397Z",
+        "llmTokensUsed": 0,
+        "signature": "qCuJ6YqAaAyEZjsYOcJHgs64ZqXleDElaxY4fR85Bf7QNGeH+3SizFwOWiqIDu2BzJsWvIJnzZjDenG93aVOBw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:28.398Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-b-mwsub5yh-3-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsub5yh",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub60y-rm25",
+        "messageType": "PROGRESS_REPORT",
+        "sequence": 3,
+        "correlationId": "msn-b-mwsub5yh",
+        "idempotencyKey": "idem-f72ed2cb-0639-45c0-8d82-90a88e82a184",
+        "expiresAt": "2026-11-23T05:48:28.401Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "163cc94bd433577772da1ad6e3baeacc0e7fdc237244c9fca6c2718e6ddd3f8e",
+        "payload": {
+          "taskId": "task-b-mwsub5yh",
+          "leaseId": "lease-5632ca43-6",
+          "fencingToken": 1,
+          "progressPct": 50
+        },
+        "keyId": "ed25519-0161470176d0f48e",
+        "issuedAt": "2026-11-23T05:43:28.401Z",
+        "llmTokensUsed": 0,
+        "signature": "tPLRFaSZTTGZi1SKBxx22RRHCFilHcRThYL/ZKRuMovezoBCjODibvLDseVJFos6adD357KH9SIeEVyIHBa5Cg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:28.403Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-b-mwsub5yh-3",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsub5yh",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub60y-rm25",
+        "messageType": "PROGRESS_REPORT",
+        "sequence": 3,
+        "correlationId": "msn-b-mwsub5yh",
+        "idempotencyKey": "idem-f72ed2cb-0639-45c0-8d82-90a88e82a184",
+        "expiresAt": "2026-11-23T05:48:28.401Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "163cc94bd433577772da1ad6e3baeacc0e7fdc237244c9fca6c2718e6ddd3f8e",
+        "payload": {
+          "taskId": "task-b-mwsub5yh",
+          "leaseId": "lease-5632ca43-6",
+          "fencingToken": 1,
+          "progressPct": 50
+        },
+        "keyId": "ed25519-0161470176d0f48e",
+        "issuedAt": "2026-11-23T05:43:28.401Z",
+        "llmTokensUsed": 0,
+        "signature": "tPLRFaSZTTGZi1SKBxx22RRHCFilHcRThYL/ZKRuMovezoBCjODibvLDseVJFos6adD357KH9SIeEVyIHBa5Cg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:28.403Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-b-mwsub5yh-4-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsub5yh",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub60y-rm25",
+        "messageType": "ARTIFACT_TRANSFER",
+        "sequence": 4,
+        "correlationId": "msn-b-mwsub5yh",
+        "idempotencyKey": "idem-e793dfd4-1f00-44ad-b4ec-5a7bbea1a41c",
+        "expiresAt": "2026-11-23T05:48:28.483Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "8b1ae5dd8c51075af58d4d598cf7940f0ede1e9efbc82110188a48e41a27186a",
+        "payload": {
+          "taskId": "task-b-mwsub5yh",
+          "artifactPath": "/app/applet/.data/sef/artifacts/task-b-mwsub5yh-test-output.txt",
+          "sha256": "27acffe5a0ff0f6428b6e94c0363ae8e809ad5be224810977c779bb82e08b732"
+        },
+        "keyId": "ed25519-0161470176d0f48e",
+        "issuedAt": "2026-11-23T05:43:28.483Z",
+        "llmTokensUsed": 0,
+        "signature": "x/usMvVp9Uv9fHBxP8CBdWcZ9LtUXN2mrWmpA4IxB7aMuv+/aEgfLs+12SWu59OF347QkgJWDzQRKm7+0ydOAQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:28.485Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-b-mwsub5yh-4",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsub5yh",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub60y-rm25",
+        "messageType": "ARTIFACT_TRANSFER",
+        "sequence": 4,
+        "correlationId": "msn-b-mwsub5yh",
+        "idempotencyKey": "idem-e793dfd4-1f00-44ad-b4ec-5a7bbea1a41c",
+        "expiresAt": "2026-11-23T05:48:28.483Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "8b1ae5dd8c51075af58d4d598cf7940f0ede1e9efbc82110188a48e41a27186a",
+        "payload": {
+          "taskId": "task-b-mwsub5yh",
+          "artifactPath": "/app/applet/.data/sef/artifacts/task-b-mwsub5yh-test-output.txt",
+          "sha256": "27acffe5a0ff0f6428b6e94c0363ae8e809ad5be224810977c779bb82e08b732"
+        },
+        "keyId": "ed25519-0161470176d0f48e",
+        "issuedAt": "2026-11-23T05:43:28.483Z",
+        "llmTokensUsed": 0,
+        "signature": "x/usMvVp9Uv9fHBxP8CBdWcZ9LtUXN2mrWmpA4IxB7aMuv+/aEgfLs+12SWu59OF347QkgJWDzQRKm7+0ydOAQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:28.485Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-b-mwsub5yh-5-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsub5yh",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub60y-rm25",
+        "messageType": "RESULT_SUBMIT",
+        "sequence": 5,
+        "correlationId": "msn-b-mwsub5yh",
+        "idempotencyKey": "idem-14f21dfd-733a-4cde-ba45-0ee834d83847",
+        "expiresAt": "2026-11-23T05:48:28.488Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "d1604f0d8ff886ad8e3c8c362a108012d81566d32ba63ccc52558f028a4ed968",
+        "payload": {
+          "taskId": "task-b-mwsub5yh",
+          "leaseId": "lease-5632ca43-6",
+          "exitCode": 0,
+          "outputText": "BIG5_PROC_B_OK\n",
+          "artifactSha256": "27acffe5a0ff0f6428b6e94c0363ae8e809ad5be224810977c779bb82e08b732",
+          "pid": 3113
+        },
+        "keyId": "ed25519-0161470176d0f48e",
+        "issuedAt": "2026-11-23T05:43:28.488Z",
+        "llmTokensUsed": 0,
+        "signature": "AFPV8azbU8MyzUcuyTmtVDm1p8fPoliLiTk8nwc7DArLayvU9QivDSSW5JBtEy4eAsW/sA2dvL3nSj8CJppqCw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:28.492Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-b-mwsub5yh-5",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsub5yh",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub60y-rm25",
+        "messageType": "RESULT_SUBMIT",
+        "sequence": 5,
+        "correlationId": "msn-b-mwsub5yh",
+        "idempotencyKey": "idem-14f21dfd-733a-4cde-ba45-0ee834d83847",
+        "expiresAt": "2026-11-23T05:48:28.488Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "d1604f0d8ff886ad8e3c8c362a108012d81566d32ba63ccc52558f028a4ed968",
+        "payload": {
+          "taskId": "task-b-mwsub5yh",
+          "leaseId": "lease-5632ca43-6",
+          "exitCode": 0,
+          "outputText": "BIG5_PROC_B_OK\n",
+          "artifactSha256": "27acffe5a0ff0f6428b6e94c0363ae8e809ad5be224810977c779bb82e08b732",
+          "pid": 3113
+        },
+        "keyId": "ed25519-0161470176d0f48e",
+        "issuedAt": "2026-11-23T05:43:28.488Z",
+        "llmTokensUsed": 0,
+        "signature": "AFPV8azbU8MyzUcuyTmtVDm1p8fPoliLiTk8nwc7DArLayvU9QivDSSW5JBtEy4eAsW/sA2dvL3nSj8CJppqCw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:28.492Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-52b55f18-f2a-3-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b1-mwsub5yh",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub60w-yzqy",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 3,
+        "correlationId": "corr-52b55f18-f2a",
+        "idempotencyKey": "idem-5dede261-3770-4c1d-99e5-ef527c6acb8e",
+        "expiresAt": "2026-11-23T05:48:28.967Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "d110da7ac896c347e587d0ba1498dff273c37017b57366d2b5bc0a7c841e657f",
+        "payload": {
+          "agentId": "agent:b1-mwsub5yh",
+          "role": "Backend Engineer",
+          "pid": 3139,
+          "worktreePath": "/app/applet",
+          "bootedAt": "2026-11-23T05:43:28.965Z"
+        },
+        "keyId": "ed25519-5b3f05906d95870c",
+        "issuedAt": "2026-11-23T05:43:28.967Z",
+        "llmTokensUsed": 0,
+        "signature": "/ggYLdJgBUCzsITlCmvxxtlSI3CK4L/pitgLDtFs/A1jskW7yEPPYLubtHs8tof4qfQC28/6feWwcg4FsNQaDg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:28.974Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-52b55f18-f2a-3",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b1-mwsub5yh",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub60w-yzqy",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 3,
+        "correlationId": "corr-52b55f18-f2a",
+        "idempotencyKey": "idem-5dede261-3770-4c1d-99e5-ef527c6acb8e",
+        "expiresAt": "2026-11-23T05:48:28.967Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "d110da7ac896c347e587d0ba1498dff273c37017b57366d2b5bc0a7c841e657f",
+        "payload": {
+          "agentId": "agent:b1-mwsub5yh",
+          "role": "Backend Engineer",
+          "pid": 3139,
+          "worktreePath": "/app/applet",
+          "bootedAt": "2026-11-23T05:43:28.965Z"
+        },
+        "keyId": "ed25519-5b3f05906d95870c",
+        "issuedAt": "2026-11-23T05:43:28.967Z",
+        "llmTokensUsed": 0,
+        "signature": "/ggYLdJgBUCzsITlCmvxxtlSI3CK4L/pitgLDtFs/A1jskW7yEPPYLubtHs8tof4qfQC28/6feWwcg4FsNQaDg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:28.974Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-9039b110-ae3-1-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k2-qttw",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-9039b110-ae3",
+        "idempotencyKey": "idem-8eba8220-8cd6-45a3-94a5-17336276509b",
+        "expiresAt": "2026-11-23T05:48:29.728Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "a0994efd628d40ac58c67f3aad41a9cfed68ed2e14fd6ff6ba10b7253eb011e2",
+        "payload": {
+          "agentId": "agent:impl-msn-1795412609008-aj1q",
+          "role": "Backend Engineer",
+          "pid": 3170,
+          "worktreePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412609008-aj1q",
+          "bootedAt": "2026-11-23T05:43:29.727Z"
+        },
+        "keyId": "ed25519-d231ec3b57293a8d",
+        "issuedAt": "2026-11-23T05:43:29.728Z",
+        "llmTokensUsed": 0,
+        "signature": "6NFmYdhzggLQF2c+BML6u+cAgTSmyhqq6+HsDvQAmltvpDMSNanzhwJDl4iPGmDWqZSkRYQvwdlHBHKYiYZECQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:29.735Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-9039b110-ae3-1",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k2-qttw",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-9039b110-ae3",
+        "idempotencyKey": "idem-8eba8220-8cd6-45a3-94a5-17336276509b",
+        "expiresAt": "2026-11-23T05:48:29.728Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "a0994efd628d40ac58c67f3aad41a9cfed68ed2e14fd6ff6ba10b7253eb011e2",
+        "payload": {
+          "agentId": "agent:impl-msn-1795412609008-aj1q",
+          "role": "Backend Engineer",
+          "pid": 3170,
+          "worktreePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412609008-aj1q",
+          "bootedAt": "2026-11-23T05:43:29.727Z"
+        },
+        "keyId": "ed25519-d231ec3b57293a8d",
+        "issuedAt": "2026-11-23T05:43:29.728Z",
+        "llmTokensUsed": 0,
+        "signature": "6NFmYdhzggLQF2c+BML6u+cAgTSmyhqq6+HsDvQAmltvpDMSNanzhwJDl4iPGmDWqZSkRYQvwdlHBHKYiYZECQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:29.735Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-cc9544f8-dc1-1-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k5-67cc",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-cc9544f8-dc1",
+        "idempotencyKey": "idem-672c7b2f-102b-4d0a-9286-721afbac28ba",
+        "expiresAt": "2026-11-23T05:48:30.164Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "6c7675d6075bc944c97171b7aff521f341a57c79594d601f43b8efe0627851bd",
+        "payload": {
+          "agentId": "agent:qa-msn-1795412609008-aj1q",
+          "role": "QA Engineer",
+          "pid": 3189,
+          "worktreePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412609008-aj1q",
+          "bootedAt": "2026-11-23T05:43:30.163Z"
+        },
+        "keyId": "ed25519-74026b35ec203e06",
+        "issuedAt": "2026-11-23T05:43:30.164Z",
+        "llmTokensUsed": 0,
+        "signature": "8VclqsKGi2tYr1tQTytHccAUTmTCHndPeMMc18MM//SqpyVNUpFWxWeb2sQ5MxcKDA1G3VckE/eqR5MdvceMBw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.170Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-cc9544f8-dc1-1",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k5-67cc",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-cc9544f8-dc1",
+        "idempotencyKey": "idem-672c7b2f-102b-4d0a-9286-721afbac28ba",
+        "expiresAt": "2026-11-23T05:48:30.164Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "6c7675d6075bc944c97171b7aff521f341a57c79594d601f43b8efe0627851bd",
+        "payload": {
+          "agentId": "agent:qa-msn-1795412609008-aj1q",
+          "role": "QA Engineer",
+          "pid": 3189,
+          "worktreePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412609008-aj1q",
+          "bootedAt": "2026-11-23T05:43:30.163Z"
+        },
+        "keyId": "ed25519-74026b35ec203e06",
+        "issuedAt": "2026-11-23T05:43:30.164Z",
+        "llmTokensUsed": 0,
+        "signature": "8VclqsKGi2tYr1tQTytHccAUTmTCHndPeMMc18MM//SqpyVNUpFWxWeb2sQ5MxcKDA1G3VckE/eqR5MdvceMBw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.170Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-337b5b96-f84-1-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k7-6gq3",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-337b5b96-f84",
+        "idempotencyKey": "idem-9f1dc318-36fd-4410-b525-4f8f5ee169d6",
+        "expiresAt": "2026-11-23T05:48:30.667Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "5be50797eab64b74d5cc30391a1dcea094349cbb4bbc18087e5f70218810c02d",
+        "payload": {
+          "agentId": "agent:rev-msn-1795412609008-aj1q",
+          "role": "Independent Code Reviewer",
+          "pid": 3208,
+          "worktreePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412609008-aj1q",
+          "bootedAt": "2026-11-23T05:43:30.666Z"
+        },
+        "keyId": "ed25519-cb7f46ec27a79f6d",
+        "issuedAt": "2026-11-23T05:43:30.667Z",
+        "llmTokensUsed": 0,
+        "signature": "fHUJULs7GAzlUCuJsalY///YXKxGeaCXSPMWCHdwhX5Rd5QSc3uERJcAzZ5wo+Yowc7meCxcCnBrJUHLqh1uAw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.673Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-337b5b96-f84-1",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k7-6gq3",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-337b5b96-f84",
+        "idempotencyKey": "idem-9f1dc318-36fd-4410-b525-4f8f5ee169d6",
+        "expiresAt": "2026-11-23T05:48:30.667Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "5be50797eab64b74d5cc30391a1dcea094349cbb4bbc18087e5f70218810c02d",
+        "payload": {
+          "agentId": "agent:rev-msn-1795412609008-aj1q",
+          "role": "Independent Code Reviewer",
+          "pid": 3208,
+          "worktreePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412609008-aj1q",
+          "bootedAt": "2026-11-23T05:43:30.666Z"
+        },
+        "keyId": "ed25519-cb7f46ec27a79f6d",
+        "issuedAt": "2026-11-23T05:43:30.667Z",
+        "llmTokensUsed": 0,
+        "signature": "fHUJULs7GAzlUCuJsalY///YXKxGeaCXSPMWCHdwhX5Rd5QSc3uERJcAzZ5wo+Yowc7meCxcCnBrJUHLqh1uAw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.673Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-1-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "machine:control-plane",
+        "recipientId": "agent:impl-msn-1795412609008-aj1q",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "inc-3050",
+        "messageType": "TASK_OFFER",
+        "sequence": 1,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-10a719a6-fe44-4baf-9671-7c50d6c4b7bc",
+        "expiresAt": "2026-11-23T05:48:30.711Z",
+        "capabilityAuthorization": "CONTROL_PLANE_DISPATCH",
+        "payloadDigest": "8a746f7ad0eaa3aeb68ba81a7f616e70219c2921b8c82429b40e882f21ff1758",
+        "payload": {
+          "missionId": "msn-1795412609008-aj1q",
+          "roleLabel": "IMPLEMENT",
+          "targetRelPath": "src/sef-worktree-demo.mjs"
+        },
+        "keyId": "ed25519-5afbe95a2e5023b8",
+        "issuedAt": "2026-11-23T05:43:30.711Z",
+        "llmTokensUsed": 0,
+        "signature": "c+2t84OoRfcfF1vDE+ITM8u4VBfLKlCl9gOvc5pGXgxCfBDK3/kFEQ9uhIyFTUY2CENtQK9ckI6ap+Km7DA4AA=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.713Z",
+          "receiverId": "agent:impl-msn-1795412609008-aj1q",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-1",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "machine:control-plane",
+        "recipientId": "agent:impl-msn-1795412609008-aj1q",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "inc-3050",
+        "messageType": "TASK_OFFER",
+        "sequence": 1,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-10a719a6-fe44-4baf-9671-7c50d6c4b7bc",
+        "expiresAt": "2026-11-23T05:48:30.711Z",
+        "capabilityAuthorization": "CONTROL_PLANE_DISPATCH",
+        "payloadDigest": "8a746f7ad0eaa3aeb68ba81a7f616e70219c2921b8c82429b40e882f21ff1758",
+        "payload": {
+          "missionId": "msn-1795412609008-aj1q",
+          "roleLabel": "IMPLEMENT",
+          "targetRelPath": "src/sef-worktree-demo.mjs"
+        },
+        "keyId": "ed25519-5afbe95a2e5023b8",
+        "issuedAt": "2026-11-23T05:43:30.711Z",
+        "llmTokensUsed": 0,
+        "signature": "c+2t84OoRfcfF1vDE+ITM8u4VBfLKlCl9gOvc5pGXgxCfBDK3/kFEQ9uhIyFTUY2CENtQK9ckI6ap+Km7DA4AA=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.713Z",
+          "receiverId": "agent:impl-msn-1795412609008-aj1q",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": "2026-11-23T05:43:30.746Z",
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-2-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "machine:control-plane",
+        "recipientId": "agent:qa-msn-1795412609008-aj1q",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "inc-3050",
+        "messageType": "TASK_OFFER",
+        "sequence": 2,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-00c54c6d-f757-489d-8c2f-216908ac537f",
+        "expiresAt": "2026-11-23T05:48:30.715Z",
+        "capabilityAuthorization": "CONTROL_PLANE_DISPATCH",
+        "payloadDigest": "b32633626b284da94f18a77b582eab9bbccaa7c704e49e94169748f9564dafff",
+        "payload": {
+          "missionId": "msn-1795412609008-aj1q",
+          "roleLabel": "TEST",
+          "targetRelPath": "src/sef-worktree-demo.mjs"
+        },
+        "keyId": "ed25519-5afbe95a2e5023b8",
+        "issuedAt": "2026-11-23T05:43:30.715Z",
+        "llmTokensUsed": 0,
+        "signature": "vNPUO9EbBUjgoV/vxI6ZtLBM+elgozGu8mSwP1VZaB64yLesEijqccKw5ztNrztVgdIZqSBi8Mm1Ptrg2yFbDA=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.719Z",
+          "receiverId": "agent:qa-msn-1795412609008-aj1q",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-2",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "machine:control-plane",
+        "recipientId": "agent:qa-msn-1795412609008-aj1q",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "inc-3050",
+        "messageType": "TASK_OFFER",
+        "sequence": 2,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-00c54c6d-f757-489d-8c2f-216908ac537f",
+        "expiresAt": "2026-11-23T05:48:30.715Z",
+        "capabilityAuthorization": "CONTROL_PLANE_DISPATCH",
+        "payloadDigest": "b32633626b284da94f18a77b582eab9bbccaa7c704e49e94169748f9564dafff",
+        "payload": {
+          "missionId": "msn-1795412609008-aj1q",
+          "roleLabel": "TEST",
+          "targetRelPath": "src/sef-worktree-demo.mjs"
+        },
+        "keyId": "ed25519-5afbe95a2e5023b8",
+        "issuedAt": "2026-11-23T05:43:30.715Z",
+        "llmTokensUsed": 0,
+        "signature": "vNPUO9EbBUjgoV/vxI6ZtLBM+elgozGu8mSwP1VZaB64yLesEijqccKw5ztNrztVgdIZqSBi8Mm1Ptrg2yFbDA=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.719Z",
+          "receiverId": "agent:qa-msn-1795412609008-aj1q",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": "2026-11-23T05:43:30.779Z",
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-3-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "machine:control-plane",
+        "recipientId": "agent:rev-msn-1795412609008-aj1q",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "inc-3050",
+        "messageType": "TASK_OFFER",
+        "sequence": 3,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-2a5b9663-9d42-4ae7-bb85-a666874f2d40",
+        "expiresAt": "2026-11-23T05:48:30.720Z",
+        "capabilityAuthorization": "CONTROL_PLANE_DISPATCH",
+        "payloadDigest": "c4ba953f5badb3d7cc5db69fa5f687b9b3018ab9f89f1fc40b8642bbbddf8051",
+        "payload": {
+          "missionId": "msn-1795412609008-aj1q",
+          "roleLabel": "REVIEW",
+          "targetRelPath": "src/sef-worktree-demo.mjs"
+        },
+        "keyId": "ed25519-5afbe95a2e5023b8",
+        "issuedAt": "2026-11-23T05:43:30.720Z",
+        "llmTokensUsed": 0,
+        "signature": "ge0z47E2nJwOlLj63tZdZ1H0FV/UdsDO+zZE25JAT7dEeS+zm/x+bMiZ7gnr3Z/gudGLRfEuNXAqBBr48NcgDg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.723Z",
+          "receiverId": "agent:rev-msn-1795412609008-aj1q",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-3",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "machine:control-plane",
+        "recipientId": "agent:rev-msn-1795412609008-aj1q",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "inc-3050",
+        "messageType": "TASK_OFFER",
+        "sequence": 3,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-2a5b9663-9d42-4ae7-bb85-a666874f2d40",
+        "expiresAt": "2026-11-23T05:48:30.720Z",
+        "capabilityAuthorization": "CONTROL_PLANE_DISPATCH",
+        "payloadDigest": "c4ba953f5badb3d7cc5db69fa5f687b9b3018ab9f89f1fc40b8642bbbddf8051",
+        "payload": {
+          "missionId": "msn-1795412609008-aj1q",
+          "roleLabel": "REVIEW",
+          "targetRelPath": "src/sef-worktree-demo.mjs"
+        },
+        "keyId": "ed25519-5afbe95a2e5023b8",
+        "issuedAt": "2026-11-23T05:43:30.720Z",
+        "llmTokensUsed": 0,
+        "signature": "ge0z47E2nJwOlLj63tZdZ1H0FV/UdsDO+zZE25JAT7dEeS+zm/x+bMiZ7gnr3Z/gudGLRfEuNXAqBBr48NcgDg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.723Z",
+          "receiverId": "agent:rev-msn-1795412609008-aj1q",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": "2026-11-23T05:43:30.911Z",
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-2-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k2-qttw",
+        "messageType": "TASK_ACCEPT",
+        "sequence": 2,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-1721fa28-d854-45b9-a701-f824782e32d8",
+        "expiresAt": "2026-11-23T05:48:30.747Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "73e20f1ba32f74582dd8a56368eab8af60903fd4b704a4269f5b9b987cc84915",
+        "payload": {
+          "taskId": "task-impl-msn-1795412609008-aj1q",
+          "role": "Backend Engineer",
+          "pid": 3170
+        },
+        "keyId": "ed25519-d231ec3b57293a8d",
+        "issuedAt": "2026-11-23T05:43:30.747Z",
+        "llmTokensUsed": 0,
+        "signature": "XG9jsUhRdQ6LeKdvH7fS0VkEXZZM1v9YM/Sfr63Q0PhNQrfWRQgQ3LAGt5oEVq8wO6nzKf0CQZ+JXzWQE3b3Cg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.750Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-2",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k2-qttw",
+        "messageType": "TASK_ACCEPT",
+        "sequence": 2,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-1721fa28-d854-45b9-a701-f824782e32d8",
+        "expiresAt": "2026-11-23T05:48:30.747Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "73e20f1ba32f74582dd8a56368eab8af60903fd4b704a4269f5b9b987cc84915",
+        "payload": {
+          "taskId": "task-impl-msn-1795412609008-aj1q",
+          "role": "Backend Engineer",
+          "pid": 3170
+        },
+        "keyId": "ed25519-d231ec3b57293a8d",
+        "issuedAt": "2026-11-23T05:43:30.747Z",
+        "llmTokensUsed": 0,
+        "signature": "XG9jsUhRdQ6LeKdvH7fS0VkEXZZM1v9YM/Sfr63Q0PhNQrfWRQgQ3LAGt5oEVq8wO6nzKf0CQZ+JXzWQE3b3Cg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.750Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-3-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k2-qttw",
+        "messageType": "PROGRESS_REPORT",
+        "sequence": 3,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-faf4318e-18fe-4e50-a138-c2189dd66025",
+        "expiresAt": "2026-11-23T05:48:30.757Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "83eba4fb40af2946e104ccbd7872936dbcd542dca33d81fcdf490d65c5b3e1dd",
+        "payload": {
+          "taskId": "task-impl-msn-1795412609008-aj1q",
+          "leaseId": "lease-c5af2051-8",
+          "fencingToken": 3,
+          "progressPct": 50
+        },
+        "keyId": "ed25519-d231ec3b57293a8d",
+        "issuedAt": "2026-11-23T05:43:30.757Z",
+        "llmTokensUsed": 0,
+        "signature": "UitDxON/sfpn4ev9R794fxlspJbPJvOx0iq8RcENRz1bSYcNvSkx3Ory34NFUist2sQfCpdpamD3jb6F/iOIDQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.760Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-3",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k2-qttw",
+        "messageType": "PROGRESS_REPORT",
+        "sequence": 3,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-faf4318e-18fe-4e50-a138-c2189dd66025",
+        "expiresAt": "2026-11-23T05:48:30.757Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "83eba4fb40af2946e104ccbd7872936dbcd542dca33d81fcdf490d65c5b3e1dd",
+        "payload": {
+          "taskId": "task-impl-msn-1795412609008-aj1q",
+          "leaseId": "lease-c5af2051-8",
+          "fencingToken": 3,
+          "progressPct": 50
+        },
+        "keyId": "ed25519-d231ec3b57293a8d",
+        "issuedAt": "2026-11-23T05:43:30.757Z",
+        "llmTokensUsed": 0,
+        "signature": "UitDxON/sfpn4ev9R794fxlspJbPJvOx0iq8RcENRz1bSYcNvSkx3Ory34NFUist2sQfCpdpamD3jb6F/iOIDQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.760Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-4-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k2-qttw",
+        "messageType": "ARTIFACT_TRANSFER",
+        "sequence": 4,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-797a05ab-3ae4-47d9-a3ad-ff3d38beba39",
+        "expiresAt": "2026-11-23T05:48:30.762Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "d35a80a2e6f2717551ed0b99373dc52cd08ded1ce4fc4eb7049c5a640e38439e",
+        "payload": {
+          "taskId": "task-impl-msn-1795412609008-aj1q",
+          "artifactPath": "/app/applet/.data/sef/artifacts/task-impl-msn-1795412609008-aj1q-sef-worktree-demo.mjs.artifact",
+          "sha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1"
+        },
+        "keyId": "ed25519-d231ec3b57293a8d",
+        "issuedAt": "2026-11-23T05:43:30.762Z",
+        "llmTokensUsed": 0,
+        "signature": "pfjlalhext8CXKeEdjWx3jSEoGTtmr244H7/4EJHO2GJAnCU1jgMf+4Xerbz45fBfNrqYjfW8gYfdZTVb0SyAQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.765Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-4",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k2-qttw",
+        "messageType": "ARTIFACT_TRANSFER",
+        "sequence": 4,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-797a05ab-3ae4-47d9-a3ad-ff3d38beba39",
+        "expiresAt": "2026-11-23T05:48:30.762Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "d35a80a2e6f2717551ed0b99373dc52cd08ded1ce4fc4eb7049c5a640e38439e",
+        "payload": {
+          "taskId": "task-impl-msn-1795412609008-aj1q",
+          "artifactPath": "/app/applet/.data/sef/artifacts/task-impl-msn-1795412609008-aj1q-sef-worktree-demo.mjs.artifact",
+          "sha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1"
+        },
+        "keyId": "ed25519-d231ec3b57293a8d",
+        "issuedAt": "2026-11-23T05:43:30.762Z",
+        "llmTokensUsed": 0,
+        "signature": "pfjlalhext8CXKeEdjWx3jSEoGTtmr244H7/4EJHO2GJAnCU1jgMf+4Xerbz45fBfNrqYjfW8gYfdZTVb0SyAQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.765Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-5-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k2-qttw",
+        "messageType": "RESULT_SUBMIT",
+        "sequence": 5,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-ca92eaff-dfdd-4c4e-9f60-d5098b7ab393",
+        "expiresAt": "2026-11-23T05:48:30.768Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "2d33555d1826b9f8898d96d75891894e22ebfd1a6e271ba1b3ec8cc3f93574d1",
+        "payload": {
+          "taskId": "task-impl-msn-1795412609008-aj1q",
+          "leaseId": "lease-c5af2051-8",
+          "exitCode": 0,
+          "outputText": "Wrote src/sef-worktree-demo.mjs (136 bytes) in worktree /app/applet/.data/sef/worktrees/wt-msn-1795412609008-aj1q",
+          "artifactSha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1",
+          "pid": 3170
+        },
+        "keyId": "ed25519-d231ec3b57293a8d",
+        "issuedAt": "2026-11-23T05:43:30.768Z",
+        "llmTokensUsed": 0,
+        "signature": "bJnh8W5XmaE6T/XtEbk6FUmSXSNOHD9IM6klOF2uE4KEMRm3i6IE6M+3qGbQ9HVUz5J1YIsaBh4Kuh3E8I1eCQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.770Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-5",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k2-qttw",
+        "messageType": "RESULT_SUBMIT",
+        "sequence": 5,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-ca92eaff-dfdd-4c4e-9f60-d5098b7ab393",
+        "expiresAt": "2026-11-23T05:48:30.768Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "2d33555d1826b9f8898d96d75891894e22ebfd1a6e271ba1b3ec8cc3f93574d1",
+        "payload": {
+          "taskId": "task-impl-msn-1795412609008-aj1q",
+          "leaseId": "lease-c5af2051-8",
+          "exitCode": 0,
+          "outputText": "Wrote src/sef-worktree-demo.mjs (136 bytes) in worktree /app/applet/.data/sef/worktrees/wt-msn-1795412609008-aj1q",
+          "artifactSha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1",
+          "pid": 3170
+        },
+        "keyId": "ed25519-d231ec3b57293a8d",
+        "issuedAt": "2026-11-23T05:43:30.768Z",
+        "llmTokensUsed": 0,
+        "signature": "bJnh8W5XmaE6T/XtEbk6FUmSXSNOHD9IM6klOF2uE4KEMRm3i6IE6M+3qGbQ9HVUz5J1YIsaBh4Kuh3E8I1eCQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.770Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-2-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k5-67cc",
+        "messageType": "TASK_ACCEPT",
+        "sequence": 2,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-6f422f30-5fb4-49c8-8354-888dc4b144cd",
+        "expiresAt": "2026-11-23T05:48:30.780Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "ce897ecdfa5582de0cc07c978ffeaec2420f255c19476e9ac1000fcc959e79ff",
+        "payload": {
+          "taskId": "task-qa-msn-1795412609008-aj1q",
+          "role": "QA Engineer",
+          "pid": 3189
+        },
+        "keyId": "ed25519-74026b35ec203e06",
+        "issuedAt": "2026-11-23T05:43:30.780Z",
+        "llmTokensUsed": 0,
+        "signature": "2b3sKGdHuoNrYAsehAZC9UAxurd3YKwv93iaX/tmpJ2vNUQ0L45UjME35RArSKrzc1zcwQ4TbtfW57aXdfiFCQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.783Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-2",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k5-67cc",
+        "messageType": "TASK_ACCEPT",
+        "sequence": 2,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-6f422f30-5fb4-49c8-8354-888dc4b144cd",
+        "expiresAt": "2026-11-23T05:48:30.780Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "ce897ecdfa5582de0cc07c978ffeaec2420f255c19476e9ac1000fcc959e79ff",
+        "payload": {
+          "taskId": "task-qa-msn-1795412609008-aj1q",
+          "role": "QA Engineer",
+          "pid": 3189
+        },
+        "keyId": "ed25519-74026b35ec203e06",
+        "issuedAt": "2026-11-23T05:43:30.780Z",
+        "llmTokensUsed": 0,
+        "signature": "2b3sKGdHuoNrYAsehAZC9UAxurd3YKwv93iaX/tmpJ2vNUQ0L45UjME35RArSKrzc1zcwQ4TbtfW57aXdfiFCQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.783Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-3-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k5-67cc",
+        "messageType": "PROGRESS_REPORT",
+        "sequence": 3,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-a8d4b319-9f7e-4959-8c8a-1f707929daab",
+        "expiresAt": "2026-11-23T05:48:30.790Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "8a5f823f2b45e09329c082086a28635749e31455431db4c3a3612ca1f390d25f",
+        "payload": {
+          "taskId": "task-qa-msn-1795412609008-aj1q",
+          "leaseId": "lease-b6c92f9b-8",
+          "fencingToken": 4,
+          "progressPct": 50
+        },
+        "keyId": "ed25519-74026b35ec203e06",
+        "issuedAt": "2026-11-23T05:43:30.790Z",
+        "llmTokensUsed": 0,
+        "signature": "w+SfO+mDSe2tD/dtH2aAoqyqtdPO1JYB0AwPJzPJWQr5tn4GxYfMh8D/+PsebJJ2IVU7JshOtUmCnosQggwCDA=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.793Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-3",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k5-67cc",
+        "messageType": "PROGRESS_REPORT",
+        "sequence": 3,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-a8d4b319-9f7e-4959-8c8a-1f707929daab",
+        "expiresAt": "2026-11-23T05:48:30.790Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "8a5f823f2b45e09329c082086a28635749e31455431db4c3a3612ca1f390d25f",
+        "payload": {
+          "taskId": "task-qa-msn-1795412609008-aj1q",
+          "leaseId": "lease-b6c92f9b-8",
+          "fencingToken": 4,
+          "progressPct": 50
+        },
+        "keyId": "ed25519-74026b35ec203e06",
+        "issuedAt": "2026-11-23T05:43:30.790Z",
+        "llmTokensUsed": 0,
+        "signature": "w+SfO+mDSe2tD/dtH2aAoqyqtdPO1JYB0AwPJzPJWQr5tn4GxYfMh8D/+PsebJJ2IVU7JshOtUmCnosQggwCDA=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.793Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-4-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k5-67cc",
+        "messageType": "ARTIFACT_TRANSFER",
+        "sequence": 4,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-cd9cffcd-7d70-44ea-9c5a-843e91e68006",
+        "expiresAt": "2026-11-23T05:48:30.892Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "f610afa4db803f605303103a11ee7c63dd5d988772d6c2892910dcee28603b3b",
+        "payload": {
+          "taskId": "task-qa-msn-1795412609008-aj1q",
+          "artifactPath": "/app/applet/.data/sef/artifacts/task-qa-msn-1795412609008-aj1q-test-output.txt",
+          "sha256": "789d9a1e0d2e83605ba2614c8aa1ba54df9e4e53036c5e2e54ca92745fd57a83"
+        },
+        "keyId": "ed25519-74026b35ec203e06",
+        "issuedAt": "2026-11-23T05:43:30.892Z",
+        "llmTokensUsed": 0,
+        "signature": "k+OitKoUWWhiRJSRfHTdD7jts+/mtS+rIMl7IWmvnuSAxk9muD8NVCMLiTeUYoFcVTwGzbTwdIKymD5wJCYyBg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.895Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-4",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k5-67cc",
+        "messageType": "ARTIFACT_TRANSFER",
+        "sequence": 4,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-cd9cffcd-7d70-44ea-9c5a-843e91e68006",
+        "expiresAt": "2026-11-23T05:48:30.892Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "f610afa4db803f605303103a11ee7c63dd5d988772d6c2892910dcee28603b3b",
+        "payload": {
+          "taskId": "task-qa-msn-1795412609008-aj1q",
+          "artifactPath": "/app/applet/.data/sef/artifacts/task-qa-msn-1795412609008-aj1q-test-output.txt",
+          "sha256": "789d9a1e0d2e83605ba2614c8aa1ba54df9e4e53036c5e2e54ca92745fd57a83"
+        },
+        "keyId": "ed25519-74026b35ec203e06",
+        "issuedAt": "2026-11-23T05:43:30.892Z",
+        "llmTokensUsed": 0,
+        "signature": "k+OitKoUWWhiRJSRfHTdD7jts+/mtS+rIMl7IWmvnuSAxk9muD8NVCMLiTeUYoFcVTwGzbTwdIKymD5wJCYyBg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.895Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-5-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k5-67cc",
+        "messageType": "RESULT_SUBMIT",
+        "sequence": 5,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-5e04adf8-771f-4b99-8620-2263e80a68c3",
+        "expiresAt": "2026-11-23T05:48:30.897Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "8e0602ed0026c157a79ab68ddb2ece815faa0d8cf692c21629fdc020ed5d9943",
+        "payload": {
+          "taskId": "task-qa-msn-1795412609008-aj1q",
+          "leaseId": "lease-b6c92f9b-8",
+          "exitCode": 0,
+          "outputText": "WORKTREE_CHECK_42_OK\n",
+          "artifactSha256": "789d9a1e0d2e83605ba2614c8aa1ba54df9e4e53036c5e2e54ca92745fd57a83",
+          "pid": 3189
+        },
+        "keyId": "ed25519-74026b35ec203e06",
+        "issuedAt": "2026-11-23T05:43:30.897Z",
+        "llmTokensUsed": 0,
+        "signature": "jQEaHQpFI5FpT2Q2M1u8Ta9RzJQMlQK+QemTf5bcU+8iyPulzRr5qh2xAkeQ2HMrCE2grPo+cJTuxRvTFS9SDQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.900Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-5",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k5-67cc",
+        "messageType": "RESULT_SUBMIT",
+        "sequence": 5,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-5e04adf8-771f-4b99-8620-2263e80a68c3",
+        "expiresAt": "2026-11-23T05:48:30.897Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "8e0602ed0026c157a79ab68ddb2ece815faa0d8cf692c21629fdc020ed5d9943",
+        "payload": {
+          "taskId": "task-qa-msn-1795412609008-aj1q",
+          "leaseId": "lease-b6c92f9b-8",
+          "exitCode": 0,
+          "outputText": "WORKTREE_CHECK_42_OK\n",
+          "artifactSha256": "789d9a1e0d2e83605ba2614c8aa1ba54df9e4e53036c5e2e54ca92745fd57a83",
+          "pid": 3189
+        },
+        "keyId": "ed25519-74026b35ec203e06",
+        "issuedAt": "2026-11-23T05:43:30.897Z",
+        "llmTokensUsed": 0,
+        "signature": "jQEaHQpFI5FpT2Q2M1u8Ta9RzJQMlQK+QemTf5bcU+8iyPulzRr5qh2xAkeQ2HMrCE2grPo+cJTuxRvTFS9SDQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.900Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-2-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k7-6gq3",
+        "messageType": "TASK_ACCEPT",
+        "sequence": 2,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-b2b3c510-2a15-4cca-a1a6-5301e15f0168",
+        "expiresAt": "2026-11-23T05:48:30.912Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "ed891e78982c78feaab15d0729358f9d035df4c65690941f6df1b3491730f7fc",
+        "payload": {
+          "taskId": "task-rev-msn-1795412609008-aj1q",
+          "role": "Independent Code Reviewer",
+          "pid": 3208
+        },
+        "keyId": "ed25519-cb7f46ec27a79f6d",
+        "issuedAt": "2026-11-23T05:43:30.912Z",
+        "llmTokensUsed": 0,
+        "signature": "HuGpIP/FooVvV0dfxy2Pdp9ez1BmCyiPHWq5k8EcQeDpYYz1LZXu4hyzjscS4IRKDwKuEFOdaBnjxBDUEPMjDQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.917Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-2",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k7-6gq3",
+        "messageType": "TASK_ACCEPT",
+        "sequence": 2,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-b2b3c510-2a15-4cca-a1a6-5301e15f0168",
+        "expiresAt": "2026-11-23T05:48:30.912Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "ed891e78982c78feaab15d0729358f9d035df4c65690941f6df1b3491730f7fc",
+        "payload": {
+          "taskId": "task-rev-msn-1795412609008-aj1q",
+          "role": "Independent Code Reviewer",
+          "pid": 3208
+        },
+        "keyId": "ed25519-cb7f46ec27a79f6d",
+        "issuedAt": "2026-11-23T05:43:30.912Z",
+        "llmTokensUsed": 0,
+        "signature": "HuGpIP/FooVvV0dfxy2Pdp9ez1BmCyiPHWq5k8EcQeDpYYz1LZXu4hyzjscS4IRKDwKuEFOdaBnjxBDUEPMjDQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.917Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-3-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k7-6gq3",
+        "messageType": "PROGRESS_REPORT",
+        "sequence": 3,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-6cda4869-910f-45eb-b7c3-faa55bb65bc3",
+        "expiresAt": "2026-11-23T05:48:30.923Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "073623b22d3e19fdcecbd291feecf2ca7bf8e88488679461af70114202ff964a",
+        "payload": {
+          "taskId": "task-rev-msn-1795412609008-aj1q",
+          "leaseId": "lease-ef19fc33-3",
+          "fencingToken": 5,
+          "progressPct": 50
+        },
+        "keyId": "ed25519-cb7f46ec27a79f6d",
+        "issuedAt": "2026-11-23T05:43:30.923Z",
+        "llmTokensUsed": 0,
+        "signature": "gWytugYwajsFqnq/89UJUk32qRIHNwGiSSutVWYK2Uu8LluSjtGb0ecDNHRGXtkjz4lyOGjp0SnXGAm9iegJDg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.926Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-3",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k7-6gq3",
+        "messageType": "PROGRESS_REPORT",
+        "sequence": 3,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-6cda4869-910f-45eb-b7c3-faa55bb65bc3",
+        "expiresAt": "2026-11-23T05:48:30.923Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "073623b22d3e19fdcecbd291feecf2ca7bf8e88488679461af70114202ff964a",
+        "payload": {
+          "taskId": "task-rev-msn-1795412609008-aj1q",
+          "leaseId": "lease-ef19fc33-3",
+          "fencingToken": 5,
+          "progressPct": 50
+        },
+        "keyId": "ed25519-cb7f46ec27a79f6d",
+        "issuedAt": "2026-11-23T05:43:30.923Z",
+        "llmTokensUsed": 0,
+        "signature": "gWytugYwajsFqnq/89UJUk32qRIHNwGiSSutVWYK2Uu8LluSjtGb0ecDNHRGXtkjz4lyOGjp0SnXGAm9iegJDg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.926Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-4-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k7-6gq3",
+        "messageType": "ARTIFACT_TRANSFER",
+        "sequence": 4,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-c033b843-eda8-4013-bd4a-6b693907eba8",
+        "expiresAt": "2026-11-23T05:48:30.929Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "469c2a32951c7b1b15c91a8376dfcf98493979ecefa6e586e029fc7691467820",
+        "payload": {
+          "taskId": "task-rev-msn-1795412609008-aj1q",
+          "artifactPath": "/app/applet/.data/sef/worktrees/wt-msn-1795412609008-aj1q/src/sef-worktree-demo.mjs",
+          "sha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1"
+        },
+        "keyId": "ed25519-cb7f46ec27a79f6d",
+        "issuedAt": "2026-11-23T05:43:30.929Z",
+        "llmTokensUsed": 0,
+        "signature": "SeEcligS7RaGdDCj9m45Av8w8+RDGDSoVycif1Uhv4oSAGx8lJCUR/lTmlocTMgslqDp952BvQTeiW9W3WTOBg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.932Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-4",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k7-6gq3",
+        "messageType": "ARTIFACT_TRANSFER",
+        "sequence": 4,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-c033b843-eda8-4013-bd4a-6b693907eba8",
+        "expiresAt": "2026-11-23T05:48:30.929Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "469c2a32951c7b1b15c91a8376dfcf98493979ecefa6e586e029fc7691467820",
+        "payload": {
+          "taskId": "task-rev-msn-1795412609008-aj1q",
+          "artifactPath": "/app/applet/.data/sef/worktrees/wt-msn-1795412609008-aj1q/src/sef-worktree-demo.mjs",
+          "sha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1"
+        },
+        "keyId": "ed25519-cb7f46ec27a79f6d",
+        "issuedAt": "2026-11-23T05:43:30.929Z",
+        "llmTokensUsed": 0,
+        "signature": "SeEcligS7RaGdDCj9m45Av8w8+RDGDSoVycif1Uhv4oSAGx8lJCUR/lTmlocTMgslqDp952BvQTeiW9W3WTOBg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.932Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-5-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k7-6gq3",
+        "messageType": "RESULT_SUBMIT",
+        "sequence": 5,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-90337f42-b324-4ec2-8e40-b1cb7159f37f",
+        "expiresAt": "2026-11-23T05:48:30.937Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "38daa38beb3598d5f91e8a5ad9e2c08ed1a4d91ec61cae899551edd12c68aee3",
+        "payload": {
+          "taskId": "task-rev-msn-1795412609008-aj1q",
+          "leaseId": "lease-ef19fc33-3",
+          "exitCode": 0,
+          "outputText": "{\"reviewedFile\":\"src/sef-worktree-demo.mjs\",\"sha256\":\"ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1\",\"approved\":true,\"reviewerRole\":\"Independent Code Reviewer\",\"reviewerPid\":3208}",
+          "artifactSha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1",
+          "pid": 3208
+        },
+        "keyId": "ed25519-cb7f46ec27a79f6d",
+        "issuedAt": "2026-11-23T05:43:30.937Z",
+        "llmTokensUsed": 0,
+        "signature": "N1xZbrPFLKfJGL5MjYuI+Z/DssBsnE153jyEezAU+2/qoRjKLk5CFmgQSU6Jv/SaiNGjU2DEIP+eDed8FIH1AA=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.940Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412609008-aj1q-5",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412609008-aj1q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsub7k7-6gq3",
+        "messageType": "RESULT_SUBMIT",
+        "sequence": 5,
+        "correlationId": "msn-1795412609008-aj1q",
+        "idempotencyKey": "idem-90337f42-b324-4ec2-8e40-b1cb7159f37f",
+        "expiresAt": "2026-11-23T05:48:30.937Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "38daa38beb3598d5f91e8a5ad9e2c08ed1a4d91ec61cae899551edd12c68aee3",
+        "payload": {
+          "taskId": "task-rev-msn-1795412609008-aj1q",
+          "leaseId": "lease-ef19fc33-3",
+          "exitCode": 0,
+          "outputText": "{\"reviewedFile\":\"src/sef-worktree-demo.mjs\",\"sha256\":\"ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1\",\"approved\":true,\"reviewerRole\":\"Independent Code Reviewer\",\"reviewerPid\":3208}",
+          "artifactSha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1",
+          "pid": 3208
+        },
+        "keyId": "ed25519-cb7f46ec27a79f6d",
+        "issuedAt": "2026-11-23T05:43:30.937Z",
+        "llmTokensUsed": 0,
+        "signature": "N1xZbrPFLKfJGL5MjYuI+Z/DssBsnE153jyEezAU+2/qoRjKLk5CFmgQSU6Jv/SaiNGjU2DEIP+eDed8FIH1AA=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:43:30.940Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-e3a1ad23-fa9-1-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b1-mwsucp9q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucpc0-1r1y",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-e3a1ad23-fa9",
+        "idempotencyKey": "idem-2a91899a-4b3b-49cf-baa8-47511e34b861",
+        "expiresAt": "2026-11-23T05:49:39.396Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "18e897bc623cefa4943a2976b5b71efc0c3df6213c5fe4e6c13a06136aad5a3d",
+        "payload": {
+          "agentId": "agent:b1-mwsucp9q",
+          "role": "Backend Engineer",
+          "pid": 3350,
+          "worktreePath": "/app/applet",
+          "bootedAt": "2026-11-23T05:44:39.395Z"
+        },
+        "keyId": "ed25519-268832096daefa24",
+        "issuedAt": "2026-11-23T05:44:39.396Z",
+        "llmTokensUsed": 0,
+        "signature": "yHaIPWoNquLb9OGZW+t3dBCc8HQhaHJarVBIdcVx3MNYgTdpKiBbivh5WJPc5+9wRy68EeNFSU3FthVNkoFZBg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:39.402Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-e3a1ad23-fa9-1",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b1-mwsucp9q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucpc0-1r1y",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-e3a1ad23-fa9",
+        "idempotencyKey": "idem-2a91899a-4b3b-49cf-baa8-47511e34b861",
+        "expiresAt": "2026-11-23T05:49:39.396Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "18e897bc623cefa4943a2976b5b71efc0c3df6213c5fe4e6c13a06136aad5a3d",
+        "payload": {
+          "agentId": "agent:b1-mwsucp9q",
+          "role": "Backend Engineer",
+          "pid": 3350,
+          "worktreePath": "/app/applet",
+          "bootedAt": "2026-11-23T05:44:39.395Z"
+        },
+        "keyId": "ed25519-268832096daefa24",
+        "issuedAt": "2026-11-23T05:44:39.396Z",
+        "llmTokensUsed": 0,
+        "signature": "yHaIPWoNquLb9OGZW+t3dBCc8HQhaHJarVBIdcVx3MNYgTdpKiBbivh5WJPc5+9wRy68EeNFSU3FthVNkoFZBg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:39.402Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-b374a19e-1ef-1-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsucp9q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucpc3-ixnv",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-b374a19e-1ef",
+        "idempotencyKey": "idem-479ed25b-79d0-4546-b227-3d3f7ed7a823",
+        "expiresAt": "2026-11-23T05:49:39.878Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "dfc705889b5aeeb5c5a72338bd3e688226399ed17f49b1cb1a06ae1262140c2d",
+        "payload": {
+          "agentId": "agent:b2-mwsucp9q",
+          "role": "Integration Engineer",
+          "pid": 3369,
+          "worktreePath": "/app/applet",
+          "bootedAt": "2026-11-23T05:44:39.877Z"
+        },
+        "keyId": "ed25519-25d98f3076bff0e6",
+        "issuedAt": "2026-11-23T05:44:39.878Z",
+        "llmTokensUsed": 0,
+        "signature": "eo6wJn/kkSVzrTmFgFxf1KaNEnUGTx1mTwG+jY3aJBrM0siOKVRXZcW71u27NA35PjiS8xdnmSIIgyQ2R/CiDQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:39.884Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-b374a19e-1ef-1",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsucp9q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucpc3-ixnv",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-b374a19e-1ef",
+        "idempotencyKey": "idem-479ed25b-79d0-4546-b227-3d3f7ed7a823",
+        "expiresAt": "2026-11-23T05:49:39.878Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "dfc705889b5aeeb5c5a72338bd3e688226399ed17f49b1cb1a06ae1262140c2d",
+        "payload": {
+          "agentId": "agent:b2-mwsucp9q",
+          "role": "Integration Engineer",
+          "pid": 3369,
+          "worktreePath": "/app/applet",
+          "bootedAt": "2026-11-23T05:44:39.877Z"
+        },
+        "keyId": "ed25519-25d98f3076bff0e6",
+        "issuedAt": "2026-11-23T05:44:39.878Z",
+        "llmTokensUsed": 0,
+        "signature": "eo6wJn/kkSVzrTmFgFxf1KaNEnUGTx1mTwG+jY3aJBrM0siOKVRXZcW71u27NA35PjiS8xdnmSIIgyQ2R/CiDQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:39.884Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-8102739e-8ab-2-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b1-mwsucp9q",
+        "recipientId": "agent:b2-mwsucp9q",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucpc0-1r1y",
+        "messageType": "TASK_OFFER",
+        "sequence": 2,
+        "correlationId": "corr-8102739e-8ab",
+        "idempotencyKey": "idem-86fb16b7-a35b-402a-9f05-9ba8abb1c4d9",
+        "expiresAt": "2026-11-23T05:49:39.913Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "6f2a10675c78d00389f123d6413091e310ead08b9e4ea4bc4ab5ffae4311f7c0",
+        "payload": {
+          "hello": "big5",
+          "step": 1
+        },
+        "keyId": "ed25519-268832096daefa24",
+        "issuedAt": "2026-11-23T05:44:39.913Z",
+        "llmTokensUsed": 0,
+        "signature": "StMnnYd25N5z+Ra2Zc/39QTwTyb1QA+HZbDTWtMQSjrUzEkcw6E0l4aE1FOiKoADW0QP2MSihYfNauv2wt5iBw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:39.918Z",
+          "receiverId": "agent:b2-mwsucp9q",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-8102739e-8ab-2",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b1-mwsucp9q",
+        "recipientId": "agent:b2-mwsucp9q",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucpc0-1r1y",
+        "messageType": "TASK_OFFER",
+        "sequence": 2,
+        "correlationId": "corr-8102739e-8ab",
+        "idempotencyKey": "idem-86fb16b7-a35b-402a-9f05-9ba8abb1c4d9",
+        "expiresAt": "2026-11-23T05:49:39.913Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "6f2a10675c78d00389f123d6413091e310ead08b9e4ea4bc4ab5ffae4311f7c0",
+        "payload": {
+          "hello": "big5",
+          "step": 1
+        },
+        "keyId": "ed25519-268832096daefa24",
+        "issuedAt": "2026-11-23T05:44:39.913Z",
+        "llmTokensUsed": 0,
+        "signature": "StMnnYd25N5z+Ra2Zc/39QTwTyb1QA+HZbDTWtMQSjrUzEkcw6E0l4aE1FOiKoADW0QP2MSihYfNauv2wt5iBw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:39.918Z",
+          "receiverId": "agent:b2-mwsucp9q",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": "2026-11-23T05:44:39.933Z",
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-8102739e-8ab-2",
+      "box": "dead_letter",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b1-mwsucp9q",
+        "recipientId": "agent:b2-mwsucp9q",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucpc0-1r1y",
+        "messageType": "TASK_OFFER",
+        "sequence": 2,
+        "correlationId": "corr-8102739e-8ab",
+        "idempotencyKey": "idem-86fb16b7-a35b-402a-9f05-9ba8abb1c4d9",
+        "expiresAt": "2026-11-23T05:49:39.913Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "6f2a10675c78d00389f123d6413091e310ead08b9e4ea4bc4ab5ffae4311f7c0",
+        "payload": {
+          "hello": "big5",
+          "step": 1
+        },
+        "keyId": "ed25519-268832096daefa24",
+        "issuedAt": "2026-11-23T05:44:39.913Z",
+        "llmTokensUsed": 0,
+        "signature": "StMnnYd25N5z+Ra2Zc/39QTwTyb1QA+HZbDTWtMQSjrUzEkcw6E0l4aE1FOiKoADW0QP2MSihYfNauv2wt5iBw=="
+      },
+      "verified": false,
+      "verificationError": "REPLAY_IDEMPOTENCY: Duplicate idempotencyKey detected (replay rejected).",
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:39.922Z",
+          "receiverId": "agent:b2-mwsucp9q",
+          "status": "REJECTED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0,
+      "deadLetterReason": "Duplicate idempotencyKey detected (replay rejected)."
+    },
+    {
+      "messageId": "msg-msn-b-mwsucp9q-2-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsucp9q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucpc3-ixnv",
+        "messageType": "TASK_ACCEPT",
+        "sequence": 2,
+        "correlationId": "msn-b-mwsucp9q",
+        "idempotencyKey": "idem-eb290e02-9025-4aa6-9e3a-cbc82ff8fbdd",
+        "expiresAt": "2026-11-23T05:49:39.934Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "17de8d3feddc1d6f33b6f278bac14fae25143aaf266e028d669b87321afab998",
+        "payload": {
+          "taskId": "task-b-mwsucp9q",
+          "role": "Integration Engineer",
+          "pid": 3369
+        },
+        "keyId": "ed25519-25d98f3076bff0e6",
+        "issuedAt": "2026-11-23T05:44:39.934Z",
+        "llmTokensUsed": 0,
+        "signature": "JeVDAdtIqWAktEVfg6eaFPMAELZCJJXZdCoF0xqeNhjEr3vXiR7x3FTENii10D1ptfBaylPElX+siViWjk65AQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:39.937Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-b-mwsucp9q-2",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsucp9q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucpc3-ixnv",
+        "messageType": "TASK_ACCEPT",
+        "sequence": 2,
+        "correlationId": "msn-b-mwsucp9q",
+        "idempotencyKey": "idem-eb290e02-9025-4aa6-9e3a-cbc82ff8fbdd",
+        "expiresAt": "2026-11-23T05:49:39.934Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "17de8d3feddc1d6f33b6f278bac14fae25143aaf266e028d669b87321afab998",
+        "payload": {
+          "taskId": "task-b-mwsucp9q",
+          "role": "Integration Engineer",
+          "pid": 3369
+        },
+        "keyId": "ed25519-25d98f3076bff0e6",
+        "issuedAt": "2026-11-23T05:44:39.934Z",
+        "llmTokensUsed": 0,
+        "signature": "JeVDAdtIqWAktEVfg6eaFPMAELZCJJXZdCoF0xqeNhjEr3vXiR7x3FTENii10D1ptfBaylPElX+siViWjk65AQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:39.937Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-b-mwsucp9q-3-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsucp9q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucpc3-ixnv",
+        "messageType": "PROGRESS_REPORT",
+        "sequence": 3,
+        "correlationId": "msn-b-mwsucp9q",
+        "idempotencyKey": "idem-f2c3d20c-aa33-450e-8c95-3c5720f79799",
+        "expiresAt": "2026-11-23T05:49:39.942Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "7df1acb01987b564dfa72d0f83a9124c8d6b1e8e403f9fad308d352b5a66d58b",
+        "payload": {
+          "taskId": "task-b-mwsucp9q",
+          "leaseId": "lease-75b090e8-0",
+          "fencingToken": 6,
+          "progressPct": 50
+        },
+        "keyId": "ed25519-25d98f3076bff0e6",
+        "issuedAt": "2026-11-23T05:44:39.942Z",
+        "llmTokensUsed": 0,
+        "signature": "1BlzjJI5N7xyP+fpjxwjWvqm9GK6otIKON9zAUk89wG8TcRi3Vw/FJ2QwzKYt/ucA04aPu6XYQAapOwMF5WDCQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:39.946Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-b-mwsucp9q-3",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsucp9q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucpc3-ixnv",
+        "messageType": "PROGRESS_REPORT",
+        "sequence": 3,
+        "correlationId": "msn-b-mwsucp9q",
+        "idempotencyKey": "idem-f2c3d20c-aa33-450e-8c95-3c5720f79799",
+        "expiresAt": "2026-11-23T05:49:39.942Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "7df1acb01987b564dfa72d0f83a9124c8d6b1e8e403f9fad308d352b5a66d58b",
+        "payload": {
+          "taskId": "task-b-mwsucp9q",
+          "leaseId": "lease-75b090e8-0",
+          "fencingToken": 6,
+          "progressPct": 50
+        },
+        "keyId": "ed25519-25d98f3076bff0e6",
+        "issuedAt": "2026-11-23T05:44:39.942Z",
+        "llmTokensUsed": 0,
+        "signature": "1BlzjJI5N7xyP+fpjxwjWvqm9GK6otIKON9zAUk89wG8TcRi3Vw/FJ2QwzKYt/ucA04aPu6XYQAapOwMF5WDCQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:39.946Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-b-mwsucp9q-4-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsucp9q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucpc3-ixnv",
+        "messageType": "ARTIFACT_TRANSFER",
+        "sequence": 4,
+        "correlationId": "msn-b-mwsucp9q",
+        "idempotencyKey": "idem-276aa32b-3779-448b-b19e-b79f779a059c",
+        "expiresAt": "2026-11-23T05:49:40.026Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "746918274c44530e4537c3cbb108ada8c9efd6d67274c70acf9d2552a6fac664",
+        "payload": {
+          "taskId": "task-b-mwsucp9q",
+          "artifactPath": "/app/applet/.data/sef/artifacts/task-b-mwsucp9q-test-output.txt",
+          "sha256": "27acffe5a0ff0f6428b6e94c0363ae8e809ad5be224810977c779bb82e08b732"
+        },
+        "keyId": "ed25519-25d98f3076bff0e6",
+        "issuedAt": "2026-11-23T05:44:40.026Z",
+        "llmTokensUsed": 0,
+        "signature": "u65diYsSkMoZnYRRaA06J9vbmwVGl50Vu9BIjaXFOrakP4LY3mLJO+4u5MSSQeM14IWGAT9JhCHK5Yfd/cmdAA=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:40.029Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-b-mwsucp9q-4",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsucp9q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucpc3-ixnv",
+        "messageType": "ARTIFACT_TRANSFER",
+        "sequence": 4,
+        "correlationId": "msn-b-mwsucp9q",
+        "idempotencyKey": "idem-276aa32b-3779-448b-b19e-b79f779a059c",
+        "expiresAt": "2026-11-23T05:49:40.026Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "746918274c44530e4537c3cbb108ada8c9efd6d67274c70acf9d2552a6fac664",
+        "payload": {
+          "taskId": "task-b-mwsucp9q",
+          "artifactPath": "/app/applet/.data/sef/artifacts/task-b-mwsucp9q-test-output.txt",
+          "sha256": "27acffe5a0ff0f6428b6e94c0363ae8e809ad5be224810977c779bb82e08b732"
+        },
+        "keyId": "ed25519-25d98f3076bff0e6",
+        "issuedAt": "2026-11-23T05:44:40.026Z",
+        "llmTokensUsed": 0,
+        "signature": "u65diYsSkMoZnYRRaA06J9vbmwVGl50Vu9BIjaXFOrakP4LY3mLJO+4u5MSSQeM14IWGAT9JhCHK5Yfd/cmdAA=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:40.029Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-b-mwsucp9q-5-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsucp9q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucpc3-ixnv",
+        "messageType": "RESULT_SUBMIT",
+        "sequence": 5,
+        "correlationId": "msn-b-mwsucp9q",
+        "idempotencyKey": "idem-395bd659-b7a5-4fe1-9447-9b0d54267ec3",
+        "expiresAt": "2026-11-23T05:49:40.032Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "a9ec9044a66c9532fc4155de71decc1bbf688628f8947f0bfdd8ba996c0464b0",
+        "payload": {
+          "taskId": "task-b-mwsucp9q",
+          "leaseId": "lease-75b090e8-0",
+          "exitCode": 0,
+          "outputText": "BIG5_PROC_B_OK\n",
+          "artifactSha256": "27acffe5a0ff0f6428b6e94c0363ae8e809ad5be224810977c779bb82e08b732",
+          "pid": 3369
+        },
+        "keyId": "ed25519-25d98f3076bff0e6",
+        "issuedAt": "2026-11-23T05:44:40.032Z",
+        "llmTokensUsed": 0,
+        "signature": "Jsd2BIxF7eyrQAsbydRBtDkrtlvGvCLgvGJbUnwS95XNMrAbdfkFra5YHicuacM44pX/monwppKMpWeiBJuoBA=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:40.035Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-b-mwsucp9q-5",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b2-mwsucp9q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucpc3-ixnv",
+        "messageType": "RESULT_SUBMIT",
+        "sequence": 5,
+        "correlationId": "msn-b-mwsucp9q",
+        "idempotencyKey": "idem-395bd659-b7a5-4fe1-9447-9b0d54267ec3",
+        "expiresAt": "2026-11-23T05:49:40.032Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "a9ec9044a66c9532fc4155de71decc1bbf688628f8947f0bfdd8ba996c0464b0",
+        "payload": {
+          "taskId": "task-b-mwsucp9q",
+          "leaseId": "lease-75b090e8-0",
+          "exitCode": 0,
+          "outputText": "BIG5_PROC_B_OK\n",
+          "artifactSha256": "27acffe5a0ff0f6428b6e94c0363ae8e809ad5be224810977c779bb82e08b732",
+          "pid": 3369
+        },
+        "keyId": "ed25519-25d98f3076bff0e6",
+        "issuedAt": "2026-11-23T05:44:40.032Z",
+        "llmTokensUsed": 0,
+        "signature": "Jsd2BIxF7eyrQAsbydRBtDkrtlvGvCLgvGJbUnwS95XNMrAbdfkFra5YHicuacM44pX/monwppKMpWeiBJuoBA=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:40.035Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-3b319b4b-fc5-3-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b1-mwsucp9q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucpc0-1r1y",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 3,
+        "correlationId": "corr-3b319b4b-fc5",
+        "idempotencyKey": "idem-6b9269c5-92a2-4a82-aecd-588a56c9512f",
+        "expiresAt": "2026-11-23T05:49:40.498Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "a13aaa75e51c8e72f4a065ef5fc4239eab9d12bc4e653362c2047c0fe76773d7",
+        "payload": {
+          "agentId": "agent:b1-mwsucp9q",
+          "role": "Backend Engineer",
+          "pid": 3395,
+          "worktreePath": "/app/applet",
+          "bootedAt": "2026-11-23T05:44:40.497Z"
+        },
+        "keyId": "ed25519-268832096daefa24",
+        "issuedAt": "2026-11-23T05:44:40.498Z",
+        "llmTokensUsed": 0,
+        "signature": "gp7Hg95lY1cwRA4h8ulliK38LcMqW9aXma4Tv4S4nJ9guGhkKY1Lviz6dSz8RR5ZO2rC4ovOenBU8Lr+GSUnBw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:40.505Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-3b319b4b-fc5-3",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:b1-mwsucp9q",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucpc0-1r1y",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 3,
+        "correlationId": "corr-3b319b4b-fc5",
+        "idempotencyKey": "idem-6b9269c5-92a2-4a82-aecd-588a56c9512f",
+        "expiresAt": "2026-11-23T05:49:40.498Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "a13aaa75e51c8e72f4a065ef5fc4239eab9d12bc4e653362c2047c0fe76773d7",
+        "payload": {
+          "agentId": "agent:b1-mwsucp9q",
+          "role": "Backend Engineer",
+          "pid": 3395,
+          "worktreePath": "/app/applet",
+          "bootedAt": "2026-11-23T05:44:40.497Z"
+        },
+        "keyId": "ed25519-268832096daefa24",
+        "issuedAt": "2026-11-23T05:44:40.498Z",
+        "llmTokensUsed": 0,
+        "signature": "gp7Hg95lY1cwRA4h8ulliK38LcMqW9aXma4Tv4S4nJ9guGhkKY1Lviz6dSz8RR5ZO2rC4ovOenBU8Lr+GSUnBw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:40.505Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-109c2306-4a2-1-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqoc-ej4q",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-109c2306-4a2",
+        "idempotencyKey": "idem-140f8074-1826-4769-badf-0b367797f9ed",
+        "expiresAt": "2026-11-23T05:49:41.133Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "3b5e4618d0ffc94b8fa3a05cc80608f49bc38127812c4051da69106dbb523c27",
+        "payload": {
+          "agentId": "agent:impl-msn-1795412680548-6bi0",
+          "role": "Backend Engineer",
+          "pid": 3423,
+          "worktreePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412680548-6bi0",
+          "bootedAt": "2026-11-23T05:44:41.132Z"
+        },
+        "keyId": "ed25519-53b679e51ad4a85b",
+        "issuedAt": "2026-11-23T05:44:41.133Z",
+        "llmTokensUsed": 0,
+        "signature": "qFnaBKt8Y/ozm6YDnuwKGCkgtWIo+E977uNVfTAPTfTtFF0nYbweFtOtZZJ9OEYffvkBwSkRBuqcOBFpmAAbCg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:41.140Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-109c2306-4a2-1",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqoc-ej4q",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-109c2306-4a2",
+        "idempotencyKey": "idem-140f8074-1826-4769-badf-0b367797f9ed",
+        "expiresAt": "2026-11-23T05:49:41.133Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "3b5e4618d0ffc94b8fa3a05cc80608f49bc38127812c4051da69106dbb523c27",
+        "payload": {
+          "agentId": "agent:impl-msn-1795412680548-6bi0",
+          "role": "Backend Engineer",
+          "pid": 3423,
+          "worktreePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412680548-6bi0",
+          "bootedAt": "2026-11-23T05:44:41.132Z"
+        },
+        "keyId": "ed25519-53b679e51ad4a85b",
+        "issuedAt": "2026-11-23T05:44:41.133Z",
+        "llmTokensUsed": 0,
+        "signature": "qFnaBKt8Y/ozm6YDnuwKGCkgtWIo+E977uNVfTAPTfTtFF0nYbweFtOtZZJ9OEYffvkBwSkRBuqcOBFpmAAbCg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:41.140Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-20fd15f4-cf7-1-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqof-fil2",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-20fd15f4-cf7",
+        "idempotencyKey": "idem-b5a9105f-9003-4678-81e3-43e7f639ed78",
+        "expiresAt": "2026-11-23T05:49:41.562Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "c2d54f2d3aeba11cc2778d6fc0871db0d51016b2e812189a10f8d10abb30af94",
+        "payload": {
+          "agentId": "agent:qa-msn-1795412680548-6bi0",
+          "role": "QA Engineer",
+          "pid": 3442,
+          "worktreePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412680548-6bi0",
+          "bootedAt": "2026-11-23T05:44:41.561Z"
+        },
+        "keyId": "ed25519-c8f59f2d7bab19cd",
+        "issuedAt": "2026-11-23T05:44:41.562Z",
+        "llmTokensUsed": 0,
+        "signature": "6DSqtDfjslk1Wx0IvJVpJPhoHZrTvFtR7poIgEbnmxEaLYOxZhoaYQ5ez38B7/czgxUlb02LjYpG2bjwZBLCDw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:41.570Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-20fd15f4-cf7-1",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqof-fil2",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-20fd15f4-cf7",
+        "idempotencyKey": "idem-b5a9105f-9003-4678-81e3-43e7f639ed78",
+        "expiresAt": "2026-11-23T05:49:41.562Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "c2d54f2d3aeba11cc2778d6fc0871db0d51016b2e812189a10f8d10abb30af94",
+        "payload": {
+          "agentId": "agent:qa-msn-1795412680548-6bi0",
+          "role": "QA Engineer",
+          "pid": 3442,
+          "worktreePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412680548-6bi0",
+          "bootedAt": "2026-11-23T05:44:41.561Z"
+        },
+        "keyId": "ed25519-c8f59f2d7bab19cd",
+        "issuedAt": "2026-11-23T05:44:41.562Z",
+        "llmTokensUsed": 0,
+        "signature": "6DSqtDfjslk1Wx0IvJVpJPhoHZrTvFtR7poIgEbnmxEaLYOxZhoaYQ5ez38B7/czgxUlb02LjYpG2bjwZBLCDw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:41.570Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-b5302351-f6b-1-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqon-zdea",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-b5302351-f6b",
+        "idempotencyKey": "idem-e743e548-4964-4a9b-af38-86f1c9364b02",
+        "expiresAt": "2026-11-23T05:49:42.024Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "3d5b1085996a3dc241db2ac9f049d9213f18679dba2e4224de4defb30dc46715",
+        "payload": {
+          "agentId": "agent:rev-msn-1795412680548-6bi0",
+          "role": "Independent Code Reviewer",
+          "pid": 3461,
+          "worktreePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412680548-6bi0",
+          "bootedAt": "2026-11-23T05:44:42.020Z"
+        },
+        "keyId": "ed25519-0db37e0f875ebbb7",
+        "issuedAt": "2026-11-23T05:44:42.024Z",
+        "llmTokensUsed": 0,
+        "signature": "S3iq4qi+HGmTV+FXh3q8IVTM54MkEKnuA3Yhj9QhoYNHxU4iCSDPKm+lDRJhlqk/5YCU3+cW5B3rYAqCMVBtDw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.031Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-b5302351-f6b-1",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqon-zdea",
+        "messageType": "CAPABILITY_ANNOUNCE",
+        "sequence": 1,
+        "correlationId": "corr-b5302351-f6b",
+        "idempotencyKey": "idem-e743e548-4964-4a9b-af38-86f1c9364b02",
+        "expiresAt": "2026-11-23T05:49:42.024Z",
+        "capabilityAuthorization": "AGENT_ANNOUNCE",
+        "payloadDigest": "3d5b1085996a3dc241db2ac9f049d9213f18679dba2e4224de4defb30dc46715",
+        "payload": {
+          "agentId": "agent:rev-msn-1795412680548-6bi0",
+          "role": "Independent Code Reviewer",
+          "pid": 3461,
+          "worktreePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412680548-6bi0",
+          "bootedAt": "2026-11-23T05:44:42.020Z"
+        },
+        "keyId": "ed25519-0db37e0f875ebbb7",
+        "issuedAt": "2026-11-23T05:44:42.024Z",
+        "llmTokensUsed": 0,
+        "signature": "S3iq4qi+HGmTV+FXh3q8IVTM54MkEKnuA3Yhj9QhoYNHxU4iCSDPKm+lDRJhlqk/5YCU3+cW5B3rYAqCMVBtDw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.031Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-4-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "machine:control-plane",
+        "recipientId": "agent:impl-msn-1795412680548-6bi0",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "inc-3050",
+        "messageType": "TASK_OFFER",
+        "sequence": 4,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-622f9ea6-4bc5-4fc4-9754-afbad561a0f5",
+        "expiresAt": "2026-11-23T05:49:42.065Z",
+        "capabilityAuthorization": "CONTROL_PLANE_DISPATCH",
+        "payloadDigest": "94a04418329edbcab80ce1803dc9e98d81d67cee4464c4f330dab6f3a871f697",
+        "payload": {
+          "missionId": "msn-1795412680548-6bi0",
+          "roleLabel": "IMPLEMENT",
+          "targetRelPath": "src/sef-worktree-demo.mjs"
+        },
+        "keyId": "ed25519-5afbe95a2e5023b8",
+        "issuedAt": "2026-11-23T05:44:42.065Z",
+        "llmTokensUsed": 0,
+        "signature": "EMYSZqMFBf4ODft16jU0b3xmdxLscoAoy7GZrsMSKQ+AsWXwbCf0cdQ7m7lryk5akBnEezVycTY5P46u8KrECw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.069Z",
+          "receiverId": "agent:impl-msn-1795412680548-6bi0",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-4",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "machine:control-plane",
+        "recipientId": "agent:impl-msn-1795412680548-6bi0",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "inc-3050",
+        "messageType": "TASK_OFFER",
+        "sequence": 4,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-622f9ea6-4bc5-4fc4-9754-afbad561a0f5",
+        "expiresAt": "2026-11-23T05:49:42.065Z",
+        "capabilityAuthorization": "CONTROL_PLANE_DISPATCH",
+        "payloadDigest": "94a04418329edbcab80ce1803dc9e98d81d67cee4464c4f330dab6f3a871f697",
+        "payload": {
+          "missionId": "msn-1795412680548-6bi0",
+          "roleLabel": "IMPLEMENT",
+          "targetRelPath": "src/sef-worktree-demo.mjs"
+        },
+        "keyId": "ed25519-5afbe95a2e5023b8",
+        "issuedAt": "2026-11-23T05:44:42.065Z",
+        "llmTokensUsed": 0,
+        "signature": "EMYSZqMFBf4ODft16jU0b3xmdxLscoAoy7GZrsMSKQ+AsWXwbCf0cdQ7m7lryk5akBnEezVycTY5P46u8KrECw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.069Z",
+          "receiverId": "agent:impl-msn-1795412680548-6bi0",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": "2026-11-23T05:44:42.089Z",
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-5-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "machine:control-plane",
+        "recipientId": "agent:qa-msn-1795412680548-6bi0",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "inc-3050",
+        "messageType": "TASK_OFFER",
+        "sequence": 5,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-31dad0cd-0a1a-4073-913d-0c6ac0973ca7",
+        "expiresAt": "2026-11-23T05:49:42.071Z",
+        "capabilityAuthorization": "CONTROL_PLANE_DISPATCH",
+        "payloadDigest": "150a7461eec902a230c65129d08520f76a8426aafdbfd88db45d7c6b917d00da",
+        "payload": {
+          "missionId": "msn-1795412680548-6bi0",
+          "roleLabel": "TEST",
+          "targetRelPath": "src/sef-worktree-demo.mjs"
+        },
+        "keyId": "ed25519-5afbe95a2e5023b8",
+        "issuedAt": "2026-11-23T05:44:42.071Z",
+        "llmTokensUsed": 0,
+        "signature": "N0xgxvkD9WLlBooFW1umzJTH//PvHSm8mGkzyqpkoSA70D0bVvq0K9AcVQ2rp0Rl380xd5eER95jsbWefxN8Bg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.075Z",
+          "receiverId": "agent:qa-msn-1795412680548-6bi0",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-5",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "machine:control-plane",
+        "recipientId": "agent:qa-msn-1795412680548-6bi0",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "inc-3050",
+        "messageType": "TASK_OFFER",
+        "sequence": 5,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-31dad0cd-0a1a-4073-913d-0c6ac0973ca7",
+        "expiresAt": "2026-11-23T05:49:42.071Z",
+        "capabilityAuthorization": "CONTROL_PLANE_DISPATCH",
+        "payloadDigest": "150a7461eec902a230c65129d08520f76a8426aafdbfd88db45d7c6b917d00da",
+        "payload": {
+          "missionId": "msn-1795412680548-6bi0",
+          "roleLabel": "TEST",
+          "targetRelPath": "src/sef-worktree-demo.mjs"
+        },
+        "keyId": "ed25519-5afbe95a2e5023b8",
+        "issuedAt": "2026-11-23T05:44:42.071Z",
+        "llmTokensUsed": 0,
+        "signature": "N0xgxvkD9WLlBooFW1umzJTH//PvHSm8mGkzyqpkoSA70D0bVvq0K9AcVQ2rp0Rl380xd5eER95jsbWefxN8Bg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.075Z",
+          "receiverId": "agent:qa-msn-1795412680548-6bi0",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": "2026-11-23T05:44:42.139Z",
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-6-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "machine:control-plane",
+        "recipientId": "agent:rev-msn-1795412680548-6bi0",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "inc-3050",
+        "messageType": "TASK_OFFER",
+        "sequence": 6,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-7c3b9606-2a3d-4a1d-8201-0c5981b7257b",
+        "expiresAt": "2026-11-23T05:49:42.077Z",
+        "capabilityAuthorization": "CONTROL_PLANE_DISPATCH",
+        "payloadDigest": "fa5a4102487da00f8c386a535f6b077c0bc16ef4b2f9ffc0979055980f5452da",
+        "payload": {
+          "missionId": "msn-1795412680548-6bi0",
+          "roleLabel": "REVIEW",
+          "targetRelPath": "src/sef-worktree-demo.mjs"
+        },
+        "keyId": "ed25519-5afbe95a2e5023b8",
+        "issuedAt": "2026-11-23T05:44:42.077Z",
+        "llmTokensUsed": 0,
+        "signature": "SGHy264AJFoBvltGRdS1ToXE+1GGFS7FW+/nlzh6Ryz/Xg8S9x5fx7p+oi3j6bkpyl0TKef4csxtyjPlDnMUDg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.081Z",
+          "receiverId": "agent:rev-msn-1795412680548-6bi0",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-6",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "machine:control-plane",
+        "recipientId": "agent:rev-msn-1795412680548-6bi0",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "inc-3050",
+        "messageType": "TASK_OFFER",
+        "sequence": 6,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-7c3b9606-2a3d-4a1d-8201-0c5981b7257b",
+        "expiresAt": "2026-11-23T05:49:42.077Z",
+        "capabilityAuthorization": "CONTROL_PLANE_DISPATCH",
+        "payloadDigest": "fa5a4102487da00f8c386a535f6b077c0bc16ef4b2f9ffc0979055980f5452da",
+        "payload": {
+          "missionId": "msn-1795412680548-6bi0",
+          "roleLabel": "REVIEW",
+          "targetRelPath": "src/sef-worktree-demo.mjs"
+        },
+        "keyId": "ed25519-5afbe95a2e5023b8",
+        "issuedAt": "2026-11-23T05:44:42.077Z",
+        "llmTokensUsed": 0,
+        "signature": "SGHy264AJFoBvltGRdS1ToXE+1GGFS7FW+/nlzh6Ryz/Xg8S9x5fx7p+oi3j6bkpyl0TKef4csxtyjPlDnMUDg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.081Z",
+          "receiverId": "agent:rev-msn-1795412680548-6bi0",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": "2026-11-23T05:44:42.272Z",
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-2-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqoc-ej4q",
+        "messageType": "TASK_ACCEPT",
+        "sequence": 2,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-fb7fa6e5-6683-4f02-a818-ca3331e2ed6f",
+        "expiresAt": "2026-11-23T05:49:42.091Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "d1ca7627bdb24a10cc686b8eb1e27fffa4537503c54e201c145186edebba8428",
+        "payload": {
+          "taskId": "task-impl-msn-1795412680548-6bi0",
+          "role": "Backend Engineer",
+          "pid": 3423
+        },
+        "keyId": "ed25519-53b679e51ad4a85b",
+        "issuedAt": "2026-11-23T05:44:42.091Z",
+        "llmTokensUsed": 0,
+        "signature": "+ZDMd0ACsWyJyLoXmaYLGeutIbQmyyC95wTZ0me2GDwcWJG8I1NP867eflyaqUsW8H6RKpu0PocWo4cRYXusCw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.094Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-2",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqoc-ej4q",
+        "messageType": "TASK_ACCEPT",
+        "sequence": 2,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-fb7fa6e5-6683-4f02-a818-ca3331e2ed6f",
+        "expiresAt": "2026-11-23T05:49:42.091Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "d1ca7627bdb24a10cc686b8eb1e27fffa4537503c54e201c145186edebba8428",
+        "payload": {
+          "taskId": "task-impl-msn-1795412680548-6bi0",
+          "role": "Backend Engineer",
+          "pid": 3423
+        },
+        "keyId": "ed25519-53b679e51ad4a85b",
+        "issuedAt": "2026-11-23T05:44:42.091Z",
+        "llmTokensUsed": 0,
+        "signature": "+ZDMd0ACsWyJyLoXmaYLGeutIbQmyyC95wTZ0me2GDwcWJG8I1NP867eflyaqUsW8H6RKpu0PocWo4cRYXusCw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.094Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-3-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqoc-ej4q",
+        "messageType": "PROGRESS_REPORT",
+        "sequence": 3,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-039ec4a1-236b-4c6a-9528-c7ac542feaf5",
+        "expiresAt": "2026-11-23T05:49:42.101Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "d1e1ec448fc378d63398f7fd027cde5a7bef4351b730fb8c0871e608066ea081",
+        "payload": {
+          "taskId": "task-impl-msn-1795412680548-6bi0",
+          "leaseId": "lease-d1c03cf0-f",
+          "fencingToken": 8,
+          "progressPct": 50
+        },
+        "keyId": "ed25519-53b679e51ad4a85b",
+        "issuedAt": "2026-11-23T05:44:42.101Z",
+        "llmTokensUsed": 0,
+        "signature": "dHgJWNJQCx47JRNzy5gkZYWl0ZxUQWHyy//VrcXXusFbmaTM2IPXuet0y6ESyHpOAy9HMI9lYyXKg5L6lnUyCA=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.106Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-3",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqoc-ej4q",
+        "messageType": "PROGRESS_REPORT",
+        "sequence": 3,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-039ec4a1-236b-4c6a-9528-c7ac542feaf5",
+        "expiresAt": "2026-11-23T05:49:42.101Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "d1e1ec448fc378d63398f7fd027cde5a7bef4351b730fb8c0871e608066ea081",
+        "payload": {
+          "taskId": "task-impl-msn-1795412680548-6bi0",
+          "leaseId": "lease-d1c03cf0-f",
+          "fencingToken": 8,
+          "progressPct": 50
+        },
+        "keyId": "ed25519-53b679e51ad4a85b",
+        "issuedAt": "2026-11-23T05:44:42.101Z",
+        "llmTokensUsed": 0,
+        "signature": "dHgJWNJQCx47JRNzy5gkZYWl0ZxUQWHyy//VrcXXusFbmaTM2IPXuet0y6ESyHpOAy9HMI9lYyXKg5L6lnUyCA=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.106Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-4-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqoc-ej4q",
+        "messageType": "ARTIFACT_TRANSFER",
+        "sequence": 4,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-5f2d0dd9-f800-4b03-891b-eb22978c5b03",
+        "expiresAt": "2026-11-23T05:49:42.109Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "f4e6f38c9b453a344260a84f4d6f1f5715a337df600d19ba71a295514a16e4e3",
+        "payload": {
+          "taskId": "task-impl-msn-1795412680548-6bi0",
+          "artifactPath": "/app/applet/.data/sef/artifacts/task-impl-msn-1795412680548-6bi0-sef-worktree-demo.mjs.artifact",
+          "sha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1"
+        },
+        "keyId": "ed25519-53b679e51ad4a85b",
+        "issuedAt": "2026-11-23T05:44:42.109Z",
+        "llmTokensUsed": 0,
+        "signature": "0ZLC8V5H1hyLdfqW0m1MhR07tchYNHsO70qZ3/RNbdK8JHbvP4vvlolW4jnHP67wWHPIgs24YlL7tbSGSKEwAw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.113Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-4",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqoc-ej4q",
+        "messageType": "ARTIFACT_TRANSFER",
+        "sequence": 4,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-5f2d0dd9-f800-4b03-891b-eb22978c5b03",
+        "expiresAt": "2026-11-23T05:49:42.109Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "f4e6f38c9b453a344260a84f4d6f1f5715a337df600d19ba71a295514a16e4e3",
+        "payload": {
+          "taskId": "task-impl-msn-1795412680548-6bi0",
+          "artifactPath": "/app/applet/.data/sef/artifacts/task-impl-msn-1795412680548-6bi0-sef-worktree-demo.mjs.artifact",
+          "sha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1"
+        },
+        "keyId": "ed25519-53b679e51ad4a85b",
+        "issuedAt": "2026-11-23T05:44:42.109Z",
+        "llmTokensUsed": 0,
+        "signature": "0ZLC8V5H1hyLdfqW0m1MhR07tchYNHsO70qZ3/RNbdK8JHbvP4vvlolW4jnHP67wWHPIgs24YlL7tbSGSKEwAw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.113Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-5-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqoc-ej4q",
+        "messageType": "RESULT_SUBMIT",
+        "sequence": 5,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-554851b5-ae1e-48f6-b7fe-7708648a0334",
+        "expiresAt": "2026-11-23T05:49:42.117Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "e40039740c444ccc6d0e87fd2b19b5e8c2501b5f930fed7818f2310c67774dae",
+        "payload": {
+          "taskId": "task-impl-msn-1795412680548-6bi0",
+          "leaseId": "lease-d1c03cf0-f",
+          "exitCode": 0,
+          "outputText": "Wrote src/sef-worktree-demo.mjs (136 bytes) in worktree /app/applet/.data/sef/worktrees/wt-msn-1795412680548-6bi0",
+          "artifactSha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1",
+          "pid": 3423
+        },
+        "keyId": "ed25519-53b679e51ad4a85b",
+        "issuedAt": "2026-11-23T05:44:42.117Z",
+        "llmTokensUsed": 0,
+        "signature": "A2P8RsDGAefcmPhwG+fqTGt4Alsu+DOfy69pPBEdta3IRcDAAoxU4OxNb7L2Yr/f6hzyAT8J70PhNoID3VJ3BQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.121Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-5",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:impl-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqoc-ej4q",
+        "messageType": "RESULT_SUBMIT",
+        "sequence": 5,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-554851b5-ae1e-48f6-b7fe-7708648a0334",
+        "expiresAt": "2026-11-23T05:49:42.117Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "e40039740c444ccc6d0e87fd2b19b5e8c2501b5f930fed7818f2310c67774dae",
+        "payload": {
+          "taskId": "task-impl-msn-1795412680548-6bi0",
+          "leaseId": "lease-d1c03cf0-f",
+          "exitCode": 0,
+          "outputText": "Wrote src/sef-worktree-demo.mjs (136 bytes) in worktree /app/applet/.data/sef/worktrees/wt-msn-1795412680548-6bi0",
+          "artifactSha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1",
+          "pid": 3423
+        },
+        "keyId": "ed25519-53b679e51ad4a85b",
+        "issuedAt": "2026-11-23T05:44:42.117Z",
+        "llmTokensUsed": 0,
+        "signature": "A2P8RsDGAefcmPhwG+fqTGt4Alsu+DOfy69pPBEdta3IRcDAAoxU4OxNb7L2Yr/f6hzyAT8J70PhNoID3VJ3BQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.121Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-2-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqof-fil2",
+        "messageType": "TASK_ACCEPT",
+        "sequence": 2,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-9565ca98-9181-4657-bd60-d7e494de8687",
+        "expiresAt": "2026-11-23T05:49:42.141Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "55c9f724b2577c47335a56c135c07ece4009cd896612b564c879af41a82b5283",
+        "payload": {
+          "taskId": "task-qa-msn-1795412680548-6bi0",
+          "role": "QA Engineer",
+          "pid": 3442
+        },
+        "keyId": "ed25519-c8f59f2d7bab19cd",
+        "issuedAt": "2026-11-23T05:44:42.141Z",
+        "llmTokensUsed": 0,
+        "signature": "xCevWOfrFhV9ugO/oVnY53EZJgFzLd3GGh7MMqT60RnUl/QvX2BMlOg8o+l36b5XXHJij/MjRs2IN4l8hkeTAA=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.145Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-2",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqof-fil2",
+        "messageType": "TASK_ACCEPT",
+        "sequence": 2,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-9565ca98-9181-4657-bd60-d7e494de8687",
+        "expiresAt": "2026-11-23T05:49:42.141Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "55c9f724b2577c47335a56c135c07ece4009cd896612b564c879af41a82b5283",
+        "payload": {
+          "taskId": "task-qa-msn-1795412680548-6bi0",
+          "role": "QA Engineer",
+          "pid": 3442
+        },
+        "keyId": "ed25519-c8f59f2d7bab19cd",
+        "issuedAt": "2026-11-23T05:44:42.141Z",
+        "llmTokensUsed": 0,
+        "signature": "xCevWOfrFhV9ugO/oVnY53EZJgFzLd3GGh7MMqT60RnUl/QvX2BMlOg8o+l36b5XXHJij/MjRs2IN4l8hkeTAA=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.145Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-3-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqof-fil2",
+        "messageType": "PROGRESS_REPORT",
+        "sequence": 3,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-66414e00-5041-48d4-8a8a-891d174e0b88",
+        "expiresAt": "2026-11-23T05:49:42.152Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "4669ea429072da9b77e1af49b50074761648265296eb7d2a49f590927b778c06",
+        "payload": {
+          "taskId": "task-qa-msn-1795412680548-6bi0",
+          "leaseId": "lease-60279fa8-c",
+          "fencingToken": 9,
+          "progressPct": 50
+        },
+        "keyId": "ed25519-c8f59f2d7bab19cd",
+        "issuedAt": "2026-11-23T05:44:42.152Z",
+        "llmTokensUsed": 0,
+        "signature": "5gKDJTrv005C+ju7VeSnXLVQ871J7fWBCm26wCVjBfkKtG1Jpo4PwZVWmhYLMAqpJGZ7Kf2wgovdfUtnkLPOCw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.157Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-3",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqof-fil2",
+        "messageType": "PROGRESS_REPORT",
+        "sequence": 3,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-66414e00-5041-48d4-8a8a-891d174e0b88",
+        "expiresAt": "2026-11-23T05:49:42.152Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "4669ea429072da9b77e1af49b50074761648265296eb7d2a49f590927b778c06",
+        "payload": {
+          "taskId": "task-qa-msn-1795412680548-6bi0",
+          "leaseId": "lease-60279fa8-c",
+          "fencingToken": 9,
+          "progressPct": 50
+        },
+        "keyId": "ed25519-c8f59f2d7bab19cd",
+        "issuedAt": "2026-11-23T05:44:42.152Z",
+        "llmTokensUsed": 0,
+        "signature": "5gKDJTrv005C+ju7VeSnXLVQ871J7fWBCm26wCVjBfkKtG1Jpo4PwZVWmhYLMAqpJGZ7Kf2wgovdfUtnkLPOCw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.157Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-4-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqof-fil2",
+        "messageType": "ARTIFACT_TRANSFER",
+        "sequence": 4,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-246ecad9-0af1-4c2e-a727-5114c029c624",
+        "expiresAt": "2026-11-23T05:49:42.244Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "84096ba0d0a6e10af7f35b71edf8a52eb561e42e2ad6210a06be7e197fcf6ed6",
+        "payload": {
+          "taskId": "task-qa-msn-1795412680548-6bi0",
+          "artifactPath": "/app/applet/.data/sef/artifacts/task-qa-msn-1795412680548-6bi0-test-output.txt",
+          "sha256": "789d9a1e0d2e83605ba2614c8aa1ba54df9e4e53036c5e2e54ca92745fd57a83"
+        },
+        "keyId": "ed25519-c8f59f2d7bab19cd",
+        "issuedAt": "2026-11-23T05:44:42.244Z",
+        "llmTokensUsed": 0,
+        "signature": "7z4C335U6urunoimDhL94RdI5B6CtlTGCLVIp/tve+RowRDl9Dal4O3JOQvSDE8u4Q6118WXNQOQJgIUDoC7BQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.249Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-4",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqof-fil2",
+        "messageType": "ARTIFACT_TRANSFER",
+        "sequence": 4,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-246ecad9-0af1-4c2e-a727-5114c029c624",
+        "expiresAt": "2026-11-23T05:49:42.244Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "84096ba0d0a6e10af7f35b71edf8a52eb561e42e2ad6210a06be7e197fcf6ed6",
+        "payload": {
+          "taskId": "task-qa-msn-1795412680548-6bi0",
+          "artifactPath": "/app/applet/.data/sef/artifacts/task-qa-msn-1795412680548-6bi0-test-output.txt",
+          "sha256": "789d9a1e0d2e83605ba2614c8aa1ba54df9e4e53036c5e2e54ca92745fd57a83"
+        },
+        "keyId": "ed25519-c8f59f2d7bab19cd",
+        "issuedAt": "2026-11-23T05:44:42.244Z",
+        "llmTokensUsed": 0,
+        "signature": "7z4C335U6urunoimDhL94RdI5B6CtlTGCLVIp/tve+RowRDl9Dal4O3JOQvSDE8u4Q6118WXNQOQJgIUDoC7BQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.249Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-5-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqof-fil2",
+        "messageType": "RESULT_SUBMIT",
+        "sequence": 5,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-f57b4ca7-7439-4a5d-b529-670afeb12651",
+        "expiresAt": "2026-11-23T05:49:42.253Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "4e78a034f8e60b7243a7414bb5f6cdfe24ffb0ed8f2b3fdc0864fbad51e2dcbd",
+        "payload": {
+          "taskId": "task-qa-msn-1795412680548-6bi0",
+          "leaseId": "lease-60279fa8-c",
+          "exitCode": 0,
+          "outputText": "WORKTREE_CHECK_42_OK\n",
+          "artifactSha256": "789d9a1e0d2e83605ba2614c8aa1ba54df9e4e53036c5e2e54ca92745fd57a83",
+          "pid": 3442
+        },
+        "keyId": "ed25519-c8f59f2d7bab19cd",
+        "issuedAt": "2026-11-23T05:44:42.253Z",
+        "llmTokensUsed": 0,
+        "signature": "tz7dGwFeCJrQe8vEtfRnOMi7zg0hSBsrEEfaMbv80VFMFJXxCcQAB+XPYYgqduXDJTcmg9Rgr23Z1xKN2MZtCg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.258Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-5",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:qa-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqof-fil2",
+        "messageType": "RESULT_SUBMIT",
+        "sequence": 5,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-f57b4ca7-7439-4a5d-b529-670afeb12651",
+        "expiresAt": "2026-11-23T05:49:42.253Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "4e78a034f8e60b7243a7414bb5f6cdfe24ffb0ed8f2b3fdc0864fbad51e2dcbd",
+        "payload": {
+          "taskId": "task-qa-msn-1795412680548-6bi0",
+          "leaseId": "lease-60279fa8-c",
+          "exitCode": 0,
+          "outputText": "WORKTREE_CHECK_42_OK\n",
+          "artifactSha256": "789d9a1e0d2e83605ba2614c8aa1ba54df9e4e53036c5e2e54ca92745fd57a83",
+          "pid": 3442
+        },
+        "keyId": "ed25519-c8f59f2d7bab19cd",
+        "issuedAt": "2026-11-23T05:44:42.253Z",
+        "llmTokensUsed": 0,
+        "signature": "tz7dGwFeCJrQe8vEtfRnOMi7zg0hSBsrEEfaMbv80VFMFJXxCcQAB+XPYYgqduXDJTcmg9Rgr23Z1xKN2MZtCg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.258Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-2-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqon-zdea",
+        "messageType": "TASK_ACCEPT",
+        "sequence": 2,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-00997fc7-ddd9-4ed1-8087-5050d938c820",
+        "expiresAt": "2026-11-23T05:49:42.273Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "70de563fa10d5dfd6157bf9c1618071afa51ea146786c7a1990920eb3fdda11a",
+        "payload": {
+          "taskId": "task-rev-msn-1795412680548-6bi0",
+          "role": "Independent Code Reviewer",
+          "pid": 3461
+        },
+        "keyId": "ed25519-0db37e0f875ebbb7",
+        "issuedAt": "2026-11-23T05:44:42.273Z",
+        "llmTokensUsed": 0,
+        "signature": "6+8GwXC8RZN5dHOKl1eKezWPVGXoxPOMO6G6Q2k7/FkixfRtFRNiZrCS4+pkLZ6a+mKXvzjOVpN/F7aElc5xCQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.277Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-2",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqon-zdea",
+        "messageType": "TASK_ACCEPT",
+        "sequence": 2,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-00997fc7-ddd9-4ed1-8087-5050d938c820",
+        "expiresAt": "2026-11-23T05:49:42.273Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "70de563fa10d5dfd6157bf9c1618071afa51ea146786c7a1990920eb3fdda11a",
+        "payload": {
+          "taskId": "task-rev-msn-1795412680548-6bi0",
+          "role": "Independent Code Reviewer",
+          "pid": 3461
+        },
+        "keyId": "ed25519-0db37e0f875ebbb7",
+        "issuedAt": "2026-11-23T05:44:42.273Z",
+        "llmTokensUsed": 0,
+        "signature": "6+8GwXC8RZN5dHOKl1eKezWPVGXoxPOMO6G6Q2k7/FkixfRtFRNiZrCS4+pkLZ6a+mKXvzjOVpN/F7aElc5xCQ=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.277Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-3-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqon-zdea",
+        "messageType": "PROGRESS_REPORT",
+        "sequence": 3,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-659c69d9-97b2-40d5-9f5a-27a52bf4cb1a",
+        "expiresAt": "2026-11-23T05:49:42.284Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "c4a52a759768787ac871ba8612c526337c64514a5620923f6cba83988ff87d4c",
+        "payload": {
+          "taskId": "task-rev-msn-1795412680548-6bi0",
+          "leaseId": "lease-94df8bac-d",
+          "fencingToken": 10,
+          "progressPct": 50
+        },
+        "keyId": "ed25519-0db37e0f875ebbb7",
+        "issuedAt": "2026-11-23T05:44:42.284Z",
+        "llmTokensUsed": 0,
+        "signature": "Kx0gg1chbwRAZKIFTl4Q7nAu4dMSXb/bBFSxMjh9VCwm2Cw/6Sq84uS21xlufw84is+LcRjcAY5ia/ww0hvIBg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.289Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-3",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqon-zdea",
+        "messageType": "PROGRESS_REPORT",
+        "sequence": 3,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-659c69d9-97b2-40d5-9f5a-27a52bf4cb1a",
+        "expiresAt": "2026-11-23T05:49:42.284Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "c4a52a759768787ac871ba8612c526337c64514a5620923f6cba83988ff87d4c",
+        "payload": {
+          "taskId": "task-rev-msn-1795412680548-6bi0",
+          "leaseId": "lease-94df8bac-d",
+          "fencingToken": 10,
+          "progressPct": 50
+        },
+        "keyId": "ed25519-0db37e0f875ebbb7",
+        "issuedAt": "2026-11-23T05:44:42.284Z",
+        "llmTokensUsed": 0,
+        "signature": "Kx0gg1chbwRAZKIFTl4Q7nAu4dMSXb/bBFSxMjh9VCwm2Cw/6Sq84uS21xlufw84is+LcRjcAY5ia/ww0hvIBg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.289Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-4-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqon-zdea",
+        "messageType": "ARTIFACT_TRANSFER",
+        "sequence": 4,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-facb1b7f-92f1-4b53-a0da-32f07a8e638c",
+        "expiresAt": "2026-11-23T05:49:42.292Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "a368e1bde1dc51676b4f6683a9d966c01ab611282adcc8fbc50ee6a85dfe9b0b",
+        "payload": {
+          "taskId": "task-rev-msn-1795412680548-6bi0",
+          "artifactPath": "/app/applet/.data/sef/worktrees/wt-msn-1795412680548-6bi0/src/sef-worktree-demo.mjs",
+          "sha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1"
+        },
+        "keyId": "ed25519-0db37e0f875ebbb7",
+        "issuedAt": "2026-11-23T05:44:42.292Z",
+        "llmTokensUsed": 0,
+        "signature": "rHVQwiUK1BiH9eocB2AIvKeDUeFRLs6yl3xntIpls3AtFt0YZuVuOyzWCAprSnOuZ3tzp7o1Fh5ebgKmkNheCw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.296Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-4",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqon-zdea",
+        "messageType": "ARTIFACT_TRANSFER",
+        "sequence": 4,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-facb1b7f-92f1-4b53-a0da-32f07a8e638c",
+        "expiresAt": "2026-11-23T05:49:42.292Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "a368e1bde1dc51676b4f6683a9d966c01ab611282adcc8fbc50ee6a85dfe9b0b",
+        "payload": {
+          "taskId": "task-rev-msn-1795412680548-6bi0",
+          "artifactPath": "/app/applet/.data/sef/worktrees/wt-msn-1795412680548-6bi0/src/sef-worktree-demo.mjs",
+          "sha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1"
+        },
+        "keyId": "ed25519-0db37e0f875ebbb7",
+        "issuedAt": "2026-11-23T05:44:42.292Z",
+        "llmTokensUsed": 0,
+        "signature": "rHVQwiUK1BiH9eocB2AIvKeDUeFRLs6yl3xntIpls3AtFt0YZuVuOyzWCAprSnOuZ3tzp7o1Fh5ebgKmkNheCw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.296Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-5-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqon-zdea",
+        "messageType": "RESULT_SUBMIT",
+        "sequence": 5,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-a17c7215-d2e7-43b1-9663-82e717ff733a",
+        "expiresAt": "2026-11-23T05:49:42.301Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "9c3c7c1957d50d81e0601e13eda17fbecd731179a0fbad3961a3a6f75a38aede",
+        "payload": {
+          "taskId": "task-rev-msn-1795412680548-6bi0",
+          "leaseId": "lease-94df8bac-d",
+          "exitCode": 0,
+          "outputText": "{\"reviewedFile\":\"src/sef-worktree-demo.mjs\",\"sha256\":\"ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1\",\"approved\":true,\"reviewerRole\":\"Independent Code Reviewer\",\"reviewerPid\":3461}",
+          "artifactSha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1",
+          "pid": 3461
+        },
+        "keyId": "ed25519-0db37e0f875ebbb7",
+        "issuedAt": "2026-11-23T05:44:42.301Z",
+        "llmTokensUsed": 0,
+        "signature": "ahsuJqdd2zKXD7LbsrCcKOaayd9iczH9Tg+JBgAd26+Jb2+oFEDkrqQXHxnBI7vy33GY2+sjctk9Y0WlCrRuDg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.306Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-msn-1795412680548-6bi0-5",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "agent:rev-msn-1795412680548-6bi0",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "agent-inc-mwsucqon-zdea",
+        "messageType": "RESULT_SUBMIT",
+        "sequence": 5,
+        "correlationId": "msn-1795412680548-6bi0",
+        "idempotencyKey": "idem-a17c7215-d2e7-43b1-9663-82e717ff733a",
+        "expiresAt": "2026-11-23T05:49:42.301Z",
+        "capabilityAuthorization": "TASK_EXECUTE",
+        "payloadDigest": "9c3c7c1957d50d81e0601e13eda17fbecd731179a0fbad3961a3a6f75a38aede",
+        "payload": {
+          "taskId": "task-rev-msn-1795412680548-6bi0",
+          "leaseId": "lease-94df8bac-d",
+          "exitCode": 0,
+          "outputText": "{\"reviewedFile\":\"src/sef-worktree-demo.mjs\",\"sha256\":\"ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1\",\"approved\":true,\"reviewerRole\":\"Independent Code Reviewer\",\"reviewerPid\":3461}",
+          "artifactSha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1",
+          "pid": 3461
+        },
+        "keyId": "ed25519-0db37e0f875ebbb7",
+        "issuedAt": "2026-11-23T05:44:42.301Z",
+        "llmTokensUsed": 0,
+        "signature": "ahsuJqdd2zKXD7LbsrCcKOaayd9iczH9Tg+JBgAd26+Jb2+oFEDkrqQXHxnBI7vy33GY2+sjctk9Y0WlCrRuDg=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:44:42.306Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-6085154e-393-1-out",
+      "box": "outbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "operator:root-admin",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "inc-3050",
+        "messageType": "HEARTBEAT",
+        "sequence": 1,
+        "correlationId": "corr-6085154e-393",
+        "idempotencyKey": "idem-8a091085-6a59-45f5-ae61-964f0c9d577c",
+        "expiresAt": "2026-11-23T05:50:33.945Z",
+        "capabilityAuthorization": "*",
+        "payloadDigest": "f1464ef731128badebbff568fa5e1755d84508957060775979b8eac86522999f",
+        "payload": {
+          "liveHttpProbe": true
+        },
+        "keyId": "ed25519-c2bdd881799f5e7a",
+        "issuedAt": "2026-11-23T05:45:33.945Z",
+        "llmTokensUsed": 0,
+        "signature": "4GVwU+kQuNjZQVYQ27WW0vqRJDt7hVXJ5fxx6atpEmjfWYz3vOYO9aGREZw263Hi8u2QS7CBMHb4CvO8JisIBw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:45:33.951Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    },
+    {
+      "messageId": "msg-corr-6085154e-393-1",
+      "box": "inbox",
+      "envelope": {
+        "protocolVersion": "BIG5/1.0",
+        "tenant": "super-collective-default",
+        "senderId": "operator:root-admin",
+        "recipientId": "machine:control-plane",
+        "machineIdentity": "machine:control-plane",
+        "runtimeIncarnationId": "inc-3050",
+        "messageType": "HEARTBEAT",
+        "sequence": 1,
+        "correlationId": "corr-6085154e-393",
+        "idempotencyKey": "idem-8a091085-6a59-45f5-ae61-964f0c9d577c",
+        "expiresAt": "2026-11-23T05:50:33.945Z",
+        "capabilityAuthorization": "*",
+        "payloadDigest": "f1464ef731128badebbff568fa5e1755d84508957060775979b8eac86522999f",
+        "payload": {
+          "liveHttpProbe": true
+        },
+        "keyId": "ed25519-c2bdd881799f5e7a",
+        "issuedAt": "2026-11-23T05:45:33.945Z",
+        "llmTokensUsed": 0,
+        "signature": "4GVwU+kQuNjZQVYQ27WW0vqRJDt7hVXJ5fxx6atpEmjfWYz3vOYO9aGREZw263Hi8u2QS7CBMHb4CvO8JisIBw=="
+      },
+      "verified": true,
+      "deliveryReceipts": [
+        {
+          "timestamp": "2026-11-23T05:45:33.951Z",
+          "receiverId": "machine:control-plane",
+          "status": "DELIVERED"
+        }
+      ],
+      "acknowledgedAt": null,
+      "retryCount": 0
+    }
+  ],
+  "seenIdempotencyKeys": {
+    "idem-92b2624c-9c0e-4faa-8a49-2578a0bcf574": "2026-11-23T05:43:27.856Z",
+    "idem-9d9dffd0-6726-492c-a568-880484a972aa": "2026-11-23T05:43:28.352Z",
+    "idem-00b4b9f7-605a-4c78-a08f-6fa94aebbb1d": "2026-11-23T05:43:28.383Z",
+    "idem-e59515d7-3d40-44bd-9652-768e4cd242b8": "2026-11-23T05:43:28.398Z",
+    "idem-f72ed2cb-0639-45c0-8d82-90a88e82a184": "2026-11-23T05:43:28.403Z",
+    "idem-e793dfd4-1f00-44ad-b4ec-5a7bbea1a41c": "2026-11-23T05:43:28.485Z",
+    "idem-14f21dfd-733a-4cde-ba45-0ee834d83847": "2026-11-23T05:43:28.492Z",
+    "idem-5dede261-3770-4c1d-99e5-ef527c6acb8e": "2026-11-23T05:43:28.974Z",
+    "idem-8eba8220-8cd6-45a3-94a5-17336276509b": "2026-11-23T05:43:29.735Z",
+    "idem-672c7b2f-102b-4d0a-9286-721afbac28ba": "2026-11-23T05:43:30.170Z",
+    "idem-9f1dc318-36fd-4410-b525-4f8f5ee169d6": "2026-11-23T05:43:30.673Z",
+    "idem-10a719a6-fe44-4baf-9671-7c50d6c4b7bc": "2026-11-23T05:43:30.713Z",
+    "idem-00c54c6d-f757-489d-8c2f-216908ac537f": "2026-11-23T05:43:30.719Z",
+    "idem-2a5b9663-9d42-4ae7-bb85-a666874f2d40": "2026-11-23T05:43:30.723Z",
+    "idem-1721fa28-d854-45b9-a701-f824782e32d8": "2026-11-23T05:43:30.750Z",
+    "idem-faf4318e-18fe-4e50-a138-c2189dd66025": "2026-11-23T05:43:30.760Z",
+    "idem-797a05ab-3ae4-47d9-a3ad-ff3d38beba39": "2026-11-23T05:43:30.765Z",
+    "idem-ca92eaff-dfdd-4c4e-9f60-d5098b7ab393": "2026-11-23T05:43:30.770Z",
+    "idem-6f422f30-5fb4-49c8-8354-888dc4b144cd": "2026-11-23T05:43:30.783Z",
+    "idem-a8d4b319-9f7e-4959-8c8a-1f707929daab": "2026-11-23T05:43:30.793Z",
+    "idem-cd9cffcd-7d70-44ea-9c5a-843e91e68006": "2026-11-23T05:43:30.895Z",
+    "idem-5e04adf8-771f-4b99-8620-2263e80a68c3": "2026-11-23T05:43:30.900Z",
+    "idem-b2b3c510-2a15-4cca-a1a6-5301e15f0168": "2026-11-23T05:43:30.917Z",
+    "idem-6cda4869-910f-45eb-b7c3-faa55bb65bc3": "2026-11-23T05:43:30.926Z",
+    "idem-c033b843-eda8-4013-bd4a-6b693907eba8": "2026-11-23T05:43:30.932Z",
+    "idem-90337f42-b324-4ec2-8e40-b1cb7159f37f": "2026-11-23T05:43:30.940Z",
+    "idem-2a91899a-4b3b-49cf-baa8-47511e34b861": "2026-11-23T05:44:39.402Z",
+    "idem-479ed25b-79d0-4546-b227-3d3f7ed7a823": "2026-11-23T05:44:39.884Z",
+    "idem-86fb16b7-a35b-402a-9f05-9ba8abb1c4d9": "2026-11-23T05:44:39.918Z",
+    "idem-eb290e02-9025-4aa6-9e3a-cbc82ff8fbdd": "2026-11-23T05:44:39.937Z",
+    "idem-f2c3d20c-aa33-450e-8c95-3c5720f79799": "2026-11-23T05:44:39.946Z",
+    "idem-276aa32b-3779-448b-b19e-b79f779a059c": "2026-11-23T05:44:40.029Z",
+    "idem-395bd659-b7a5-4fe1-9447-9b0d54267ec3": "2026-11-23T05:44:40.035Z",
+    "idem-6b9269c5-92a2-4a82-aecd-588a56c9512f": "2026-11-23T05:44:40.505Z",
+    "idem-140f8074-1826-4769-badf-0b367797f9ed": "2026-11-23T05:44:41.140Z",
+    "idem-b5a9105f-9003-4678-81e3-43e7f639ed78": "2026-11-23T05:44:41.570Z",
+    "idem-e743e548-4964-4a9b-af38-86f1c9364b02": "2026-11-23T05:44:42.031Z",
+    "idem-622f9ea6-4bc5-4fc4-9754-afbad561a0f5": "2026-11-23T05:44:42.069Z",
+    "idem-31dad0cd-0a1a-4073-913d-0c6ac0973ca7": "2026-11-23T05:44:42.075Z",
+    "idem-7c3b9606-2a3d-4a1d-8201-0c5981b7257b": "2026-11-23T05:44:42.081Z",
+    "idem-fb7fa6e5-6683-4f02-a818-ca3331e2ed6f": "2026-11-23T05:44:42.094Z",
+    "idem-039ec4a1-236b-4c6a-9528-c7ac542feaf5": "2026-11-23T05:44:42.106Z",
+    "idem-5f2d0dd9-f800-4b03-891b-eb22978c5b03": "2026-11-23T05:44:42.113Z",
+    "idem-554851b5-ae1e-48f6-b7fe-7708648a0334": "2026-11-23T05:44:42.121Z",
+    "idem-9565ca98-9181-4657-bd60-d7e494de8687": "2026-11-23T05:44:42.145Z",
+    "idem-66414e00-5041-48d4-8a8a-891d174e0b88": "2026-11-23T05:44:42.157Z",
+    "idem-246ecad9-0af1-4c2e-a727-5114c029c624": "2026-11-23T05:44:42.249Z",
+    "idem-f57b4ca7-7439-4a5d-b529-670afeb12651": "2026-11-23T05:44:42.258Z",
+    "idem-00997fc7-ddd9-4ed1-8087-5050d938c820": "2026-11-23T05:44:42.277Z",
+    "idem-659c69d9-97b2-40d5-9f5a-27a52bf4cb1a": "2026-11-23T05:44:42.289Z",
+    "idem-facb1b7f-92f1-4b53-a0da-32f07a8e638c": "2026-11-23T05:44:42.296Z",
+    "idem-a17c7215-d2e7-43b1-9663-82e717ff733a": "2026-11-23T05:44:42.306Z",
+    "idem-8a091085-6a59-45f5-ae61-964f0c9d577c": "2026-11-23T05:45:33.951Z"
+  },
+  "lastSenderSequence": {
+    "agent:b1-mwsub5yh": 3,
+    "agent:b2-mwsub5yh": 5,
+    "agent:impl-msn-1795412609008-aj1q": 5,
+    "agent:qa-msn-1795412609008-aj1q": 5,
+    "agent:rev-msn-1795412609008-aj1q": 5,
+    "machine:control-plane": 6,
+    "agent:b1-mwsucp9q": 3,
+    "agent:b2-mwsucp9q": 5,
+    "agent:impl-msn-1795412680548-6bi0": 5,
+    "agent:qa-msn-1795412680548-6bi0": 5,
+    "agent:rev-msn-1795412680548-6bi0": 5,
+    "operator:root-admin": 1
+  },
+  "lastFencingToken": 10
+}

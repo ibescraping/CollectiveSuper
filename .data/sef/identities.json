@@ -1,0 +1,439 @@
+[
+  {
+    "id": "operator:root-admin",
+    "kind": "operator",
+    "label": "Sovereign Control Plane Operator",
+    "keyId": "ed25519-c2bdd881799f5e7a",
+    "algorithm": "Ed25519",
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA6jkqELSeMkLAaWwI53M8m7e8p9AOs4IYWhCow7IFcmY=\n-----END PUBLIC KEY-----\n",
+    "publicKeyFingerprintSha256": "c2bdd881799f5e7a44e4b1823dd0855eacf297237c15672fda3c868af8dc7209",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "inc-3050",
+    "capabilities": [
+      "*"
+    ],
+    "enrolledAt": "2026-11-23T05:43:27.214Z",
+    "enrollmentHistory": [
+      {
+        "timestamp": "2026-11-23T05:43:27.214Z",
+        "action": "ENROLLED",
+        "actor": "system-bootstrap",
+        "note": "Enrolled operator Ed25519 key ed25519-c2bdd881799f5e7a"
+      }
+    ],
+    "revoked": false,
+    "revokedAt": null,
+    "revocationReason": null
+  },
+  {
+    "id": "machine:control-plane",
+    "kind": "machine",
+    "label": "Super Collective Control Plane Runtime",
+    "keyId": "ed25519-5afbe95a2e5023b8",
+    "algorithm": "Ed25519",
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAt6K6zg1CdWqDQ135uB3465XPn/pR6/Wn4VeAaH6nBTY=\n-----END PUBLIC KEY-----\n",
+    "publicKeyFingerprintSha256": "5afbe95a2e5023b82977dd70c2c33411c8590af430812e50333b61d99de1cf49",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "inc-3050",
+    "capabilities": [
+      "CONTROL_PLANE_DISPATCH",
+      "WORKSPACE_MANIFEST"
+    ],
+    "enrolledAt": "2026-11-23T05:43:27.219Z",
+    "enrollmentHistory": [
+      {
+        "timestamp": "2026-11-23T05:43:27.219Z",
+        "action": "ENROLLED",
+        "actor": "system-bootstrap",
+        "note": "Enrolled machine Ed25519 key ed25519-5afbe95a2e5023b8"
+      }
+    ],
+    "revoked": false,
+    "revokedAt": null,
+    "revocationReason": null
+  },
+  {
+    "id": "machine:gce-test-mwsub5yh",
+    "kind": "machine",
+    "label": "GCE_LINUX_VM (127.0.0.1)",
+    "keyId": "ed25519-688f17768373feaa",
+    "algorithm": "Ed25519",
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAfLs775KAvD2xdXEpsBRbYUqd1r92IA4ujyFbZVMCODg=\n-----END PUBLIC KEY-----\n",
+    "publicKeyFingerprintSha256": "688f17768373feaa60be5390abed0d1360783dc348fb574d9d43ed6df3d5f615",
+    "machineIdentityId": "machine:gce-test-mwsub5yh",
+    "runtimeIncarnationId": "inc-mwsub5z8",
+    "capabilities": [
+      "SSH_PTY",
+      "WORKLOAD_EXECUTION",
+      "ARTIFACT_TRANSFER"
+    ],
+    "enrolledAt": "2026-11-23T05:43:27.237Z",
+    "enrollmentHistory": [
+      {
+        "timestamp": "2026-11-23T05:43:27.237Z",
+        "action": "ENROLLED",
+        "actor": "operator",
+        "note": "Enrolled machine Ed25519 key ed25519-688f17768373feaa"
+      },
+      {
+        "timestamp": "2026-11-23T05:43:27.295Z",
+        "action": "REVOKED",
+        "actor": "operator",
+        "note": "Acceptance test cleanup"
+      }
+    ],
+    "revoked": true,
+    "revokedAt": "2026-11-23T05:43:27.295Z",
+    "revocationReason": "Acceptance test cleanup"
+  },
+  {
+    "id": "agent:b1-mwsub5yh",
+    "kind": "agent",
+    "label": "Backend Engineer (agent:b1-mwsub5yh)",
+    "keyId": "ed25519-5b3f05906d95870c",
+    "algorithm": "Ed25519",
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAOwVxE7GhJ+dxgOjS4v4UEV+WMAc1EXVixYrW8nO8AmE=\n-----END PUBLIC KEY-----\n",
+    "publicKeyFingerprintSha256": "5b3f05906d95870c15b5a137091ea000589b464a7b0d14af10049e935841fcad",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsub60w-yzqy",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "enrolledAt": "2026-11-23T05:43:27.297Z",
+    "enrollmentHistory": [
+      {
+        "timestamp": "2026-11-23T05:43:27.297Z",
+        "action": "ENROLLED",
+        "actor": "operator",
+        "note": "Enrolled agent Ed25519 key ed25519-5b3f05906d95870c"
+      },
+      {
+        "timestamp": "2026-11-23T05:43:29.001Z",
+        "action": "REVOKED",
+        "actor": "operator",
+        "note": "Milestone B revocation test"
+      },
+      {
+        "timestamp": "2026-11-23T05:43:29.003Z",
+        "action": "REVOKED",
+        "actor": "operator",
+        "note": "Agent revoked via workforce manager"
+      }
+    ],
+    "revoked": true,
+    "revokedAt": "2026-11-23T05:43:29.003Z",
+    "revocationReason": "Agent revoked via workforce manager"
+  },
+  {
+    "id": "agent:b2-mwsub5yh",
+    "kind": "agent",
+    "label": "Integration Engineer (agent:b2-mwsub5yh)",
+    "keyId": "ed25519-0161470176d0f48e",
+    "algorithm": "Ed25519",
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAUbXsqCoreBSLqLaEupQYp9QWATipixDZWt7up6vMGbQ=\n-----END PUBLIC KEY-----\n",
+    "publicKeyFingerprintSha256": "0161470176d0f48e9b0576359eb8b3782872228d4f93e1d812809607e40e4e32",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsub60y-rm25",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "enrolledAt": "2026-11-23T05:43:27.299Z",
+    "enrollmentHistory": [
+      {
+        "timestamp": "2026-11-23T05:43:27.299Z",
+        "action": "ENROLLED",
+        "actor": "operator",
+        "note": "Enrolled agent Ed25519 key ed25519-0161470176d0f48e"
+      },
+      {
+        "timestamp": "2026-11-23T05:43:29.005Z",
+        "action": "REVOKED",
+        "actor": "operator",
+        "note": "Agent revoked via workforce manager"
+      }
+    ],
+    "revoked": true,
+    "revokedAt": "2026-11-23T05:43:29.005Z",
+    "revocationReason": "Agent revoked via workforce manager"
+  },
+  {
+    "id": "agent:impl-msn-1795412609008-aj1q",
+    "kind": "agent",
+    "label": "Backend Engineer (agent:impl-msn-1795412609008-aj1q)",
+    "keyId": "ed25519-d231ec3b57293a8d",
+    "algorithm": "Ed25519",
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAAWwzUazmlnkl3WSUOAtlcXJbEuwtqIIZlwcFdHerBKs=\n-----END PUBLIC KEY-----\n",
+    "publicKeyFingerprintSha256": "d231ec3b57293a8deb419a832e1fd0a8f46e60310161d11e45b0aa7156e7aa47",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsub7k2-qttw",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "enrolledAt": "2026-11-23T05:43:29.283Z",
+    "enrollmentHistory": [
+      {
+        "timestamp": "2026-11-23T05:43:29.283Z",
+        "action": "ENROLLED",
+        "actor": "operator",
+        "note": "Enrolled agent Ed25519 key ed25519-d231ec3b57293a8d"
+      }
+    ],
+    "revoked": false,
+    "revokedAt": null,
+    "revocationReason": null
+  },
+  {
+    "id": "agent:qa-msn-1795412609008-aj1q",
+    "kind": "agent",
+    "label": "QA Engineer (agent:qa-msn-1795412609008-aj1q)",
+    "keyId": "ed25519-74026b35ec203e06",
+    "algorithm": "Ed25519",
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA79MvPdWr6Br815a/yV/IuAAbvg49un2S3z/IKoFx440=\n-----END PUBLIC KEY-----\n",
+    "publicKeyFingerprintSha256": "74026b35ec203e065e11dd91cb3687332c191a6c6b4639b967b993275893ba18",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsub7k5-67cc",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "enrolledAt": "2026-11-23T05:43:29.285Z",
+    "enrollmentHistory": [
+      {
+        "timestamp": "2026-11-23T05:43:29.285Z",
+        "action": "ENROLLED",
+        "actor": "operator",
+        "note": "Enrolled agent Ed25519 key ed25519-74026b35ec203e06"
+      }
+    ],
+    "revoked": false,
+    "revokedAt": null,
+    "revocationReason": null
+  },
+  {
+    "id": "agent:rev-msn-1795412609008-aj1q",
+    "kind": "agent",
+    "label": "Independent Code Reviewer (agent:rev-msn-1795412609008-aj1q)",
+    "keyId": "ed25519-cb7f46ec27a79f6d",
+    "algorithm": "Ed25519",
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAzkHxshI7K99dv2CBv3JFfPxjKGnMwxDeODbbVMiHm0I=\n-----END PUBLIC KEY-----\n",
+    "publicKeyFingerprintSha256": "cb7f46ec27a79f6db13f36bde1d77cd3938d5c2e48a3dfee7ca8617074d1afdd",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsub7k7-6gq3",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "enrolledAt": "2026-11-23T05:43:29.288Z",
+    "enrollmentHistory": [
+      {
+        "timestamp": "2026-11-23T05:43:29.288Z",
+        "action": "ENROLLED",
+        "actor": "operator",
+        "note": "Enrolled agent Ed25519 key ed25519-cb7f46ec27a79f6d"
+      }
+    ],
+    "revoked": false,
+    "revokedAt": null,
+    "revocationReason": null
+  },
+  {
+    "id": "machine:gce-test-mwsucp9q",
+    "kind": "machine",
+    "label": "GCE_LINUX_VM (127.0.0.1)",
+    "keyId": "ed25519-ec249e59dd6578ac",
+    "algorithm": "Ed25519",
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAmFqISjeKQl4LVvGmeUwHuV/7YytRlB3Ixgaq1oUBNMk=\n-----END PUBLIC KEY-----\n",
+    "publicKeyFingerprintSha256": "ec249e59dd6578ac41b4aaa9c7be9e17b55a1fc43f312d494f783ad61d06e5bd",
+    "machineIdentityId": "machine:gce-test-mwsucp9q",
+    "runtimeIncarnationId": "inc-mwsucpa6",
+    "capabilities": [
+      "SSH_PTY",
+      "WORKLOAD_EXECUTION",
+      "ARTIFACT_TRANSFER"
+    ],
+    "enrolledAt": "2026-11-23T05:44:38.914Z",
+    "enrollmentHistory": [
+      {
+        "timestamp": "2026-11-23T05:44:38.914Z",
+        "action": "ENROLLED",
+        "actor": "operator",
+        "note": "Enrolled machine Ed25519 key ed25519-ec249e59dd6578ac"
+      },
+      {
+        "timestamp": "2026-11-23T05:44:38.973Z",
+        "action": "REVOKED",
+        "actor": "operator",
+        "note": "Acceptance test cleanup"
+      }
+    ],
+    "revoked": true,
+    "revokedAt": "2026-11-23T05:44:38.973Z",
+    "revocationReason": "Acceptance test cleanup"
+  },
+  {
+    "id": "agent:b1-mwsucp9q",
+    "kind": "agent",
+    "label": "Backend Engineer (agent:b1-mwsucp9q)",
+    "keyId": "ed25519-268832096daefa24",
+    "algorithm": "Ed25519",
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAu1yFVq3PDiyGpgrOH9HFWMIC75ZEO1YXd/jsxw++RcM=\n-----END PUBLIC KEY-----\n",
+    "publicKeyFingerprintSha256": "268832096daefa244466d15cc9d573e536a771665e537fbdd7c81e0b1919e7ac",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsucpc0-1r1y",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "enrolledAt": "2026-11-23T05:44:38.976Z",
+    "enrollmentHistory": [
+      {
+        "timestamp": "2026-11-23T05:44:38.976Z",
+        "action": "ENROLLED",
+        "actor": "operator",
+        "note": "Enrolled agent Ed25519 key ed25519-268832096daefa24"
+      },
+      {
+        "timestamp": "2026-11-23T05:44:40.540Z",
+        "action": "REVOKED",
+        "actor": "operator",
+        "note": "Milestone B revocation test"
+      },
+      {
+        "timestamp": "2026-11-23T05:44:40.542Z",
+        "action": "REVOKED",
+        "actor": "operator",
+        "note": "Agent revoked via workforce manager"
+      }
+    ],
+    "revoked": true,
+    "revokedAt": "2026-11-23T05:44:40.542Z",
+    "revocationReason": "Agent revoked via workforce manager"
+  },
+  {
+    "id": "agent:b2-mwsucp9q",
+    "kind": "agent",
+    "label": "Integration Engineer (agent:b2-mwsucp9q)",
+    "keyId": "ed25519-25d98f3076bff0e6",
+    "algorithm": "Ed25519",
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAxB8ZC26mGmbr54Bgo887EAmKwCx8I9USHsOa6XOPHK4=\n-----END PUBLIC KEY-----\n",
+    "publicKeyFingerprintSha256": "25d98f3076bff0e6f7ba3cde1bc35124d27517b5985e26c95e0295f36e5143fc",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsucpc3-ixnv",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "enrolledAt": "2026-11-23T05:44:38.979Z",
+    "enrollmentHistory": [
+      {
+        "timestamp": "2026-11-23T05:44:38.979Z",
+        "action": "ENROLLED",
+        "actor": "operator",
+        "note": "Enrolled agent Ed25519 key ed25519-25d98f3076bff0e6"
+      },
+      {
+        "timestamp": "2026-11-23T05:44:40.544Z",
+        "action": "REVOKED",
+        "actor": "operator",
+        "note": "Agent revoked via workforce manager"
+      }
+    ],
+    "revoked": true,
+    "revokedAt": "2026-11-23T05:44:40.544Z",
+    "revocationReason": "Agent revoked via workforce manager"
+  },
+  {
+    "id": "agent:impl-msn-1795412680548-6bi0",
+    "kind": "agent",
+    "label": "Backend Engineer (agent:impl-msn-1795412680548-6bi0)",
+    "keyId": "ed25519-53b679e51ad4a85b",
+    "algorithm": "Ed25519",
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAdGjNXsvbyXntmDb3y9NcBG3xIYJVMDwJ7KAqP6mqi/0=\n-----END PUBLIC KEY-----\n",
+    "publicKeyFingerprintSha256": "53b679e51ad4a85b39b69bfab89aa30afd4dddcfb65745633e7b5949d9be89e0",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsucqoc-ej4q",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "enrolledAt": "2026-11-23T05:44:40.717Z",
+    "enrollmentHistory": [
+      {
+        "timestamp": "2026-11-23T05:44:40.717Z",
+        "action": "ENROLLED",
+        "actor": "operator",
+        "note": "Enrolled agent Ed25519 key ed25519-53b679e51ad4a85b"
+      }
+    ],
+    "revoked": false,
+    "revokedAt": null,
+    "revocationReason": null
+  },
+  {
+    "id": "agent:qa-msn-1795412680548-6bi0",
+    "kind": "agent",
+    "label": "QA Engineer (agent:qa-msn-1795412680548-6bi0)",
+    "keyId": "ed25519-c8f59f2d7bab19cd",
+    "algorithm": "Ed25519",
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAZkbF2nLsKUzoXnJUBUFwvUdxvI1M+98Y7gEZdbWUaPM=\n-----END PUBLIC KEY-----\n",
+    "publicKeyFingerprintSha256": "c8f59f2d7bab19cd4541f3e4d6dbb56646f6b83345c9c19337ca593d0ed0c0aa",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsucqof-fil2",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "enrolledAt": "2026-11-23T05:44:40.720Z",
+    "enrollmentHistory": [
+      {
+        "timestamp": "2026-11-23T05:44:40.720Z",
+        "action": "ENROLLED",
+        "actor": "operator",
+        "note": "Enrolled agent Ed25519 key ed25519-c8f59f2d7bab19cd"
+      }
+    ],
+    "revoked": false,
+    "revokedAt": null,
+    "revocationReason": null
+  },
+  {
+    "id": "agent:rev-msn-1795412680548-6bi0",
+    "kind": "agent",
+    "label": "Independent Code Reviewer (agent:rev-msn-1795412680548-6bi0)",
+    "keyId": "ed25519-0db37e0f875ebbb7",
+    "algorithm": "Ed25519",
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvlLMtzjomrsvJKn29UcoUQLxOKmBFImYlMUbeNgGHRE=\n-----END PUBLIC KEY-----\n",
+    "publicKeyFingerprintSha256": "0db37e0f875ebbb79e521b588d2c4cfe59e693fed286c558555be62f0c442357",
+    "machineIdentityId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsucqon-zdea",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "enrolledAt": "2026-11-23T05:44:40.728Z",
+    "enrollmentHistory": [
+      {
+        "timestamp": "2026-11-23T05:44:40.728Z",
+        "action": "ENROLLED",
+        "actor": "operator",
+        "note": "Enrolled agent Ed25519 key ed25519-0db37e0f875ebbb7"
+      }
+    ],
+    "revoked": false,
+    "revokedAt": null,
+    "revocationReason": null
+  }
+]

@@ -1,0 +1,615 @@
+{
+  "projectId": "mission-msn-1795509000748-weq7",
+  "revision": "rev-36c1e7d57505",
+  "generatedAt": "2026-11-24T08:30:02.252Z",
+  "manifestSha256": "36c1e7d57505a26c5554124baa241841124c7763081c655704c1d32308861515",
+  "fileCount": 121,
+  "totalSizeBytes": 2919691,
+  "files": [
+    {
+      "relativePath": ".env.example",
+      "sizeBytes": 1046,
+      "sha256": "11da1a2e26ed9f0a2d22b96617fb1312e35818ff11c844a4a024239b70551a0e"
+    },
+    {
+      "relativePath": ".git",
+      "sizeBytes": 82,
+      "sha256": "8b79edfc645cd506d6479f847ac28f740de6255b0168035d10c13e72f9379ec0"
+    },
+    {
+      "relativePath": ".gitignore",
+      "sizeBytes": 73,
+      "sha256": "db691f14fcf678985362a42c6aedb581e42cd6bb99962ce1b44aea460fb2a4df"
+    },
+    {
+      "relativePath": "AGENTS-1.md",
+      "sizeBytes": 25412,
+      "sha256": "44a84b89f5096a8b3103f66ec9cc9603d905f98200703dcfbcc7775a79e30ed4"
+    },
+    {
+      "relativePath": "AGENTS.md",
+      "sizeBytes": 25412,
+      "sha256": "44a84b89f5096a8b3103f66ec9cc9603d905f98200703dcfbcc7775a79e30ed4"
+    },
+    {
+      "relativePath": "deploy/cloud-run/README.md",
+      "sizeBytes": 2994,
+      "sha256": "688a83c6cce67bb15778dabeb9b475db4e91ffc1e3d175f77f6b4be3a19b005c"
+    },
+    {
+      "relativePath": "deploy/cloud-run/service.yaml",
+      "sizeBytes": 1596,
+      "sha256": "bda7814a61e9e1e791c30da95467c05eb4bd04a9fc4681340484f4374112f2ef"
+    },
+    {
+      "relativePath": "Dockerfile",
+      "sizeBytes": 661,
+      "sha256": "71a7a9a5291bca18e5144cfb760c555b051f553a614124b5f49e9af23051ec8a"
+    },
+    {
+      "relativePath": "index.html",
+      "sizeBytes": 1288,
+      "sha256": "b33d52aa59617c55c334db8bd98440495ee435493c3c799ef8cad79d324b35d4"
+    },
+    {
+      "relativePath": "metadata.json",
+      "sizeBytes": 284,
+      "sha256": "d82165e7c680846c302e0fe48091e1f5b1b4bd57d55c6dc18812111531cfd44f"
+    },
+    {
+      "relativePath": "package.json",
+      "sizeBytes": 1417,
+      "sha256": "57103a3d6fd8e52075b63b478ba4769a252ffc18892b61eac90e2d3d595d804f"
+    },
+    {
+      "relativePath": "public/assets/aistudio/Paste_November_23__2026_-_5_20AM_bb363ca1",
+      "sizeBytes": 25411,
+      "sha256": "bb363ca198803edefc5ddfcb8ed14edcb92cdb59fd8290274a6b55abcce930ed"
+    },
+    {
+      "relativePath": "README.md",
+      "sizeBytes": 2019,
+      "sha256": "0b12dc79b9d7d0312b7f142b201d63aa8cd49e4106cf1a89e1add939a8807a03"
+    },
+    {
+      "relativePath": "roadmap.md",
+      "sizeBytes": 9908,
+      "sha256": "24ab0bfc081188b3d15605fea7e9aab1371c8f53e3e757dad5c4a3802f07e1a3"
+    },
+    {
+      "relativePath": "scripts/deploy-cloud-run-sandbox.sh",
+      "sizeBytes": 1971,
+      "sha256": "cfc3501976fe7a8177ecec9a189fb8d9b88b61378812c152a76768b1bffde32d"
+    },
+    {
+      "relativePath": "server.ts",
+      "sizeBytes": 68461,
+      "sha256": "13006fd215e6e001b84d5491b7e1e40727c1657a561441715f22791b4724a7b0"
+    },
+    {
+      "relativePath": "src/App.tsx",
+      "sizeBytes": 32671,
+      "sha256": "8572e32441e0210d5677dd601723d16f503aeb9f63234ff15228f9bf3dce22f4"
+    },
+    {
+      "relativePath": "src/components/ActivityVerificationView.tsx",
+      "sizeBytes": 18165,
+      "sha256": "a10086a1d4679a6d459d360cad862a605a987a02dd1f4f2ffa031a073bdf86c0"
+    },
+    {
+      "relativePath": "src/components/AiDeveloperView.tsx",
+      "sizeBytes": 55981,
+      "sha256": "9695f4b1464f846654276568eb33c1e028a476655ada58470e7b809b763ab901"
+    },
+    {
+      "relativePath": "src/components/ApiEndpointsView.tsx",
+      "sizeBytes": 75793,
+      "sha256": "38e2f4d5f942c892e62a2850efb18965ef1475be8bc05579752c3de2c48187aa"
+    },
+    {
+      "relativePath": "src/components/BenchmarksView.tsx",
+      "sizeBytes": 16816,
+      "sha256": "1f2380045bdecbf41671b801d9d467886b4cd41e91e4f369735c912b6d10f658"
+    },
+    {
+      "relativePath": "src/components/BlackoutLabPanels.tsx",
+      "sizeBytes": 63703,
+      "sha256": "732ea9e70644ca51a98a1214e2561ef637e0398e60b85317d6b3d757a5839529"
+    },
+    {
+      "relativePath": "src/components/BlueTeamView.tsx",
+      "sizeBytes": 12712,
+      "sha256": "3f1c7e1618cc2906307c5fbd01b9ee1ae3cd8e3ebee0df5e3fa784497a580ca0"
+    },
+    {
+      "relativePath": "src/components/ChiefEngineerControlView.tsx",
+      "sizeBytes": 83275,
+      "sha256": "6040846c826ec75f7195d103ef264071c979fba41f76daad751fb407a23ce05d"
+    },
+    {
+      "relativePath": "src/components/ChiefEngineerPanel.tsx",
+      "sizeBytes": 10032,
+      "sha256": "24a29736e4bc15ad956a08b28778f2eeb752f877cb97e218fda75ed6597d763c"
+    },
+    {
+      "relativePath": "src/components/CloudRunContainerLauncherCard.tsx",
+      "sizeBytes": 19138,
+      "sha256": "9051a597f72ff8da2ff05a39a27410983e73af6584cd61c163ead7e36ad1b827"
+    },
+    {
+      "relativePath": "src/components/CloudRunProvisioningPanel.tsx",
+      "sizeBytes": 8646,
+      "sha256": "e1377a625438941d52f85b392185156a19fc1239d66d53dcddfc6cef361e2dae"
+    },
+    {
+      "relativePath": "src/components/CouncilModePanel.tsx",
+      "sizeBytes": 55313,
+      "sha256": "798e3dd879458b89d12b6c663edd7fb33a16d877286029e9bfe40441fb1d1f12"
+    },
+    {
+      "relativePath": "src/components/DashboardView.tsx",
+      "sizeBytes": 20218,
+      "sha256": "492aa47e072ccd879ff9cd062200ad1843decc4f2c43abffb8a27e311dddc79c"
+    },
+    {
+      "relativePath": "src/components/DependenciesView.tsx",
+      "sizeBytes": 7760,
+      "sha256": "cf4aa85ff6575e75226c561802808259ed1189e73175e32e9becca0eb44ce805"
+    },
+    {
+      "relativePath": "src/components/DurableJobsPanel.tsx",
+      "sizeBytes": 33618,
+      "sha256": "af72ee136ed6a73870f6a6cb3aaf857e1c06bf43220f08915b1670a47d2a831c"
+    },
+    {
+      "relativePath": "src/components/ExportModal.tsx",
+      "sizeBytes": 6566,
+      "sha256": "0abba97b8f6658da6686b55927f6e0b119fb4719bfd0eae18e492ebfa9fbb753"
+    },
+    {
+      "relativePath": "src/components/FilterIntelligencePanel.tsx",
+      "sizeBytes": 20702,
+      "sha256": "a4d829b460aa33d3ceea9c2219b868a565da343303fdb689a4747d304f68cc3a"
+    },
+    {
+      "relativePath": "src/components/FilterToolbar.tsx",
+      "sizeBytes": 5847,
+      "sha256": "3d9819d456f9618be1a7ba439388ccbdb1e63227a0ef54cd591cd7531f916337"
+    },
+    {
+      "relativePath": "src/components/ItemModal.tsx",
+      "sizeBytes": 17846,
+      "sha256": "e7223bdc60241d0ada7ae8f2457e9e4c9c2a8a1561eb167ace54857e07434e8a"
+    },
+    {
+      "relativePath": "src/components/KanbanView.tsx",
+      "sizeBytes": 7237,
+      "sha256": "68f05cee200dc6bc6a2a7c44a727e834c0ea0f35271a359bce8c5a1df9210949"
+    },
+    {
+      "relativePath": "src/components/KnowledgeExchangeView.tsx",
+      "sizeBytes": 11935,
+      "sha256": "8ba9aca02c61863798836d7b79b97a14f53aa95cf0c1f4607ad2e4ce3bd313a8"
+    },
+    {
+      "relativePath": "src/components/KpiMetricsStrip.tsx",
+      "sizeBytes": 4281,
+      "sha256": "c7f28b8402f43ce1fd779a351aa8c75dc88056c6fe40b69d189564fe0ba1c74b"
+    },
+    {
+      "relativePath": "src/components/MachinesTerminalView.tsx",
+      "sizeBytes": 27438,
+      "sha256": "830d79e59d6e75cf3d7644d50525747164b3e8141013c9c80b9f8d45507f00eb"
+    },
+    {
+      "relativePath": "src/components/MarkdownSyncView.tsx",
+      "sizeBytes": 5887,
+      "sha256": "82d53dcff91346a98e4738f6fa8c89a23b77641ec0c4d38566ab144d27932893"
+    },
+    {
+      "relativePath": "src/components/MilestonesView.tsx",
+      "sizeBytes": 11498,
+      "sha256": "4b51e3e447a97b5846e394b4b12ae03c97e6ef8a116e35573985429536d41e6a"
+    },
+    {
+      "relativePath": "src/components/MissionsAgentsView.tsx",
+      "sizeBytes": 26983,
+      "sha256": "ea2dbad4bb922c6c49b8a3c582e0daa122604610661cb779946c385738cc4db1"
+    },
+    {
+      "relativePath": "src/components/ModelsProvidersView.tsx",
+      "sizeBytes": 26797,
+      "sha256": "891bacd0767e26db48485a8d7324caf7d2311e4a517c721e082fd016eb982c99"
+    },
+    {
+      "relativePath": "src/components/ProjectBrainView.tsx",
+      "sizeBytes": 32763,
+      "sha256": "f0c119474a0cda5a265abc4bb5527838d3a3fc944c38f99cb595d69944833fa9"
+    },
+    {
+      "relativePath": "src/components/ProjectsIntelligenceView.tsx",
+      "sizeBytes": 32565,
+      "sha256": "1ef068f2dfe1c468dbb813304b2d4b554ddf547bab3ea9a0c0b6134af93d4e5f"
+    },
+    {
+      "relativePath": "src/components/ReconnaissancePanel.tsx",
+      "sizeBytes": 8954,
+      "sha256": "0e48a5123dafe857524afdc2bbb72e3e8126144ffa4d156e99970518bdc92e2f"
+    },
+    {
+      "relativePath": "src/components/RedTeamView.tsx",
+      "sizeBytes": 62760,
+      "sha256": "b0650f84f78c8dc352090227ab914bd3afb7234d705341b905351c1cf1ffdcec"
+    },
+    {
+      "relativePath": "src/components/RuntimeStatus.tsx",
+      "sizeBytes": 23819,
+      "sha256": "d29baaaa542d13319f0ccacc16db4a4c1b45dbdbdede6ebf3e14f9c1b7dea0e9"
+    },
+    {
+      "relativePath": "src/components/SessionManagerPanel.tsx",
+      "sizeBytes": 6249,
+      "sha256": "55f96dc5d3af7f9ef5ce9faa20362f3ef769df965a2df4f07981f90e6f75e12e"
+    },
+    {
+      "relativePath": "src/components/SovereignFabricPanel.tsx",
+      "sizeBytes": 36382,
+      "sha256": "bc087621d76e57fea7eb07df63eb0db8f34cb3ee2865cdf13026be250d9d3d48"
+    },
+    {
+      "relativePath": "src/components/TerminalConsole.tsx",
+      "sizeBytes": 24542,
+      "sha256": "b5d942eb34cb1e99dd567b6eee913e3ef9b526baaa512b72b29fcb7eb69869f1"
+    },
+    {
+      "relativePath": "src/components/TerminalTopBar.tsx",
+      "sizeBytes": 7991,
+      "sha256": "d8a0ebca84a9054b89aeeb92b5581dc39b894d2e14a33991839eb546d76d4511"
+    },
+    {
+      "relativePath": "src/components/TimelineView.tsx",
+      "sizeBytes": 9033,
+      "sha256": "32982e6814057377488a37838abcfa8ffa3882b6c44ab04e9b446d5f01fff403"
+    },
+    {
+      "relativePath": "src/components/TopBar.tsx",
+      "sizeBytes": 4687,
+      "sha256": "43707c1b50a899134e9f7cf1e88d505f08ad2a10c224322843183b9ef4aaf41c"
+    },
+    {
+      "relativePath": "src/data/initialRoadmap.ts",
+      "sizeBytes": 20939,
+      "sha256": "794b4ca2794d5ab39a9f00566a2281bac068933d6aed9983cd998dbbde23b634"
+    },
+    {
+      "relativePath": "src/index.css",
+      "sizeBytes": 257,
+      "sha256": "aaa4d13620cb6ec32f65da93dc62fc2ee5be723a571ce7c2dd5ac7eedaa172b5"
+    },
+    {
+      "relativePath": "src/main.tsx",
+      "sizeBytes": 159,
+      "sha256": "30d02ee59cb6576973dea4368093b2dcae692a40668f288fdbc66a114873fcd3"
+    },
+    {
+      "relativePath": "src/sef-worktree-demo.mjs",
+      "sizeBytes": 136,
+      "sha256": "ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1"
+    },
+    {
+      "relativePath": "src/server/apiAudit.ts",
+      "sizeBytes": 4936,
+      "sha256": "170917c7c6d860d833f8437dc19ca84a5f649e03f91d090c312c64ab6531fa08"
+    },
+    {
+      "relativePath": "src/server/apiRegistry.ts",
+      "sizeBytes": 283437,
+      "sha256": "968ff48b7b512c6926b1ed8a20980c4d46e9c6b84f2c3aab4ce71eb75859e33a"
+    },
+    {
+      "relativePath": "src/server/apiV1Router.ts",
+      "sizeBytes": 122044,
+      "sha256": "d6990a60a20ee33515e68dea64a8efbe935224c053da00862e9ab34cb7cc55ec"
+    },
+    {
+      "relativePath": "src/server/benchmarkLab.ts",
+      "sizeBytes": 13863,
+      "sha256": "fdfdabe8ddcd0e358565aa325d30ee75de05abcb0b1dec646add0b016b43b967"
+    },
+    {
+      "relativePath": "src/server/chiefEngineerControlBridge.ts",
+      "sizeBytes": 85240,
+      "sha256": "2eb36637cac9ca57411f031589f674b91f642536bd5a46d187958f55c8585688"
+    },
+    {
+      "relativePath": "src/server/chiefEngineerRegistry.ts",
+      "sizeBytes": 27581,
+      "sha256": "b594dcdc00f96598a14cb78ebe164824242b82a0e8a3aa0b12b7a1216ce391e6"
+    },
+    {
+      "relativePath": "src/server/chiefEngineerRouter.ts",
+      "sizeBytes": 23980,
+      "sha256": "fa4a13d448519ab166ff46ffac67174c36a11615701849cb98512663fad59004"
+    },
+    {
+      "relativePath": "src/server/cloudRunContainerLauncher.ts",
+      "sizeBytes": 11669,
+      "sha256": "92bfd45538e58ba4fdb18d867b749322d9f9adc14b43690615a17536499e2f98"
+    },
+    {
+      "relativePath": "src/server/council/councilBus.ts",
+      "sizeBytes": 20155,
+      "sha256": "73e8e845a1509d161c6e09777c6f41bb5c62d2da3179b45a13141b8d1dc208d6"
+    },
+    {
+      "relativePath": "src/server/council/councilOrchestrator.ts",
+      "sizeBytes": 58961,
+      "sha256": "f4627eec4aff6af076b286aa1dbc5dd6ab9d0ab3d5ab8f9f57ea3e3695ac81d0"
+    },
+    {
+      "relativePath": "src/server/council/councilTypes.ts",
+      "sizeBytes": 7149,
+      "sha256": "f6a7b5705df260e9bd1ff5031daa47f1c2e1f3489db32aca8f8ca754ef4a61ba"
+    },
+    {
+      "relativePath": "src/server/council/patchCompiler.ts",
+      "sizeBytes": 42140,
+      "sha256": "4d2f7875a3bc9017d3010eae41f921794cb8f48b73c35737d8ee07877dbee260"
+    },
+    {
+      "relativePath": "src/server/durableExecution.ts",
+      "sizeBytes": 67431,
+      "sha256": "9722f60830956434e8d4fc6882b41e97130c9f7e098df7da81163d812d098b0d"
+    },
+    {
+      "relativePath": "src/server/geminiChiefEngineer.ts",
+      "sizeBytes": 139513,
+      "sha256": "dc592cfcf12b4fa30578aae17d0b387022e63901b7e8a8e1da20472a82cedb4f"
+    },
+    {
+      "relativePath": "src/server/moduleLoader.ts",
+      "sizeBytes": 4688,
+      "sha256": "b5d908202747f95ff4d416d6113396ef5a7e3bd4e2f269679160a0daffaef980"
+    },
+    {
+      "relativePath": "src/server/portabilityBundle.ts",
+      "sizeBytes": 7535,
+      "sha256": "d0acffe466d0be37dc730b0ef978d8c64475e9e852ba69186a768e62384b3e17"
+    },
+    {
+      "relativePath": "src/server/projectBrainService.ts",
+      "sizeBytes": 24861,
+      "sha256": "c911bef133a2fd8319ff01aaf801230befa2d66a1cacc928f9ef9930e7a610d3"
+    },
+    {
+      "relativePath": "src/server/providerAdapters.ts",
+      "sizeBytes": 24696,
+      "sha256": "336aca2a3a0f4944fe7b23ff88d0b37c45bbae8164ddc69edffd04fc6e890f03"
+    },
+    {
+      "relativePath": "src/server/roadmapService.ts",
+      "sizeBytes": 19469,
+      "sha256": "bb71d378a273c2e87e70b68690f083e7a4dc2572c8e9174c9ef1dc817fb1dee4"
+    },
+    {
+      "relativePath": "src/server/sandboxAdapter.ts",
+      "sizeBytes": 46894,
+      "sha256": "bee10eef1324ff68150f3505be2c6c613cf595bf217e1458feea86b5699785c0"
+    },
+    {
+      "relativePath": "src/server/sandboxTypes.ts",
+      "sizeBytes": 4293,
+      "sha256": "fb1a55fa99df2a5bf16d753ba50f5bf3f298d8a694eb66e9baf445e3caee9521"
+    },
+    {
+      "relativePath": "src/server/sef/agentWorkerProcess.ts",
+      "sizeBytes": 18367,
+      "sha256": "8d69d8279c0bd5afb8c72b5ec7156ca585977fb3deb4a08be5879d733132cf3a"
+    },
+    {
+      "relativePath": "src/server/sef/auth.ts",
+      "sizeBytes": 13147,
+      "sha256": "2da40a21b9e8db59a384dc94afb169eb0c65e626ed1cddf82b6d7868f4e32c3a"
+    },
+    {
+      "relativePath": "src/server/sef/big5.ts",
+      "sizeBytes": 32477,
+      "sha256": "5f99858f73a2ac4469f244bd843be2bdee1613aede6430a68b00a3f418a02a67"
+    },
+    {
+      "relativePath": "src/server/sef/blackoutAgents.ts",
+      "sizeBytes": 53819,
+      "sha256": "447fee9d7604620d400ff2a832e253ce8d6822b3fa0116417b263c4d7482cdcc"
+    },
+    {
+      "relativePath": "src/server/sef/blackoutDiscoveryAndCve.ts",
+      "sizeBytes": 35559,
+      "sha256": "872f77bdbf2e270977b6636959a7fe9588aefcf5d0ad547a4dc6940285454188"
+    },
+    {
+      "relativePath": "src/server/sef/blackoutExecEngine.ts",
+      "sizeBytes": 12233,
+      "sha256": "85114983e9a1f0dbb8832b0599ec83aca066734217bb56243846213906898ca7"
+    },
+    {
+      "relativePath": "src/server/sef/blackoutScheduler.ts",
+      "sizeBytes": 15773,
+      "sha256": "e28cae7e11b1fc89a60f70046cd5c38b4316d0cd307a16436d93f8c393260d0b"
+    },
+    {
+      "relativePath": "src/server/sef/blackoutTypes.ts",
+      "sizeBytes": 7913,
+      "sha256": "efc314a7bfd879f5a3f93bf149291549ef93c29c9e1702f15d871caf4453e814"
+    },
+    {
+      "relativePath": "src/server/sef/filterIntelligence.ts",
+      "sizeBytes": 39773,
+      "sha256": "fc449b4403ab4537019dd112e383e6852683819c4c5f135b0ae2b2fe629f7064"
+    },
+    {
+      "relativePath": "src/server/sef/harnessSelfProbe.ts",
+      "sizeBytes": 15695,
+      "sha256": "61853d365bc7bd26df6bce88f14fb6d936abffe880869bd1e44d9c8888768641"
+    },
+    {
+      "relativePath": "src/server/sef/infrastructure.ts",
+      "sizeBytes": 26390,
+      "sha256": "de7fe7442cba44227cdee9872e4bb6ee9a8e9a9fb6fca94725395fb6b27d7ade"
+    },
+    {
+      "relativePath": "src/server/sef/observability.ts",
+      "sizeBytes": 4026,
+      "sha256": "ecc2a0dfb7f08c4a2ade95abdfe993f6e1f6f7408e4dfb29369ca2b8e0fa11a8"
+    },
+    {
+      "relativePath": "src/server/sef/pathGuard.ts",
+      "sizeBytes": 4754,
+      "sha256": "c6b3b703f8eb719225fa759172e0ba31a20a72330535dee2696eec19c11edf6a"
+    },
+    {
+      "relativePath": "src/server/sef/persistence.ts",
+      "sizeBytes": 31283,
+      "sha256": "21b2ef354e78da78ee085287a96225f7e067028278136c0670037ac6cbbb8c0a"
+    },
+    {
+      "relativePath": "src/server/sef/projectIntelligence.ts",
+      "sizeBytes": 17897,
+      "sha256": "cd523c3fb620283a396263ffea4196b9a60dd7cfcba386440ee050cd865a7d80"
+    },
+    {
+      "relativePath": "src/server/sef/provenance.ts",
+      "sizeBytes": 7164,
+      "sha256": "0acdfdf13e9674e8c6a931356c9defb9aca175cf2875e220e20872c4a32e5f6d"
+    },
+    {
+      "relativePath": "src/server/sef/providers.ts",
+      "sizeBytes": 41130,
+      "sha256": "7ce6ee061ad4178a7967361b512b6b1a8a326a2c82e9d48a8b2929e0f6fab761"
+    },
+    {
+      "relativePath": "src/server/sef/redTeamAudit.ts",
+      "sizeBytes": 58874,
+      "sha256": "331f73be5002f926b13094b74c373583fb80a3ca1b4f9981412115f1d35615a9"
+    },
+    {
+      "relativePath": "src/server/sef/sbomAndCvePipeline.ts",
+      "sizeBytes": 8021,
+      "sha256": "40895cec7db7ef7d76b56a138c8e79a7d4071219b9c85e835ac3fa81c748e863"
+    },
+    {
+      "relativePath": "src/server/sef/transport.ts",
+      "sizeBytes": 6997,
+      "sha256": "2236457622bce8b00b2c1093268629a083f3263f240f96e6466efdc7e2c43c03"
+    },
+    {
+      "relativePath": "src/server/sef/types.ts",
+      "sizeBytes": 10399,
+      "sha256": "7c734019ab68375743273e70ef0bd77ed3c470532a04df5cd472d6d8fecd3360"
+    },
+    {
+      "relativePath": "src/server/sef/workforceAndFactory.ts",
+      "sizeBytes": 29080,
+      "sha256": "2a13d56108bad25c411ea6354cd36dd23ad5f57861470bfa441d9b1e603833a6"
+    },
+    {
+      "relativePath": "src/server/sessionStore.ts",
+      "sizeBytes": 2393,
+      "sha256": "4e7caea8fb125a791ff7318a9ae13884c02c65d01e1c9d1ef6ba6e98fb080faf"
+    },
+    {
+      "relativePath": "src/server/unifiedCapabilityRegistry.ts",
+      "sizeBytes": 13391,
+      "sha256": "427fbdb8a9830e7281742ba344aae734bf5cec2cdffdaef0af8ab4c9b387af22"
+    },
+    {
+      "relativePath": "src/server/workspaceManifest.ts",
+      "sizeBytes": 3007,
+      "sha256": "0bc9c0faa67a89031cc74ae6749e2654da662c61b40857695027ac3e86427613"
+    },
+    {
+      "relativePath": "src/types/roadmap.ts",
+      "sizeBytes": 923,
+      "sha256": "640a679e955376054127481e622ddfc4edbc0f08380190e97cc1c3d77804ab02"
+    },
+    {
+      "relativePath": "src/utils/moduleLoader.ts",
+      "sizeBytes": 3175,
+      "sha256": "8743c7a7bccd23f19b909738651e761ffb02d1655c9e92068541aa2332fa5c67"
+    },
+    {
+      "relativePath": "src/utils/operatorSession.ts",
+      "sizeBytes": 781,
+      "sha256": "656d343d6667e74398066fc877ad50919449713dbcc01a54f5628add4e23f022"
+    },
+    {
+      "relativePath": "src/utils/workspaceApi.ts",
+      "sizeBytes": 23449,
+      "sha256": "7f27e437700052e0434c893a57b5eca4e6b7368aaf24be1f2c8005f026703c66"
+    },
+    {
+      "relativePath": "test/api-v1-control-surface.ts",
+      "sizeBytes": 16584,
+      "sha256": "4fef5d7602bba7b71d3519c6a045ed18b61e68312a3f7403f30b5dff89116356"
+    },
+    {
+      "relativePath": "test/blackout-lab.ts",
+      "sizeBytes": 19888,
+      "sha256": "c05fc34ac50b9204cbf6d038b7b26016d94e7e7395f2e4469d387ac8be8da6fc"
+    },
+    {
+      "relativePath": "test/chief-engineer-control-bridge.ts",
+      "sizeBytes": 33891,
+      "sha256": "e22cb22e258e60edc7950c85c00357795dda3713f80f36d9ee53b3dd7e28e32e"
+    },
+    {
+      "relativePath": "test/council-mode.ts",
+      "sizeBytes": 29671,
+      "sha256": "fdf7c3e623c04e9378630cbac83cf007384021013d5730d8e11d5e7e11d96731"
+    },
+    {
+      "relativePath": "test/durable-execution.ts",
+      "sizeBytes": 27073,
+      "sha256": "9299f4f532ca8322bdd90d1fd4e687e7b889fac1f9f32301883ade837b9c576a"
+    },
+    {
+      "relativePath": "test/filter-intelligence.ts",
+      "sizeBytes": 8659,
+      "sha256": "cb995b653f5f18fc0f83c8eb3a424c1201c087b380423973341f2ad64cdb88dc"
+    },
+    {
+      "relativePath": "test/platform-upgrade.ts",
+      "sizeBytes": 14954,
+      "sha256": "29f77f8e57dda3467b314068aa9282f5b772be6a4a8240b87bd58179e65303bf"
+    },
+    {
+      "relativePath": "test/red-team-audit.ts",
+      "sizeBytes": 10896,
+      "sha256": "df027e649d91ff9dc9a3e07a6195100e0add7937b0e49258f54d5196eed78ef6"
+    },
+    {
+      "relativePath": "test/security-and-acceptance.ts",
+      "sizeBytes": 9013,
+      "sha256": "c8fb9eeafa2524b651d2f231818c05b110636b352a816079e532e129ae67d9a1"
+    },
+    {
+      "relativePath": "test/security-regression.ts",
+      "sizeBytes": 25284,
+      "sha256": "7ba5b51750095a3408d47b437b9ef66aaf2057d80758fedb4cd7cb7ab221c0d8"
+    },
+    {
+      "relativePath": "test/sef-acceptance.ts",
+      "sizeBytes": 17187,
+      "sha256": "e46e9fe8a20fa5ce28bc6b4ffb33ce89c2fb54aac0896007f008b99250bf5cd2"
+    },
+    {
+      "relativePath": "tsconfig.json",
+      "sizeBytes": 561,
+      "sha256": "cbc914147cc208c35cb5f6d405f0f0bc3c1c76ae76bf45bbc4f588b924492d2a"
+    },
+    {
+      "relativePath": "vite.config.ts",
+      "sizeBytes": 1476,
+      "sha256": "5c317b39e41ca016ab32286f970e72d6a20a8df2f7db81ac61e661a7d3e4760d"
+    }
+  ]
+}

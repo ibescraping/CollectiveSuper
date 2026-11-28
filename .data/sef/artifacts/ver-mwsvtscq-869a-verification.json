@@ -1,0 +1,14 @@
+{
+  "runId": "ver-mwsvtscq-869a",
+  "timestamp": "2026-11-23T06:25:57.828Z",
+  "overallOk": true,
+  "checks": [
+    {
+      "check": "tsc",
+      "ok": true,
+      "exitCode": 0,
+      "durationMs": 2170,
+      "output": "tsc passed (exit 0)."
+    }
+  ]
+}

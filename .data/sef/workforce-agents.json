@@ -1,0 +1,192 @@
+[
+  {
+    "agentId": "agent:b1-mwsub5yh",
+    "identityId": "agent:b1-mwsub5yh",
+    "role": "Backend Engineer",
+    "machineId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsub60w-yzqy",
+    "workspacePath": "/app/applet",
+    "pid": null,
+    "endpointUrl": "http://127.0.0.1:62802",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "status": "REVOKED",
+    "lastHealthCheckAt": "2026-11-23T05:43:29.003Z",
+    "healthCheckDetail": "Identity and process revoked.",
+    "activeLeaseId": null
+  },
+  {
+    "agentId": "agent:b2-mwsub5yh",
+    "identityId": "agent:b2-mwsub5yh",
+    "role": "Integration Engineer",
+    "machineId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsub60y-rm25",
+    "workspacePath": "/app/applet",
+    "pid": null,
+    "endpointUrl": "http://127.0.0.1:34835",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "status": "REVOKED",
+    "lastHealthCheckAt": "2026-11-23T05:43:29.005Z",
+    "healthCheckDetail": "Identity and process revoked.",
+    "activeLeaseId": null
+  },
+  {
+    "agentId": "agent:impl-msn-1795412609008-aj1q",
+    "identityId": "agent:impl-msn-1795412609008-aj1q",
+    "role": "Backend Engineer",
+    "machineId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsub7k2-qttw",
+    "workspacePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412609008-aj1q",
+    "pid": null,
+    "endpointUrl": "http://127.0.0.1:30199",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "status": "REGISTERED_OFFLINE",
+    "lastHealthCheckAt": "2026-11-23T05:43:30.955Z",
+    "healthCheckDetail": "Process stopped cleanly.",
+    "activeLeaseId": null
+  },
+  {
+    "agentId": "agent:qa-msn-1795412609008-aj1q",
+    "identityId": "agent:qa-msn-1795412609008-aj1q",
+    "role": "QA Engineer",
+    "machineId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsub7k5-67cc",
+    "workspacePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412609008-aj1q",
+    "pid": null,
+    "endpointUrl": "http://127.0.0.1:38402",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "status": "REGISTERED_OFFLINE",
+    "lastHealthCheckAt": "2026-11-23T05:43:30.955Z",
+    "healthCheckDetail": "Process stopped cleanly.",
+    "activeLeaseId": null
+  },
+  {
+    "agentId": "agent:rev-msn-1795412609008-aj1q",
+    "identityId": "agent:rev-msn-1795412609008-aj1q",
+    "role": "Independent Code Reviewer",
+    "machineId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsub7k7-6gq3",
+    "workspacePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412609008-aj1q",
+    "pid": null,
+    "endpointUrl": "http://127.0.0.1:56082",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "status": "REGISTERED_OFFLINE",
+    "lastHealthCheckAt": "2026-11-23T05:43:30.956Z",
+    "healthCheckDetail": "Process stopped cleanly.",
+    "activeLeaseId": null
+  },
+  {
+    "agentId": "agent:b1-mwsucp9q",
+    "identityId": "agent:b1-mwsucp9q",
+    "role": "Backend Engineer",
+    "machineId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsucpc0-1r1y",
+    "workspacePath": "/app/applet",
+    "pid": null,
+    "endpointUrl": "http://127.0.0.1:38229",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "status": "REVOKED",
+    "lastHealthCheckAt": "2026-11-23T05:44:40.542Z",
+    "healthCheckDetail": "Identity and process revoked.",
+    "activeLeaseId": null
+  },
+  {
+    "agentId": "agent:b2-mwsucp9q",
+    "identityId": "agent:b2-mwsucp9q",
+    "role": "Integration Engineer",
+    "machineId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsucpc3-ixnv",
+    "workspacePath": "/app/applet",
+    "pid": null,
+    "endpointUrl": "http://127.0.0.1:63942",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "status": "REVOKED",
+    "lastHealthCheckAt": "2026-11-23T05:44:40.544Z",
+    "healthCheckDetail": "Identity and process revoked.",
+    "activeLeaseId": null
+  },
+  {
+    "agentId": "agent:impl-msn-1795412680548-6bi0",
+    "identityId": "agent:impl-msn-1795412680548-6bi0",
+    "role": "Backend Engineer",
+    "machineId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsucqoc-ej4q",
+    "workspacePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412680548-6bi0",
+    "pid": null,
+    "endpointUrl": "http://127.0.0.1:45576",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "status": "REGISTERED_OFFLINE",
+    "lastHealthCheckAt": "2026-11-23T05:44:42.323Z",
+    "healthCheckDetail": "Process stopped cleanly.",
+    "activeLeaseId": null
+  },
+  {
+    "agentId": "agent:qa-msn-1795412680548-6bi0",
+    "identityId": "agent:qa-msn-1795412680548-6bi0",
+    "role": "QA Engineer",
+    "machineId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsucqof-fil2",
+    "workspacePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412680548-6bi0",
+    "pid": null,
+    "endpointUrl": "http://127.0.0.1:24968",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "status": "REGISTERED_OFFLINE",
+    "lastHealthCheckAt": "2026-11-23T05:44:42.324Z",
+    "healthCheckDetail": "Process stopped cleanly.",
+    "activeLeaseId": null
+  },
+  {
+    "agentId": "agent:rev-msn-1795412680548-6bi0",
+    "identityId": "agent:rev-msn-1795412680548-6bi0",
+    "role": "Independent Code Reviewer",
+    "machineId": "machine:control-plane",
+    "runtimeIncarnationId": "agent-inc-mwsucqon-zdea",
+    "workspacePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412680548-6bi0",
+    "pid": null,
+    "endpointUrl": "http://127.0.0.1:60001",
+    "capabilities": [
+      "AGENT_ANNOUNCE",
+      "TASK_EXECUTE",
+      "ARTIFACT_TRANSFER"
+    ],
+    "status": "REGISTERED_OFFLINE",
+    "lastHealthCheckAt": "2026-11-23T05:44:42.324Z",
+    "healthCheckDetail": "Process stopped cleanly.",
+    "activeLeaseId": null
+  }
+]

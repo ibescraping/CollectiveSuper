@@ -1,0 +1,6 @@
+{
+  "name": "Super Collective Terminal",
+  "description": "Super Collective Linux engineering terminal, Cloud Run Sandbox execution adapter, and Gemini Chief Engineer integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

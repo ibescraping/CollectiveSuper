@@ -1,0 +1,14 @@
+{
+  "runId": "ver-mwsvjz5c-3368",
+  "timestamp": "2026-11-23T06:18:19.502Z",
+  "overallOk": true,
+  "checks": [
+    {
+      "check": "tsc",
+      "ok": true,
+      "exitCode": 0,
+      "durationMs": 1598,
+      "output": "tsc passed (exit 0)."
+    }
+  ]
+}

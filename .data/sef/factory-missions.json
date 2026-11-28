@@ -1,0 +1,126 @@
+[
+  {
+    "missionId": "msn-1795412609008-aj1q",
+    "title": "Worktree Bounded Upgrade mwsub5yh",
+    "stage": "DELIVER",
+    "appState": "PROPOSED",
+    "autonomyMode": "NORMAL",
+    "assignedAgents": [
+      "agent:impl-msn-1795412609008-aj1q",
+      "agent:qa-msn-1795412609008-aj1q",
+      "agent:rev-msn-1795412609008-aj1q"
+    ],
+    "worktreePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412609008-aj1q",
+    "manifestSha256": "a24fb711846068668a417430e07cbb8f9a53dfbcf1a6f5d86d189b6d8c6f75b9",
+    "testEvidence": "WORKTREE_CHECK_42_OK\n",
+    "reviewSignoff": {
+      "reviewerAgentId": "agent:rev-msn-1795412609008-aj1q",
+      "approved": true,
+      "notes": "Independent OS process pid=3208 verified SHA-256=ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1",
+      "timestamp": "2026-11-23T05:43:30.944Z"
+    },
+    "operatorApproved": false,
+    "rollbackRef": "caeddb2afe3eff04d27f5145eb7faa983205521c",
+    "createdAt": "2026-11-23T05:43:29.282Z",
+    "updatedAt": "2026-11-23T05:43:30.981Z",
+    "history": [
+      {
+        "timestamp": "2026-11-23T05:43:29.282Z",
+        "stage": "DISCOVER",
+        "appState": "PROPOSED",
+        "actor": "control-plane",
+        "note": "Created git worktree at /app/applet/.data/sef/worktrees/wt-msn-1795412609008-aj1q (rollback=caeddb2afe3eff04d27f5145eb7faa983205521c)"
+      },
+      {
+        "timestamp": "2026-11-23T05:43:30.773Z",
+        "stage": "IMPLEMENT",
+        "appState": "IMPLEMENTED",
+        "actor": "agent:impl-msn-1795412609008-aj1q",
+        "note": "pid=3170 sha256=ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1"
+      },
+      {
+        "timestamp": "2026-11-23T05:43:30.904Z",
+        "stage": "TEST",
+        "appState": "TESTED",
+        "actor": "agent:qa-msn-1795412609008-aj1q",
+        "note": "pid=3189 exit=0"
+      },
+      {
+        "timestamp": "2026-11-23T05:43:30.956Z",
+        "stage": "DELIVER",
+        "appState": "PRODUCTION_APPROVED",
+        "actor": "operator:root-admin",
+        "note": "Explicit operator production approval granted."
+      },
+      {
+        "timestamp": "2026-11-23T05:43:30.981Z",
+        "stage": "DELIVER",
+        "appState": "PROPOSED",
+        "actor": "operator:root-admin",
+        "note": "Rolled back worktree to known-good commit caeddb2afe3eff04d27f5145eb7faa983205521c"
+      }
+    ]
+  },
+  {
+    "missionId": "msn-1795412680548-6bi0",
+    "title": "Worktree Bounded Upgrade mwsucp9q",
+    "stage": "DELIVER",
+    "appState": "PROPOSED",
+    "autonomyMode": "NORMAL",
+    "assignedAgents": [
+      "agent:impl-msn-1795412680548-6bi0",
+      "agent:qa-msn-1795412680548-6bi0",
+      "agent:rev-msn-1795412680548-6bi0"
+    ],
+    "worktreePath": "/app/applet/.data/sef/worktrees/wt-msn-1795412680548-6bi0",
+    "manifestSha256": "35c0e0317e20b90c6d23118919edf79f5fbe9954c54ce24c6e1a58005a43b7f2",
+    "testEvidence": "WORKTREE_CHECK_42_OK\n",
+    "reviewSignoff": {
+      "reviewerAgentId": "agent:rev-msn-1795412680548-6bi0",
+      "approved": true,
+      "notes": "Independent OS process pid=3461 verified SHA-256=ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1",
+      "timestamp": "2026-11-23T05:44:42.311Z"
+    },
+    "operatorApproved": false,
+    "rollbackRef": "53d76a22b0fcbcb4468d18fab291629c90bc4165",
+    "createdAt": "2026-11-23T05:44:40.715Z",
+    "updatedAt": "2026-11-23T05:44:42.361Z",
+    "history": [
+      {
+        "timestamp": "2026-11-23T05:44:40.715Z",
+        "stage": "DISCOVER",
+        "appState": "PROPOSED",
+        "actor": "control-plane",
+        "note": "Created git worktree at /app/applet/.data/sef/worktrees/wt-msn-1795412680548-6bi0 (rollback=53d76a22b0fcbcb4468d18fab291629c90bc4165)"
+      },
+      {
+        "timestamp": "2026-11-23T05:44:42.128Z",
+        "stage": "IMPLEMENT",
+        "appState": "IMPLEMENTED",
+        "actor": "agent:impl-msn-1795412680548-6bi0",
+        "note": "pid=3423 sha256=ad1de9045b39ba13c86acd6929fb795a1a1f90e0c8f00ddf6119379cf84385a1"
+      },
+      {
+        "timestamp": "2026-11-23T05:44:42.264Z",
+        "stage": "TEST",
+        "appState": "TESTED",
+        "actor": "agent:qa-msn-1795412680548-6bi0",
+        "note": "pid=3442 exit=0"
+      },
+      {
+        "timestamp": "2026-11-23T05:44:42.325Z",
+        "stage": "DELIVER",
+        "appState": "PRODUCTION_APPROVED",
+        "actor": "operator:root-admin",
+        "note": "Explicit operator production approval granted."
+      },
+      {
+        "timestamp": "2026-11-23T05:44:42.361Z",
+        "stage": "DELIVER",
+        "appState": "PROPOSED",
+        "actor": "operator:root-admin",
+        "note": "Rolled back worktree to known-good commit 53d76a22b0fcbcb4468d18fab291629c90bc4165"
+      }
+    ]
+  }
+]

@@ -1,0 +1,390 @@
+import fs from 'fs';
+import path from 'path';
+import crypto from 'crypto';
+import { createRequire } from 'module';
+import { PersistenceStatus } from './types.ts';
+
+const require = createRequire(import.meta.url);
+// Suppress experimental warning noise only if needed while using Node's native built-in SQLite WAL engine
+const { DatabaseSync } = require('node:sqlite') as typeof import('node:sqlite');
+
+export const SEF_DATA_DIR = path.resolve(process.cwd(), '.data', 'sef');
+export const SEF_KEYS_DIR = path.join(SEF_DATA_DIR, 'keys');
+export const SEF_WORKTREES_DIR = path.join(SEF_DATA_DIR, 'worktrees');
+export const SEF_ARTIFACTS_DIR = path.join(SEF_DATA_DIR, 'artifacts');
+export const SEF_DB_PATH = path.join(SEF_DATA_DIR, 'sef-control-plane.db');
+
+let dbInstance: InstanceType<typeof DatabaseSync> | null = null;
+
+export function ensureSefDirs() {
+  for (const dir of [SEF_DATA_DIR, SEF_KEYS_DIR, SEF_WORKTREES_DIR, SEF_ARTIFACTS_DIR]) {
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+  }
+  try {
+    fs.chmodSync(SEF_KEYS_DIR, 0o700);
+  } catch {
+    // ignore chmod restrictions in virtualized filesystems
+  }
+}
+
+/**
+ * Derive AES-256-GCM key for encrypting Ed25519 private keys at rest.
+ * Reads SEF_KEY_ENCRYPTION_SECRET when configured; otherwise binds to a 0600 wrapping key outside wrapped PEM records.
+ */
+function getPrivateKeyWrapKey(): Buffer {
+  ensureSefDirs();
+  const envSecret = process.env.SEF_KEY_ENCRYPTION_SECRET?.trim();
+  if (envSecret) {
+    return crypto.scryptSync(envSecret, 'sef-key-wrap-v1', 32);
+  }
+  const wrapPath = path.join(SEF_KEYS_DIR, '.wrap-key');
+  if (fs.existsSync(wrapPath)) {
+    const hex = fs.readFileSync(wrapPath, 'utf8').trim();
+    if (/^[0-9a-f]{64}$/i.test(hex)) {
+      return Buffer.from(hex, 'hex');
+    }
+  }
+  const fresh = crypto.randomBytes(32);
+  fs.writeFileSync(wrapPath, fresh.toString('hex'), { encoding: 'utf8', mode: 0o600 });
+  return fresh;
+}
+
+export function getDb(): InstanceType<typeof DatabaseSync> {
+  if (dbInstance) return dbInstance;
+  ensureSefDirs();
+  const db = new DatabaseSync(SEF_DB_PATH);
+  db.exec('PRAGMA journal_mode = WAL;');
+  db.exec('PRAGMA synchronous = FULL;');
+  db.exec('PRAGMA foreign_keys = ON;');
+  db.exec('PRAGMA busy_timeout = 5000;');
+
+  applyMigrations(db);
+  migrateLegacyJsonIfPresent(db);
+  dbInstance = db;
+  return db;
+}
+
+function applyMigrations(db: InstanceType<typeof DatabaseSync>) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS schema_migrations (
+      version INTEGER PRIMARY KEY,
+      applied_at TEXT NOT NULL,
+      description TEXT NOT NULL
+    );
+  `);
+
+  const currentRow = db.prepare('SELECT COALESCE(MAX(version), 0) AS v FROM schema_migrations').get() as { v: number };
+  const currentVersion = Number(currentRow?.v || 0);
+
+  if (currentVersion < 1) {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS kv_store (
+        store_key TEXT PRIMARY KEY,
+        value_json TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS identities (
+        id TEXT PRIMARY KEY,
+        tenant TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        key_id TEXT NOT NULL,
+        public_key_pem TEXT NOT NULL,
+        fingerprint TEXT NOT NULL UNIQUE,
+        revoked INTEGER NOT NULL DEFAULT 0,
+        data_json TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_identities_tenant ON identities(tenant);
+
+      CREATE TABLE IF NOT EXISTS big5_messages (
+        message_id TEXT PRIMARY KEY,
+        box TEXT NOT NULL,
+        tenant TEXT NOT NULL,
+        sender_id TEXT NOT NULL,
+        recipient_id TEXT NOT NULL,
+        sequence INTEGER NOT NULL,
+        idempotency_key TEXT NOT NULL UNIQUE,
+        envelope_json TEXT NOT NULL,
+        verified INTEGER NOT NULL,
+        acknowledged_at TEXT,
+        created_at TEXT NOT NULL,
+        data_json TEXT NOT NULL
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_big5_verified_sender_seq
+        ON big5_messages(sender_id, sequence)
+        WHERE box = 'inbox' AND verified = 1;
+      CREATE INDEX IF NOT EXISTS idx_big5_box_recipient ON big5_messages(box, recipient_id);
+      CREATE INDEX IF NOT EXISTS idx_big5_tenant ON big5_messages(tenant);
+
+      CREATE TABLE IF NOT EXISTS big5_sender_sequences (
+        sender_id TEXT PRIMARY KEY,
+        last_sequence INTEGER NOT NULL DEFAULT 0
+      );
+
+      CREATE TABLE IF NOT EXISTS fencing_counter (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        value INTEGER NOT NULL DEFAULT 0
+      );
+      INSERT OR IGNORE INTO fencing_counter(id, value) VALUES (1, 0);
+
+      CREATE TABLE IF NOT EXISTS mission_leases (
+        lease_id TEXT PRIMARY KEY,
+        task_id TEXT NOT NULL,
+        mission_id TEXT NOT NULL,
+        tenant TEXT NOT NULL,
+        holder_agent_id TEXT NOT NULL,
+        fencing_token INTEGER NOT NULL UNIQUE,
+        status TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        external_outcome TEXT NOT NULL,
+        data_json TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_leases_task_status ON mission_leases(task_id, status);
+
+      CREATE TABLE IF NOT EXISTS file_locks (
+        relative_path TEXT NOT NULL,
+        worktree_scope TEXT NOT NULL,
+        owner_agent_id TEXT NOT NULL,
+        mission_id TEXT NOT NULL,
+        data_json TEXT NOT NULL,
+        PRIMARY KEY (relative_path, worktree_scope)
+      );
+
+      CREATE TABLE IF NOT EXISTS knowledge_packages (
+        package_id TEXT PRIMARY KEY,
+        content_sha256 TEXT NOT NULL UNIQUE,
+        trusted INTEGER NOT NULL,
+        verification_status TEXT NOT NULL,
+        data_json TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+    `);
+    db.prepare('INSERT INTO schema_migrations(version, applied_at, description) VALUES (?, ?, ?)').run(
+      1,
+      new Date().toISOString(),
+      'Initial WAL relational schema with unique idempotency, sequence watermarks, fencing counters, tenant indexes, and verified knowledge packages'
+    );
+  }
+}
+
+function migrateLegacyJsonIfPresent(db: InstanceType<typeof DatabaseSync>) {
+  const alreadyMigrated = db
+    .prepare("SELECT value_json FROM kv_store WHERE store_key = '__legacy_json_migrated__'")
+    .get() as { value_json: string } | undefined;
+  if (alreadyMigrated) return;
+
+  const kvFiles = [
+    'autonomy-mode.json',
+    'machines.json',
+    'workforce-agents.json',
+    'factory-missions.json',
+    'model-registry.json',
+    'governed-integrations.json',
+    'observability-traces.json',
+    'privilege-audit.json',
+    'project-passport.json'
+  ];
+
+  const now = new Date().toISOString();
+  const upsertKv = db.prepare(
+    'INSERT OR IGNORE INTO kv_store(store_key, value_json, updated_at) VALUES (?, ?, ?)'
+  );
+  for (const fname of kvFiles) {
+    const fullPath = path.join(SEF_DATA_DIR, fname);
+    if (fs.existsSync(fullPath)) {
+      try {
+        const raw = fs.readFileSync(fullPath, 'utf8');
+        JSON.parse(raw);
+        upsertKv.run(fname, raw, now);
+      } catch {
+        // skip invalid legacy file
+      }
+    }
+  }
+
+  // Re-encrypt any legacy unencrypted .pem private keys on disk
+  if (fs.existsSync(SEF_KEYS_DIR)) {
+    for (const entry of fs.readdirSync(SEF_KEYS_DIR)) {
+      if (!entry.endsWith('.pem')) continue;
+      const p = path.join(SEF_KEYS_DIR, entry);
+      const raw = fs.readFileSync(p, 'utf8');
+      if (raw.includes('BEGIN PRIVATE KEY')) {
+        const keyId = entry.replace(/\.pem$/, '');
+        storePrivateKeyPem(keyId, raw);
+      }
+    }
+  }
+
+  upsertKv.run('__legacy_json_migrated__', 'true', now);
+}
+
+/**
+ * Execute work inside a serialized SQLite BEGIN IMMEDIATE transaction for concurrent-write protection.
+ */
+export function withTransaction<T>(fn: (db: InstanceType<typeof DatabaseSync>) => T): T {
+  const db = getDb();
+  let retries = 5;
+  while (true) {
+    try {
+      db.exec('BEGIN IMMEDIATE;');
+      break;
+    } catch (err: any) {
+      if (retries > 0 && /BUSY|LOCKED/i.test(String(err?.message))) {
+        retries -= 1;
+        continue;
+      }
+      throw err;
+    }
+  }
+  try {
+    const res = fn(db);
+    db.exec('COMMIT;');
+    return res;
+  } catch (err) {
+    try {
+      db.exec('ROLLBACK;');
+    } catch {
+      // ignore rollback error if already aborted
+    }
+    throw err;
+  }
+}
+
+export function readJsonStore<T>(storeKey: string, fallback: T): T {
+  const db = getDb();
+  const row = db.prepare('SELECT value_json FROM kv_store WHERE store_key = ?').get(storeKey) as
+    | { value_json: string }
+    | undefined;
+  if (!row) return fallback;
+  try {
+    return JSON.parse(row.value_json) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeJsonStore<T>(storeKey: string, data: T): void {
+  const db = getDb();
+  db.prepare(
+    `INSERT INTO kv_store(store_key, value_json, updated_at)
+     VALUES (?, ?, ?)
+     ON CONFLICT(store_key) DO UPDATE SET
+       value_json = excluded.value_json,
+       updated_at = excluded.updated_at`
+  ).run(storeKey, JSON.stringify(data), new Date().toISOString());
+}
+
+interface EncryptedKeyEnvelope {
+  format: 'SEF_ENC_ED25519_V1';
+  alg: 'aes-256-gcm';
+  keyId: string;
+  iv: string;
+  tag: string;
+  ciphertext: string;
+}
+
+/**
+ * Encrypt Ed25519 private key with AES-256-GCM at rest before writing to .data/sef/keys/.
+ */
+export function storePrivateKeyPem(keyId: string, privateKeyPem: string): void {
+  ensureSefDirs();
+  const safeName = keyId.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const keyPath = path.join(SEF_KEYS_DIR, `${safeName}.pem`);
+  const wrapKey = getPrivateKeyWrapKey();
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', wrapKey, iv);
+  cipher.setAAD(Buffer.from(keyId, 'utf8'));
+  const encrypted = Buffer.concat([cipher.update(privateKeyPem, 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+
+  const envelope: EncryptedKeyEnvelope = {
+    format: 'SEF_ENC_ED25519_V1',
+    alg: 'aes-256-gcm',
+    keyId,
+    iv: iv.toString('base64'),
+    tag: tag.toString('base64'),
+    ciphertext: encrypted.toString('base64')
+  };
+
+  fs.writeFileSync(keyPath, JSON.stringify(envelope, null, 2), { encoding: 'utf8', mode: 0o600 });
+}
+
+export function loadPrivateKeyPem(keyId: string): string | null {
+  ensureSefDirs();
+  const safeName = keyId.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const keyPath = path.join(SEF_KEYS_DIR, `${safeName}.pem`);
+  if (!fs.existsSync(keyPath)) return null;
+  const raw = fs.readFileSync(keyPath, 'utf8');
+
+  if (raw.includes('BEGIN PRIVATE KEY')) {
+    // Transparent migration for pre-encryption key
+    storePrivateKeyPem(keyId, raw);
+    return raw;
+  }
+
+  const envelope = JSON.parse(raw) as EncryptedKeyEnvelope;
+  if (envelope.format !== 'SEF_ENC_ED25519_V1' || envelope.keyId !== keyId) {
+    throw new Error(`Invalid encrypted key envelope or keyId mismatch for ${keyId}`);
+  }
+  const wrapKey = getPrivateKeyWrapKey();
+  const decipher = crypto.createDecipheriv(
+    'aes-256-gcm',
+    wrapKey,
+    Buffer.from(envelope.iv, 'base64')
+  );
+  decipher.setAAD(Buffer.from(keyId, 'utf8'));
+  decipher.setAuthTag(Buffer.from(envelope.tag, 'base64'));
+  const decrypted = Buffer.concat([
+    decipher.update(Buffer.from(envelope.ciphertext, 'base64')),
+    decipher.final()
+  ]);
+  return decrypted.toString('utf8');
+}
+
+export function isPrivateKeyEncryptedOnDisk(keyId: string): boolean {
+  const safeName = keyId.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const keyPath = path.join(SEF_KEYS_DIR, `${safeName}.pem`);
+  if (!fs.existsSync(keyPath)) return false;
+  const raw = fs.readFileSync(keyPath, 'utf8');
+  return !raw.includes('BEGIN PRIVATE KEY') && raw.includes('SEF_ENC_ED25519_V1');
+}
+
+export function deletePrivateKeyPem(keyId: string): void {
+  const safeName = keyId.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const keyPath = path.join(SEF_KEYS_DIR, `${safeName}.pem`);
+  if (fs.existsSync(keyPath)) {
+    fs.unlinkSync(keyPath);
+  }
+}
+
+export function backupDatabase(backupFilePath: string): { ok: true; path: string; bytes: number } {
+  const db = getDb();
+  const resolved = path.resolve(backupFilePath);
+  fs.mkdirSync(path.dirname(resolved), { recursive: true });
+  // Ensure consistent snapshot by vacuuming into target file safely
+  const escaped = resolved.replace(/'/g, "''");
+  if (fs.existsSync(resolved)) fs.unlinkSync(resolved);
+  db.exec(`VACUUM INTO '${escaped}';`);
+  const stat = fs.statSync(resolved);
+  return { ok: true, path: resolved, bytes: stat.size };
+}
+
+export function getPersistenceStatus(): PersistenceStatus {
+  const db = getDb();
+  const walRow = db.prepare('PRAGMA journal_mode;').get() as { journal_mode: string };
+  const verRow = db.prepare('SELECT COALESCE(MAX(version), 0) AS v FROM schema_migrations').get() as { v: number };
+  const hasCloudSqlDsn = Boolean(process.env.DATABASE_URL?.trim());
+  return {
+    backend: 'sqlite-wal',
+    dbPath: SEF_DB_PATH,
+    walMode: String(walRow?.journal_mode || 'unknown'),
+    multiInstanceSharedStorageReady: false,
+    multiInstanceBlocker: hasCloudSqlDsn
+      ? 'DATABASE_URL detected, but Cloud SQL Postgres adapter provisioning is not enabled in local controller runtime.'
+      : 'Single-controller SQLite WAL active (.data/sef/sef-control-plane.db). Multi-instance Cloud Run requires shared Cloud SQL PostgreSQL provisioning.',
+    schemaVersion: Number(verRow?.v || 0),
+    privateKeyEncryption: 'aes-256-gcm'
+  };
+}

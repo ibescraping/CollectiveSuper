@@ -1,0 +1,4403 @@
+{
+  "projectId": "super-collective",
+  "generatedAt": "2026-11-23T05:45:33.900Z",
+  "workspaceRoot": "/app/applet",
+  "sourceRevision": "rev-5e6ed1434638",
+  "manifestSha256": "5e6ed143463845aeba5ff3d26d2ab7079dd03e63373aa2150cc610c63b93c4b5",
+  "fileHashes": {
+    ".env.example": "b6d12c728de0aac8b0bc6239e53aa8088c1431bcb4f9a3d61e5e8a2df1c7c400",
+    ".gitignore": "db691f14fcf678985362a42c6aedb581e42cd6bb99962ce1b44aea460fb2a4df",
+    "AGENTS.md": "ea295aa5e7bf8073bf0af9e8efd50d4c80ae7a2b81716bf59d428343505f03a2",
+    "deploy/cloud-run/README.md": "688a83c6cce67bb15778dabeb9b475db4e91ffc1e3d175f77f6b4be3a19b005c",
+    "deploy/cloud-run/service.yaml": "bda7814a61e9e1e791c30da95467c05eb4bd04a9fc4681340484f4374112f2ef",
+    "Dockerfile": "f4f08a9067cef054b5ddaf9da28528cebe49b38100c35bc2aa55f2f6512e579f",
+    "index.html": "b33d52aa59617c55c334db8bd98440495ee435493c3c799ef8cad79d324b35d4",
+    "metadata.json": "d82165e7c680846c302e0fe48091e1f5b1b4bd57d55c6dc18812111531cfd44f",
+    "package.json": "c3de4e060f4f4a490e7c238a23d34b9b5d96ac1078ed6ad580cf871d96bd1d3b",
+    "README.md": "0b12dc79b9d7d0312b7f142b201d63aa8cd49e4106cf1a89e1add939a8807a03",
+    "roadmap.md": "24ab0bfc081188b3d15605fea7e9aab1371c8f53e3e757dad5c4a3802f07e1a3",
+    "scripts/deploy-cloud-run-sandbox.sh": "cfc3501976fe7a8177ecec9a189fb8d9b88b61378812c152a76768b1bffde32d",
+    "server.ts": "9b67bb94d653ecb304f1d7d2e35ec42c5dfd1437ccd74ddb0487717906fedda0",
+    "src/App.tsx": "d30767f6f466bb1b03bb37bdf7805b4e4a3b3dbd5e6d7a50bbd93e0888a6e32b",
+    "src/components/ChiefEngineerPanel.tsx": "24a29736e4bc15ad956a08b28778f2eeb752f877cb97e218fda75ed6597d763c",
+    "src/components/CloudRunProvisioningPanel.tsx": "220983db62e0114d5b9477868c881029ff99ab340c2fe985b373e40c40801af0",
+    "src/components/DependenciesView.tsx": "cf4aa85ff6575e75226c561802808259ed1189e73175e32e9becca0eb44ce805",
+    "src/components/ExportModal.tsx": "0abba97b8f6658da6686b55927f6e0b119fb4719bfd0eae18e492ebfa9fbb753",
+    "src/components/FilterToolbar.tsx": "3d9819d456f9618be1a7ba439388ccbdb1e63227a0ef54cd591cd7531f916337",
+    "src/components/ItemModal.tsx": "e7223bdc60241d0ada7ae8f2457e9e4c9c2a8a1561eb167ace54857e07434e8a",
+    "src/components/KanbanView.tsx": "68f05cee200dc6bc6a2a7c44a727e834c0ea0f35271a359bce8c5a1df9210949",
+    "src/components/KpiMetricsStrip.tsx": "c7f28b8402f43ce1fd779a351aa8c75dc88056c6fe40b69d189564fe0ba1c74b",
+    "src/components/MarkdownSyncView.tsx": "82d53dcff91346a98e4738f6fa8c89a23b77641ec0c4d38566ab144d27932893",
+    "src/components/MilestonesView.tsx": "4b51e3e447a97b5846e394b4b12ae03c97e6ef8a116e35573985429536d41e6a",
+    "src/components/ReconnaissancePanel.tsx": "0e48a5123dafe857524afdc2bbb72e3e8126144ffa4d156e99970518bdc92e2f",
+    "src/components/RuntimeStatus.tsx": "d29baaaa542d13319f0ccacc16db4a4c1b45dbdbdede6ebf3e14f9c1b7dea0e9",
+    "src/components/SessionManagerPanel.tsx": "55f96dc5d3af7f9ef5ce9faa20362f3ef769df965a2df4f07981f90e6f75e12e",
+    "src/components/SovereignFabricPanel.tsx": "49b41be100cb77398f78f6cf9e760afd6d5c6501a2edcfb488d18160d0b1342c",
+    "src/components/TerminalConsole.tsx": "b56b58618beed7821a0a4dbc3d067aa9c913e7e72cede5055d939c98f22de1be",
+    "src/components/TerminalTopBar.tsx": "ed1122cb19f1c2c380f09c623fdfc503114530b7bcee3501fb50cbf012900207",
+    "src/components/TimelineView.tsx": "32982e6814057377488a37838abcfa8ffa3882b6c44ab04e9b446d5f01fff403",
+    "src/components/TopBar.tsx": "43707c1b50a899134e9f7cf1e88d505f08ad2a10c224322843183b9ef4aaf41c",
+    "src/data/initialRoadmap.ts": "794b4ca2794d5ab39a9f00566a2281bac068933d6aed9983cd998dbbde23b634",
+    "src/index.css": "aaa4d13620cb6ec32f65da93dc62fc2ee5be723a571ce7c2dd5ac7eedaa172b5",
+    "src/main.tsx": "30d02ee59cb6576973dea4368093b2dcae692a40668f288fdbc66a114873fcd3",
+    "src/server/geminiChiefEngineer.ts": "577c5b05b56fb3185843943b08735dcde9e748669ab85bcf1936b8f6b556a13b",
+    "src/server/sandboxAdapter.ts": "bee10eef1324ff68150f3505be2c6c613cf595bf217e1458feea86b5699785c0",
+    "src/server/sandboxTypes.ts": "fb1a55fa99df2a5bf16d753ba50f5bf3f298d8a694eb66e9baf445e3caee9521",
+    "src/server/sef/agentWorkerProcess.ts": "cd20c283e9f977ecc12e6bbc1ba6d7694e12585d036a7faa7df0ad0a730e122e",
+    "src/server/sef/big5.ts": "efdb90041469c000901d541ebe8e7867139e5bad77577014fdb6814572bda66a",
+    "src/server/sef/infrastructure.ts": "3d9bfd0cff89b32f496f320722a1fb750d656d39d77aea06a3f368b97f25a2ea",
+    "src/server/sef/observability.ts": "92abd4814ca75d600d9fe5489f3047e8797efbe2c3d28480e76a3bd71d277275",
+    "src/server/sef/persistence.ts": "502854c36b825f4c38ecb5a15556f337ba3ae0b975402a6f8b3f418acc225978",
+    "src/server/sef/projectIntelligence.ts": "655e36b0ecace9b638a340501b84fe6582b9d85cd218cffc147916b79f03f562",
+    "src/server/sef/providers.ts": "c13642043d9d8c0ae5ee54344337b737dc171658b59fe9fbef2c5f9927d83373",
+    "src/server/sef/types.ts": "014b7d0f57c0fa88d6f66db9797695b9fde88182541b53b9a3829b60a09d6efb",
+    "src/server/sef/workforceAndFactory.ts": "7fdd65fe3699236428a6c96963919929a3166b40ba1509fa37a3a7333812f271",
+    "src/server/sessionStore.ts": "4e7caea8fb125a791ff7318a9ae13884c02c65d01e1c9d1ef6ba6e98fb080faf",
+    "src/server/workspaceManifest.ts": "0bc9c0faa67a89031cc74ae6749e2654da662c61b40857695027ac3e86427613",
+    "src/types/roadmap.ts": "640a679e955376054127481e622ddfc4edbc0f08380190e97cc1c3d77804ab02",
+    "test/security-and-acceptance.ts": "c8fb9eeafa2524b651d2f231818c05b110636b352a816079e532e129ae67d9a1",
+    "test/sef-acceptance.ts": "f499a10af06a4e46203e8bc024b4bf2a25df90cade38b727718b1b335b1d9d47",
+    "tsconfig.json": "cbc914147cc208c35cb5f6d405f0f0bc3c1c76ae76bf45bbc4f588b924492d2a",
+    "vite.config.ts": "5c317b39e41ca016ab32286f970e72d6a20a8df2f7db81ac61e661a7d3e4760d"
+  },
+  "architectureSummary": {
+    "runtime": "Node.js v22.23.2 + Express + WebSocket (ws) + Vite 8",
+    "frontendFramework": "React 19 + TypeScript + Tailwind CSS v4",
+    "backendFramework": "Express 4 + Server-Side @google/genai + BIG5 Ed25519 Control Plane",
+    "entryPoints": [
+      "server.ts",
+      "src/main.tsx",
+      "src/App.tsx"
+    ]
+  },
+  "dependencies": {
+    "runtime": {
+      "@babel/parser": "^8.1.3",
+      "@google/genai": "^2.4.0",
+      "@tailwindcss/vite": "^4.3.3",
+      "@types/ssh2": "^1.15.6",
+      "@types/ws": "^8.18.2",
+      "@vitejs/plugin-react": "^6.1.1",
+      "dotenv": "^17.2.3",
+      "express": "^4.21.2",
+      "lucide-react": "^0.546.0",
+      "motion": "^12.23.24",
+      "react": "^19.0.1",
+      "react-dom": "^19.0.1",
+      "ssh2": "^1.17.0",
+      "vite": "^8.3.0",
+      "ws": "^8.23.0"
+    },
+    "dev": {
+      "@types/node": "^22.14.0",
+      "@types/react": "^19.3.0",
+      "@types/react-dom": "^19.3.0",
+      "autoprefixer": "^10.4.21",
+      "esbuild": "^0.25.0",
+      "tailwindcss": "^4.3.3",
+      "tsx": "^4.21.0",
+      "typescript": "^7.0.2",
+      "@types/express": "^4.17.21"
+    }
+  },
+  "apiRoutes": [
+    {
+      "method": "GET",
+      "path": "/api/workspace/manifest",
+      "line": 167,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspace/verify",
+      "line": 177,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/terminal/runtime/metrics",
+      "line": 191,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/terminal/runtime/diagnostics",
+      "line": 246,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/terminal/backend/status",
+      "line": 297,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/terminal/reconnaissance",
+      "line": 307,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/terminal/config/worker-url",
+      "line": 317,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/terminal/config/worker-url",
+      "line": 321,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/terminal/session/create",
+      "line": 332,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/terminal/sessions",
+      "line": 345,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/terminal/session/:id",
+      "line": 350,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/terminal/command/execute",
+      "line": 359,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/terminal/session/:id/signal",
+      "line": 377,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/terminal/session/:id/handoff",
+      "line": 392,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/terminal/session/:id/snapshot",
+      "line": 405,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/terminal/session/:id/close",
+      "line": 418,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/gemini/chief-engineer",
+      "line": 428,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sef/overview",
+      "line": 446,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sef/infrastructure",
+      "line": 470,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/infrastructure/enroll",
+      "line": 474,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/infrastructure/:id/probe",
+      "line": 493,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/infrastructure/:id/revoke",
+      "line": 502,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/infrastructure/:id/ssh-exec",
+      "line": 508,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sef/big5/identities",
+      "line": 523,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/big5/identities/enroll",
+      "line": 528,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/big5/identities/:id/revoke",
+      "line": 543,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sef/big5/messages",
+      "line": 549,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/big5/messages/send",
+      "line": 553,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/big5/messages/:id/ack",
+      "line": 568,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sef/big5/leases",
+      "line": 574,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/big5/leases/acquire",
+      "line": 578,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/big5/leases/:id/renew",
+      "line": 586,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/big5/leases/:id/action",
+      "line": 593,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sef/workforce/agents",
+      "line": 607,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/workforce/agents/enroll",
+      "line": 611,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/workforce/agents/:id/launch",
+      "line": 619,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/workforce/agents/:id/health",
+      "line": 625,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/workforce/agents/:id/stop",
+      "line": 634,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sef/factory/missions",
+      "line": 638,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/factory/missions/run-multi-agent",
+      "line": 642,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/factory/missions/:id/decide",
+      "line": 657,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sef/intelligence/passport",
+      "line": 665,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sef/intelligence/impact",
+      "line": 673,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sef/intelligence/search",
+      "line": 679,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sef/models",
+      "line": 685,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/models/register",
+      "line": 689,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/models/:id/probe",
+      "line": 697,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sef/knowledge",
+      "line": 705,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/knowledge",
+      "line": 709,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sef/autonomy",
+      "line": 714,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/autonomy",
+      "line": 718,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sef/integrations",
+      "line": 727,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/integrations",
+      "line": 731,
+      "file": "server.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sef/integrations/:id/action",
+      "line": 737,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sef/observability/traces",
+      "line": 745,
+      "file": "server.ts"
+    },
+    {
+      "method": "GET",
+      "path": "*",
+      "line": 759,
+      "file": "server.ts"
+    }
+  ],
+  "databaseSchemas": [
+    {
+      "name": "BackendStatus",
+      "sourceFile": "src/server/sandboxTypes.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "ExecutionTargetKind",
+      "sourceFile": "src/server/sandboxTypes.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "SessionState",
+      "sourceFile": "src/server/sandboxTypes.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "TerminalActor",
+      "sourceFile": "src/server/sandboxTypes.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "ControlMode",
+      "sourceFile": "src/server/sandboxTypes.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "EgressPolicy",
+      "sourceFile": "src/server/sandboxTypes.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "SandboxExecutionMode",
+      "sourceFile": "src/server/sandboxTypes.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "StdioTransportMode",
+      "sourceFile": "src/server/sandboxTypes.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "CommandExecutionRecord",
+      "sourceFile": "src/server/sandboxTypes.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "TerminalScrollbackEntry",
+      "sourceFile": "src/server/sandboxTypes.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "TerminalStreamEvent",
+      "sourceFile": "src/server/sandboxTypes.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "WorkspaceManifestFile",
+      "sourceFile": "src/server/sandboxTypes.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "WorkspaceManifest",
+      "sourceFile": "src/server/sandboxTypes.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "SandboxSession",
+      "sourceFile": "src/server/sandboxTypes.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "DiagnosticMeasurement",
+      "sourceFile": "src/server/sandboxTypes.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "RuntimeReconnaissanceReport",
+      "sourceFile": "src/server/sandboxTypes.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "BackendStatusResponse",
+      "sourceFile": "src/server/sandboxTypes.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "AutonomyMode",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "AutonomyPermissions",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "InfrastructureTargetType",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "HealthState",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "MachineResource",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "IdentityKind",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "CryptoIdentity",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "Big5Envelope",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "DurableMessageRecord",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "ExternalSideEffectOutcome",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "MissionLease",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "SpecialistRole",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "AgentRuntimeRecord",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "FileOwnershipLock",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "ProjectPassport",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "FactoryStage",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "AppDeliveryState",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "FactoryMission",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "ModelLifecycleState",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "ModelRegistryEntry",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "KnowledgePackage",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "GovernedIntegration",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "OtelTraceEvent",
+      "sourceFile": "src/server/sef/types.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "RoadmapStatus",
+      "sourceFile": "src/types/roadmap.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "RoadmapPriority",
+      "sourceFile": "src/types/roadmap.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "RoadmapCategory",
+      "sourceFile": "src/types/roadmap.ts",
+      "kind": "TSTypeAliasDeclaration"
+    },
+    {
+      "name": "DeliverableItem",
+      "sourceFile": "src/types/roadmap.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "RoadmapItem",
+      "sourceFile": "src/types/roadmap.ts",
+      "kind": "TSInterfaceDeclaration"
+    },
+    {
+      "name": "ViewMode",
+      "sourceFile": "src/types/roadmap.ts",
+      "kind": "TSTypeAliasDeclaration"
+    }
+  ],
+  "tsSymbols": [
+    {
+      "file": "server.ts",
+      "functions": [
+        "safeExecFile",
+        "formatGiB",
+        "getWorkspaceFilesystemDiagnostic",
+        "startServer"
+      ],
+      "components": [],
+      "classes": [],
+      "exports": [],
+      "imports": [
+        "express",
+        "vite",
+        "fs",
+        "path",
+        "os",
+        "child_process",
+        "url",
+        "ws",
+        "./src/server/sandboxAdapter.ts",
+        "./src/server/workspaceManifest.ts",
+        "./src/server/geminiChiefEngineer.ts",
+        "./src/server/sandboxTypes.ts",
+        "./src/server/sef/big5.ts",
+        "./src/server/sef/infrastructure.ts",
+        "./src/server/sef/projectIntelligence.ts",
+        "./src/server/sef/workforceAndFactory.ts",
+        "./src/server/sef/providers.ts",
+        "./src/server/sef/observability.ts"
+      ],
+      "calls": [
+        "fileURLToPath",
+        "path.dirname",
+        "execFileSync",
+        "process.cwd",
+        "safeExecFile",
+        "fs.statfsSync",
+        "Number",
+        "Math.max",
+        "Math.round",
+        "formatGiB",
+        "express",
+        "app.use",
+        "express.json",
+        "app.get",
+        "generateProjectManifest",
+        "res.json",
+        "res.status",
+        "app.post",
+        "verifyWorkspaceAgainstManifest",
+        "getBackendStatus",
+        "listSessions",
+        "os.totalmem",
+        "os.freemem",
+        "os.loadavg",
+        "os.cpus",
+        "os.uptime",
+        "process.uptime",
+        "os.platform",
+        "os.release",
+        "os.arch",
+        "process.memoryUsage",
+        "sessions.filter",
+        "getWorkspaceFilesystemDiagnostic",
+        "getRuntimeReconnaissance",
+        "getConfiguredWorkerUrl",
+        "setConfiguredWorkerUrl",
+        "createSession",
+        "getSession",
+        "executeCommand",
+        "sendShellSignal"
+      ]
+    },
+    {
+      "file": "src/App.tsx",
+      "functions": [
+        "App",
+        "fetchBackendStatus",
+        "fetchSessions",
+        "handleCreateSession",
+        "handleExecuteCommand",
+        "handleHandoffMode",
+        "handleRunAgentTask",
+        "handleSaveWorkerUrl",
+        "handleSnapshotSession",
+        "handleCloseSession",
+        "handleToggleDeliverable",
+        "handleAddDeliverable",
+        "handleSaveRoadmapItem",
+        "handleDeleteRoadmapItem"
+      ],
+      "components": [
+        "App"
+      ],
+      "classes": [],
+      "exports": [],
+      "imports": [
+        "react",
+        "./server/sandboxTypes",
+        "./components/TerminalTopBar",
+        "./components/TerminalConsole",
+        "./components/ChiefEngineerPanel",
+        "./components/ReconnaissancePanel",
+        "./components/CloudRunProvisioningPanel",
+        "./components/SessionManagerPanel",
+        "./components/RuntimeStatus",
+        "./components/SovereignFabricPanel",
+        "./components/TimelineView",
+        "./components/KanbanView",
+        "./components/MilestonesView",
+        "./components/DependenciesView",
+        "./components/MarkdownSyncView",
+        "./components/KpiMetricsStrip",
+        "./components/FilterToolbar",
+        "./components/ItemModal",
+        "./components/ExportModal",
+        "./data/initialRoadmap",
+        "./types/roadmap"
+      ],
+      "calls": [
+        "useState",
+        "window.matchMedia",
+        "useEffect",
+        "classList.add",
+        "classList.remove",
+        "fetchBackendStatus",
+        "fetchSessions",
+        "setIsProbing",
+        "fetch",
+        "res.json",
+        "setBackendStatus",
+        "setExecutionTarget",
+        "setCanCreateSession",
+        "Boolean",
+        "setCanExecute",
+        "setWorkerIdentity",
+        "setWorkerUrl",
+        "setReconReport",
+        "setSessions",
+        "setActiveSession",
+        "JSON.stringify",
+        "handleCreateSession",
+        "setIsExecuting",
+        "Date.now",
+        "prev.map",
+        "setIsAgentRunning",
+        "setAgentResponse",
+        "roadmapItems.filter",
+        "searchQuery.trim",
+        "searchQuery.toLowerCase",
+        "title.toLowerCase",
+        "id.toLowerCase",
+        "specs.some",
+        "s.toLowerCase",
+        "setRoadmapItems",
+        "deliverables.map",
+        "updatedDelivs.filter",
+        "Math.round",
+        "prev.some",
+        "prev.filter"
+      ]
+    },
+    {
+      "file": "src/components/ChiefEngineerPanel.tsx",
+      "functions": [
+        "ChiefEngineerPanel",
+        "handleRunPreset",
+        "handleSubmitCustom"
+      ],
+      "components": [
+        "ChiefEngineerPanel"
+      ],
+      "classes": [],
+      "exports": [
+        "ChiefEngineerPanel"
+      ],
+      "imports": [
+        "react",
+        "../server/sandboxTypes",
+        "lucide-react"
+      ],
+      "calls": [
+        "useState",
+        "setCustomPrompt",
+        "onRunAgentTask",
+        "e.preventDefault",
+        "customPrompt.trim",
+        "presetTasks.map",
+        "handleRunPreset",
+        "toolInvocations.map",
+        "Object.keys",
+        "JSON.stringify"
+      ]
+    },
+    {
+      "file": "src/components/CloudRunProvisioningPanel.tsx",
+      "functions": [
+        "CloudRunProvisioningPanel",
+        "handleCopy",
+        "handleConnect"
+      ],
+      "components": [
+        "CloudRunProvisioningPanel"
+      ],
+      "classes": [],
+      "exports": [
+        "CloudRunProvisioningPanel"
+      ],
+      "imports": [
+        "react",
+        "../server/sandboxTypes",
+        "lucide-react"
+      ],
+      "calls": [
+        "useState",
+        "clipboard.writeText",
+        "setCopiedKey",
+        "setTimeout",
+        "e.preventDefault",
+        "workerUrlInput.trim",
+        "setStatusFeedback",
+        "onSaveWorkerUrl",
+        "setWorkerUrlInput",
+        "handleCopy"
+      ]
+    },
+    {
+      "file": "src/components/DependenciesView.tsx",
+      "functions": [
+        "DependenciesView"
+      ],
+      "components": [
+        "DependenciesView"
+      ],
+      "classes": [],
+      "exports": [
+        "DependenciesView"
+      ],
+      "imports": [
+        "react",
+        "../types/roadmap",
+        "lucide-react"
+      ],
+      "calls": [
+        "items.map",
+        "items.forEach",
+        "dependencies.forEach",
+        "dependentsMap.has",
+        "dependentsMap.set",
+        "dependentsMap.get",
+        "dependencies.map",
+        "itemMap.get",
+        "prerequisites.some",
+        "status.replace",
+        "onSelectItem",
+        "prerequisites.map",
+        "downstream.map"
+      ]
+    },
+    {
+      "file": "src/components/ExportModal.tsx",
+      "functions": [
+        "ExportModal",
+        "getExportContent",
+        "handleCopy",
+        "handleDownload"
+      ],
+      "components": [
+        "ExportModal"
+      ],
+      "classes": [],
+      "exports": [
+        "ExportModal"
+      ],
+      "imports": [
+        "react",
+        "../types/roadmap",
+        "../data/initialRoadmap",
+        "lucide-react"
+      ],
+      "calls": [
+        "useState",
+        "serializeToMarkdown",
+        "JSON.stringify",
+        "items.map",
+        "title.replace",
+        "headers.join",
+        "rows.map",
+        "r.join",
+        "getExportContent",
+        "clipboard.writeText",
+        "setCopied",
+        "setTimeout",
+        "URL.createObjectURL",
+        "document.createElement",
+        "body.appendChild",
+        "link.click",
+        "body.removeChild",
+        "URL.revokeObjectURL",
+        "setFormat"
+      ]
+    },
+    {
+      "file": "src/components/FilterToolbar.tsx",
+      "functions": [
+        "FilterToolbar"
+      ],
+      "components": [
+        "FilterToolbar"
+      ],
+      "classes": [],
+      "exports": [
+        "FilterToolbar"
+      ],
+      "imports": [
+        "react",
+        "../types/roadmap",
+        "lucide-react"
+      ],
+      "calls": [
+        "searchQuery.trim",
+        "onSearchChange",
+        "onQuarterChange",
+        "quarters.map",
+        "onCategoryChange",
+        "categories.map",
+        "onPriorityChange",
+        "onStatusChange"
+      ]
+    },
+    {
+      "file": "src/components/ItemModal.tsx",
+      "functions": [
+        "ItemModal",
+        "handleSubmit",
+        "handleAddDeliverable",
+        "handleDeliverableTextChange",
+        "handleDeliverableDoneChange",
+        "handleDeleteDeliverable",
+        "toggleDependency"
+      ],
+      "components": [
+        "ItemModal"
+      ],
+      "classes": [],
+      "exports": [
+        "ItemModal"
+      ],
+      "imports": [
+        "react",
+        "../types/roadmap",
+        "lucide-react"
+      ],
+      "calls": [
+        "useState",
+        "useEffect",
+        "setFormData",
+        "setSpecsText",
+        "setDeliverables",
+        "setSelectedDependencies",
+        "Math.floor",
+        "Math.random",
+        "Date.now",
+        "setError",
+        "e.preventDefault",
+        "specsText.split",
+        "s.trim",
+        "Number",
+        "onSave",
+        "onClose",
+        "prev.filter",
+        "prev.includes",
+        "allItems.filter",
+        "parseInt",
+        "QUARTERS.map",
+        "CATEGORIES.map",
+        "Math.min",
+        "Math.max",
+        "deliverables.map",
+        "handleDeliverableDoneChange",
+        "handleDeliverableTextChange",
+        "handleDeleteDeliverable",
+        "otherItems.map",
+        "selectedDependencies.includes",
+        "toggleDependency",
+        "confirm",
+        "onDelete"
+      ]
+    },
+    {
+      "file": "src/components/KanbanView.tsx",
+      "functions": [
+        "KanbanView",
+        "handleMove"
+      ],
+      "components": [
+        "KanbanView"
+      ],
+      "classes": [],
+      "exports": [
+        "KanbanView"
+      ],
+      "imports": [
+        "react",
+        "../types/roadmap",
+        "lucide-react"
+      ],
+      "calls": [
+        "e.stopPropagation",
+        "columnOrder.indexOf",
+        "onUpdateStatus",
+        "COLUMNS.map",
+        "items.filter",
+        "label.toLowerCase",
+        "columnItems.map",
+        "deliverables.filter",
+        "onSelectItem",
+        "handleMove"
+      ]
+    },
+    {
+      "file": "src/components/KpiMetricsStrip.tsx",
+      "functions": [
+        "KpiMetricsStrip"
+      ],
+      "components": [
+        "KpiMetricsStrip"
+      ],
+      "classes": [],
+      "exports": [
+        "KpiMetricsStrip"
+      ],
+      "imports": [
+        "react",
+        "../types/roadmap"
+      ],
+      "calls": [
+        "items.filter",
+        "items.reduce",
+        "deliverables.filter",
+        "Math.round",
+        "criticalItems.filter"
+      ]
+    },
+    {
+      "file": "src/components/MarkdownSyncView.tsx",
+      "functions": [
+        "MarkdownSyncView",
+        "handleCopy",
+        "handleDownload",
+        "handleSyncToApp"
+      ],
+      "components": [
+        "MarkdownSyncView"
+      ],
+      "classes": [],
+      "exports": [
+        "MarkdownSyncView"
+      ],
+      "imports": [
+        "react",
+        "lucide-react"
+      ],
+      "calls": [
+        "useState",
+        "useEffect",
+        "setEditorText",
+        "clipboard.writeText",
+        "setCopied",
+        "setTimeout",
+        "URL.createObjectURL",
+        "document.createElement",
+        "body.appendChild",
+        "link.click",
+        "body.removeChild",
+        "URL.revokeObjectURL",
+        "onUpdateMarkdown",
+        "setSyncFeedback",
+        "editorText.split",
+        "editorText.trim"
+      ]
+    },
+    {
+      "file": "src/components/MilestonesView.tsx",
+      "functions": [
+        "MilestonesView",
+        "toggleExpand",
+        "handleAddDeliverableSubmit"
+      ],
+      "components": [
+        "MilestonesView"
+      ],
+      "classes": [],
+      "exports": [
+        "MilestonesView"
+      ],
+      "imports": [
+        "react",
+        "../types/roadmap",
+        "lucide-react"
+      ],
+      "calls": [
+        "useState",
+        "items.map",
+        "setExpandedIds",
+        "next.has",
+        "next.delete",
+        "next.add",
+        "onAddDeliverable",
+        "setNewDeliverableText",
+        "expandedIds.has",
+        "deliverables.filter",
+        "toggleExpand",
+        "e.stopPropagation",
+        "status.replace",
+        "onSelectItem",
+        "specs.map",
+        "deliverables.map",
+        "onToggleDeliverable",
+        "handleAddDeliverableSubmit",
+        "dependencies.map"
+      ]
+    },
+    {
+      "file": "src/components/ReconnaissancePanel.tsx",
+      "functions": [
+        "ReconnaissancePanel"
+      ],
+      "components": [
+        "ReconnaissancePanel"
+      ],
+      "classes": [],
+      "exports": [
+        "ReconnaissancePanel"
+      ],
+      "imports": [
+        "react",
+        "../server/sandboxTypes",
+        "lucide-react"
+      ],
+      "calls": []
+    },
+    {
+      "file": "src/components/RuntimeStatus.tsx",
+      "functions": [
+        "RuntimeStatus",
+        "fetchData",
+        "formatBytes",
+        "formatUptime",
+        "renderVerificationBadge"
+      ],
+      "components": [
+        "RuntimeStatus"
+      ],
+      "classes": [],
+      "exports": [
+        "RuntimeStatus"
+      ],
+      "imports": [
+        "react",
+        "lucide-react",
+        "../server/sandboxTypes"
+      ],
+      "calls": [
+        "useState",
+        "setIsLoading",
+        "Promise.all",
+        "fetch",
+        "resMetrics.json",
+        "setMetrics",
+        "resDiag.json",
+        "setDiagnostics",
+        "setError",
+        "useEffect",
+        "fetchData",
+        "setInterval",
+        "clearInterval",
+        "isNaN",
+        "mb.toFixed",
+        "Math.floor",
+        "Boolean",
+        "EXECUTION_TARGETS.map",
+        "formatBytes",
+        "cpuLoad.map",
+        "l.toFixed",
+        "formatUptime",
+        "renderVerificationBadge"
+      ]
+    },
+    {
+      "file": "src/components/SessionManagerPanel.tsx",
+      "functions": [
+        "SessionManagerPanel"
+      ],
+      "components": [
+        "SessionManagerPanel"
+      ],
+      "classes": [],
+      "exports": [
+        "SessionManagerPanel"
+      ],
+      "imports": [
+        "react",
+        "../server/sandboxTypes",
+        "lucide-react"
+      ],
+      "calls": [
+        "sessions.map",
+        "onSelectSession",
+        "e.stopPropagation",
+        "onSnapshotSession",
+        "onCloseSession"
+      ]
+    },
+    {
+      "file": "src/components/SovereignFabricPanel.tsx",
+      "functions": [
+        "SovereignFabricPanel",
+        "fetchAll",
+        "handleSetAutonomy",
+        "handleEnrollMachine",
+        "handleProbeMachine",
+        "handleProbeModel",
+        "handleSendZeroTokenPing",
+        "handleSearchPassport",
+        "handleRunBoundedMultiAgentMission"
+      ],
+      "components": [
+        "SovereignFabricPanel"
+      ],
+      "classes": [],
+      "exports": [
+        "SovereignFabricPanel"
+      ],
+      "imports": [
+        "react",
+        "lucide-react",
+        "../server/sef/types"
+      ],
+      "calls": [
+        "useState",
+        "setIsLoading",
+        "Promise.all",
+        "fetch",
+        "setOverview",
+        "ovRes.json",
+        "setPassport",
+        "passRes.json",
+        "useEffect",
+        "fetchAll",
+        "JSON.stringify",
+        "setStatusMessage",
+        "e.preventDefault",
+        "vmHost.trim",
+        "Date.now",
+        "vmOpUser.trim",
+        "vmWorkerUser.trim",
+        "res.json",
+        "setVmHost",
+        "encodeURIComponent",
+        "searchQuery.trim",
+        "setSearchResults",
+        "releaseManifestSha256.slice",
+        "subTabs.map",
+        "setSubTab",
+        "handleSetAutonomy",
+        "String",
+        "setVmProject",
+        "setVmOpUser",
+        "setVmWorkerUser",
+        "machines.map",
+        "handleProbeMachine",
+        "identities.map",
+        "recentMessages.slice",
+        "box.toUpperCase",
+        "missions.slice",
+        "assignedAgents.join",
+        "setSearchQuery",
+        "searchResults.map",
+        "apiRoutes.slice"
+      ]
+    },
+    {
+      "file": "src/components/TerminalConsole.tsx",
+      "functions": [
+        "TerminalConsole",
+        "handleRun",
+        "handleSendInterrupt",
+        "handleKeyDown",
+        "handleCopyLogs"
+      ],
+      "components": [
+        "TerminalConsole"
+      ],
+      "classes": [],
+      "exports": [
+        "TerminalConsole"
+      ],
+      "imports": [
+        "react",
+        "../server/sandboxTypes",
+        "lucide-react"
+      ],
+      "calls": [
+        "useState",
+        "useRef",
+        "useEffect",
+        "current.close",
+        "setStreamEntries",
+        "setWsError",
+        "setWsState",
+        "encodeURIComponent",
+        "JSON.parse",
+        "onUpdateSessionState",
+        "Array.isArray",
+        "prev.slice",
+        "socket.close",
+        "raw.trim",
+        "localHistory.includes",
+        "setLocalHistory",
+        "setHistoryIndex",
+        "setCommandInput",
+        "current.send",
+        "JSON.stringify",
+        "onExecuteCommand",
+        "fetch",
+        "e.preventDefault",
+        "handleSendInterrupt",
+        "handleRun",
+        "Math.max",
+        "streamEntries.map",
+        "actor.toUpperCase",
+        "clipboard.writeText",
+        "setCopied",
+        "setTimeout",
+        "onSelectSession",
+        "sessions.map",
+        "onHandoffMode",
+        "setReconnectNonce",
+        "onCloseSession",
+        "quickCommands.map",
+        "setInputMode",
+        "commandInput.trim"
+      ]
+    },
+    {
+      "file": "src/components/TerminalTopBar.tsx",
+      "functions": [
+        "TerminalTopBar"
+      ],
+      "components": [
+        "TerminalTopBar"
+      ],
+      "classes": [],
+      "exports": [
+        "MainTab",
+        "TerminalTopBar"
+      ],
+      "imports": [
+        "react",
+        "../server/sandboxTypes",
+        "lucide-react"
+      ],
+      "calls": [
+        "onTabChange",
+        "tabs.map"
+      ]
+    },
+    {
+      "file": "src/components/TimelineView.tsx",
+      "functions": [
+        "TimelineView"
+      ],
+      "components": [
+        "TimelineView"
+      ],
+      "classes": [],
+      "exports": [
+        "TimelineView"
+      ],
+      "imports": [
+        "react",
+        "../types/roadmap",
+        "lucide-react"
+      ],
+      "calls": [
+        "Array.from",
+        "items.map",
+        "quarters.map",
+        "phases.map",
+        "items.filter",
+        "Math.round",
+        "phaseItems.reduce",
+        "phaseItems.map",
+        "quarters.indexOf",
+        "deliverables.filter",
+        "onSelectItem",
+        "status.replace",
+        "onUpdateCompletion",
+        "parseInt",
+        "Math.max"
+      ]
+    },
+    {
+      "file": "src/components/TopBar.tsx",
+      "functions": [
+        "TopBar"
+      ],
+      "components": [
+        "TopBar"
+      ],
+      "classes": [],
+      "exports": [
+        "TopBar"
+      ],
+      "imports": [
+        "react",
+        "../types/roadmap",
+        "lucide-react"
+      ],
+      "calls": [
+        "onViewChange",
+        "navItems.map"
+      ]
+    },
+    {
+      "file": "src/data/initialRoadmap.ts",
+      "functions": [
+        "serializeToMarkdown",
+        "parseFromMarkdown",
+        "finalizeItem"
+      ],
+      "components": [],
+      "classes": [],
+      "exports": [
+        "INITIAL_ROADMAP_ITEMS",
+        "serializeToMarkdown",
+        "parseFromMarkdown"
+      ],
+      "imports": [
+        "../types/roadmap"
+      ],
+      "calls": [
+        "items.forEach",
+        "phasesMap.has",
+        "phasesMap.set",
+        "items.push",
+        "phasesMap.get",
+        "Array.from",
+        "phasesMap.entries",
+        "items.reduce",
+        "deliverables.filter",
+        "Math.round",
+        "sortedPhases.forEach",
+        "items.every",
+        "items.some",
+        "priority.charAt",
+        "priority.slice",
+        "dependencies.join",
+        "specs.forEach",
+        "deliverables.forEach",
+        "mdContent.split",
+        "i.trim",
+        "line.match",
+        "parseInt",
+        "line.startsWith",
+        "finalizeItem",
+        "s.includes",
+        "p.includes",
+        "d.trim",
+        "line.replace",
+        "line.includes",
+        "Math.floor",
+        "Math.random"
+      ]
+    },
+    {
+      "file": "src/main.tsx",
+      "functions": [],
+      "components": [],
+      "classes": [],
+      "exports": [],
+      "imports": [
+        "react-dom/client",
+        "./App.tsx",
+        "./index.css"
+      ],
+      "calls": [
+        "createRoot",
+        "document.getElementById"
+      ]
+    },
+    {
+      "file": "src/server/geminiChiefEngineer.ts",
+      "functions": [
+        "getGenAIClient",
+        "runChiefEngineer"
+      ],
+      "components": [],
+      "classes": [],
+      "exports": [
+        "ChiefEngineerInteractionResponse",
+        "runChiefEngineer"
+      ],
+      "imports": [
+        "@google/genai",
+        "./sandboxAdapter.ts",
+        "./workspaceManifest.ts"
+      ],
+      "calls": [
+        "getBackendStatus",
+        "toolInvocations.push",
+        "getGenAIClient",
+        "JSON.stringify",
+        "models.generateContent",
+        "generateProjectManifest",
+        "process.cwd",
+        "createSession",
+        "executeCommand",
+        "getSession",
+        "snapshotSession",
+        "closeSession"
+      ]
+    },
+    {
+      "file": "src/server/sandboxAdapter.ts",
+      "functions": [
+        "setConfiguredWorkerUrl",
+        "getConfiguredWorkerUrl",
+        "findSandboxExecutable",
+        "detectExecutionTarget",
+        "getSafeUserIdentity",
+        "detectPythonVersion",
+        "detectNpmVersion",
+        "detectOsRelease",
+        "getRuntimeReconnaissance",
+        "getBackendStatus",
+        "sanitizeEnvironmentVariables",
+        "appendScrollback",
+        "emitStreamEvent",
+        "resetIdleTimer",
+        "inspectSandboxCliHelp",
+        "provisionAuthorizedWorkspace",
+        "processShellOutputChunk",
+        "createSession",
+        "onVerifyData",
+        "getSession",
+        "listSessions",
+        "attachTerminalClient",
+        "sendShellInput",
+        "sendShellSignal",
+        "executeCommand",
+        "updateSessionHandoff",
+        "snapshotSession",
+        "closeSession",
+        "getLastVerifiedTimestamp"
+      ],
+      "components": [],
+      "classes": [],
+      "exports": [
+        "setConfiguredWorkerUrl",
+        "getConfiguredWorkerUrl",
+        "findSandboxExecutable",
+        "detectExecutionTarget",
+        "getRuntimeReconnaissance",
+        "getBackendStatus",
+        "sanitizeEnvironmentVariables",
+        "createSession",
+        "getSession",
+        "listSessions",
+        "attachTerminalClient",
+        "sendShellInput",
+        "sendShellSignal",
+        "executeCommand",
+        "updateSessionHandoff",
+        "snapshotSession",
+        "closeSession",
+        "getLastVerifiedTimestamp"
+      ],
+      "imports": [
+        "fs",
+        "os",
+        "path",
+        "child_process",
+        "./sandboxTypes.ts",
+        "./sessionStore.ts",
+        "./workspaceManifest.ts"
+      ],
+      "calls": [
+        "loadSessionsFromDisk",
+        "url.trim",
+        "fs.existsSync",
+        "fs.accessSync",
+        "execFileSync",
+        "Boolean",
+        "cloudRunServiceName.startsWith",
+        "sessions.get",
+        "os.userInfo",
+        "process.getuid",
+        "process.getgid",
+        "fs.readFileSync",
+        "raw.match",
+        "os.type",
+        "os.release",
+        "findSandboxExecutable",
+        "detectExecutionTarget",
+        "detectOsRelease",
+        "detectNpmVersion",
+        "detectPythonVersion",
+        "getSafeUserIdentity",
+        "getRuntimeReconnaissance",
+        "liveShells.get",
+        "fetch",
+        "AbortSignal.timeout",
+        "probeRes.json",
+        "Object.entries",
+        "k.toUpperCase",
+        "sensitiveKeywords.some",
+        "upperKey.includes",
+        "scrollback.push",
+        "scrollback.splice",
+        "emitStreamEvent",
+        "listener",
+        "clearTimeout",
+        "Math.max",
+        "setTimeout",
+        "appendScrollback",
+        "closeSession",
+        "generateProjectManifest"
+      ]
+    },
+    {
+      "file": "src/server/sandboxTypes.ts",
+      "functions": [],
+      "components": [],
+      "classes": [],
+      "exports": [
+        "BackendStatus",
+        "ExecutionTargetKind",
+        "SessionState",
+        "TerminalActor",
+        "ControlMode",
+        "EgressPolicy",
+        "SandboxExecutionMode",
+        "StdioTransportMode",
+        "CommandExecutionRecord",
+        "TerminalScrollbackEntry",
+        "TerminalStreamEvent",
+        "WorkspaceManifestFile",
+        "WorkspaceManifest",
+        "SandboxSession",
+        "DiagnosticMeasurement",
+        "RuntimeReconnaissanceReport",
+        "BackendStatusResponse"
+      ],
+      "imports": [],
+      "calls": []
+    },
+    {
+      "file": "src/server/sef/agentWorkerProcess.ts",
+      "functions": [
+        "main"
+      ],
+      "components": [],
+      "classes": [],
+      "exports": [],
+      "imports": [
+        "http",
+        "fs",
+        "path",
+        "crypto",
+        "child_process",
+        "./big5.ts",
+        "./persistence.ts"
+      ],
+      "calls": [
+        "process.cwd",
+        "console.error",
+        "process.exit",
+        "createSignedBig5Envelope",
+        "dispatchBig5Message",
+        "http.createServer",
+        "res.setHeader",
+        "res.writeHead",
+        "res.end",
+        "JSON.stringify",
+        "process.uptime",
+        "req.on",
+        "chunk.toString",
+        "JSON.parse",
+        "listBig5Messages",
+        "acknowledgeBig5Message",
+        "acquireMissionLease",
+        "renewMissionLease",
+        "path.resolve",
+        "targetResolved.startsWith",
+        "fs.mkdirSync",
+        "path.dirname",
+        "fs.writeFileSync",
+        "Buffer.from",
+        "crypto.createHash",
+        "path.join",
+        "path.basename",
+        "Array.isArray",
+        "execFileSync",
+        "fs.readFileSync",
+        "updateMissionLeaseState",
+        "server.listen",
+        "server.address",
+        "console.log",
+        "process.on",
+        "server.close",
+        "main"
+      ]
+    },
+    {
+      "file": "src/server/sef/big5.ts",
+      "functions": [
+        "loadBusState",
+        "saveBusState",
+        "canonicalizeJson",
+        "sha256Hex",
+        "listIdentities",
+        "getIdentity",
+        "enrollIdentity",
+        "ensureDefaultControlPlaneIdentities",
+        "revokeIdentity",
+        "envelopeSigningBody",
+        "nextSequenceForSender",
+        "createSignedBig5Envelope",
+        "verifyBig5Envelope",
+        "dispatchBig5Message",
+        "acknowledgeBig5Message",
+        "listBig5Messages",
+        "loadLeases",
+        "saveLeases",
+        "acquireMissionLease",
+        "renewMissionLease",
+        "updateMissionLeaseState",
+        "listMissionLeases"
+      ],
+      "components": [],
+      "classes": [],
+      "exports": [
+        "canonicalizeJson",
+        "sha256Hex",
+        "listIdentities",
+        "getIdentity",
+        "enrollIdentity",
+        "ensureDefaultControlPlaneIdentities",
+        "revokeIdentity",
+        "createSignedBig5Envelope",
+        "verifyBig5Envelope",
+        "dispatchBig5Message",
+        "acknowledgeBig5Message",
+        "listBig5Messages",
+        "acquireMissionLease",
+        "renewMissionLease",
+        "updateMissionLeaseState",
+        "listMissionLeases"
+      ],
+      "imports": [
+        "crypto",
+        "./types.ts",
+        "./persistence.ts",
+        "./observability.ts"
+      ],
+      "calls": [
+        "readJsonStore",
+        "messages.slice",
+        "writeJsonStore",
+        "JSON.stringify",
+        "Array.isArray",
+        "value.map",
+        "canonicalizeJson",
+        "Object.keys",
+        "keys.map",
+        "crypto.createHash",
+        "listIdentities",
+        "identities.some",
+        "crypto.generateKeyPairSync",
+        "publicKey.export",
+        "privateKey.export",
+        "sha256Hex",
+        "fingerprint.slice",
+        "storePrivateKeyPem",
+        "identities.push",
+        "recordOtelEvent",
+        "process.cwd",
+        "getIdentity",
+        "enrollIdentity",
+        "identities.findIndex",
+        "enrollmentHistory.push",
+        "loadPrivateKeyPem",
+        "Date.now",
+        "nextSequenceForSender",
+        "crypto.randomUUID",
+        "Buffer.from",
+        "envelopeSigningBody",
+        "crypto.sign",
+        "Date.parse",
+        "Number.isNaN",
+        "capabilities.includes",
+        "crypto.verify",
+        "loadBusState",
+        "verifyBig5Envelope",
+        "messages.push",
+        "saveBusState"
+      ]
+    },
+    {
+      "file": "src/server/sef/infrastructure.ts",
+      "functions": [
+        "getAutonomyPermissions",
+        "getCurrentAutonomyMode",
+        "setCurrentAutonomyMode",
+        "listInfrastructureResources",
+        "enrollOwnedLinuxMachine",
+        "revokeOwnedMachine",
+        "probeMachineHealth",
+        "executeRemoteSshCommand"
+      ],
+      "components": [],
+      "classes": [],
+      "exports": [
+        "getAutonomyPermissions",
+        "getCurrentAutonomyMode",
+        "setCurrentAutonomyMode",
+        "listInfrastructureResources",
+        "enrollOwnedLinuxMachine",
+        "revokeOwnedMachine",
+        "probeMachineHealth",
+        "executeRemoteSshCommand"
+      ],
+      "imports": [
+        "os",
+        "net",
+        "crypto",
+        "ssh2",
+        "./types.ts",
+        "./persistence.ts",
+        "./big5.ts",
+        "./observability.ts",
+        "../sandboxAdapter.ts"
+      ],
+      "calls": [
+        "readJsonStore",
+        "getAutonomyPermissions",
+        "writeJsonStore",
+        "recordOtelEvent",
+        "process.cwd",
+        "ensureDefaultControlPlaneIdentities",
+        "findSandboxExecutable",
+        "detectExecutionTarget",
+        "os.cpus",
+        "os.totalmem",
+        "os.freemem",
+        "os.loadavg",
+        "os.type",
+        "os.release",
+        "os.arch",
+        "load1m.toFixed",
+        "Math.max",
+        "saved.filter",
+        "resourceId.replace",
+        "Date.now",
+        "enrollIdentity",
+        "listInfrastructureResources",
+        "machines.findIndex",
+        "machines.push",
+        "healthHistory.push",
+        "revokeIdentity",
+        "activeSshSessions.entries",
+        "client.end",
+        "activeSshSessions.delete",
+        "net.createConnection",
+        "socket.on",
+        "chunk.toString",
+        "socket.destroy",
+        "resolve",
+        "setTimeout",
+        "healthHistory.slice",
+        "machines.find",
+        "loadPrivateKeyPem",
+        "auditEntries.push",
+        "auditEntries.slice"
+      ]
+    },
+    {
+      "file": "src/server/sef/observability.ts",
+      "functions": [
+        "redactSensitiveString",
+        "sanitizeTraceAttributes",
+        "recordOtelEvent",
+        "listOtelEvents"
+      ],
+      "components": [],
+      "classes": [],
+      "exports": [
+        "redactSensitiveString",
+        "sanitizeTraceAttributes",
+        "recordOtelEvent",
+        "listOtelEvents"
+      ],
+      "imports": [
+        "crypto",
+        "./persistence.ts",
+        "./types.ts"
+      ],
+      "calls": [
+        "re.test",
+        "sanitized.replace",
+        "Object.entries",
+        "k.toUpperCase",
+        "SENSITIVE_KEY_WORDS.some",
+        "upper.includes",
+        "redactedFields.push",
+        "redactSensitiveString",
+        "sanitizeTraceAttributes",
+        "crypto.randomBytes",
+        "readJsonStore",
+        "existing.push",
+        "existing.splice",
+        "writeJsonStore",
+        "existing.slice",
+        "Math.max"
+      ]
+    },
+    {
+      "file": "src/server/sef/persistence.ts",
+      "functions": [
+        "ensureSefDirs",
+        "readJsonStore",
+        "writeJsonStore",
+        "storePrivateKeyPem",
+        "loadPrivateKeyPem"
+      ],
+      "components": [],
+      "classes": [],
+      "exports": [
+        "SEF_DATA_DIR",
+        "SEF_KEYS_DIR",
+        "SEF_WORKTREES_DIR",
+        "SEF_ARTIFACTS_DIR",
+        "ensureSefDirs",
+        "readJsonStore",
+        "writeJsonStore",
+        "storePrivateKeyPem",
+        "loadPrivateKeyPem"
+      ],
+      "imports": [
+        "fs",
+        "path"
+      ],
+      "calls": [
+        "path.resolve",
+        "process.cwd",
+        "path.join",
+        "fs.existsSync",
+        "fs.mkdirSync",
+        "fs.chmodSync",
+        "ensureSefDirs",
+        "fs.readFileSync",
+        "JSON.parse",
+        "Date.now",
+        "fs.writeFileSync",
+        "JSON.stringify",
+        "fs.renameSync",
+        "keyId.replace"
+      ]
+    },
+    {
+      "file": "src/server/sef/projectIntelligence.ts",
+      "functions": [
+        "walkBabelAst",
+        "parsePythonFileAst",
+        "buildOrReconcileProjectPassport",
+        "analyzeChangeImpact",
+        "searchPassportSource",
+        "recordPassportNote"
+      ],
+      "components": [],
+      "classes": [],
+      "exports": [
+        "buildOrReconcileProjectPassport",
+        "analyzeChangeImpact",
+        "searchPassportSource",
+        "recordPassportNote"
+      ],
+      "imports": [
+        "fs",
+        "path",
+        "child_process",
+        "@babel/parser",
+        "../workspaceManifest.ts",
+        "./persistence.ts",
+        "./types.ts"
+      ],
+      "calls": [
+        "imports.add",
+        "String",
+        "functions.add",
+        "components.add",
+        "classes.add",
+        "schemas.push",
+        "exports.add",
+        "Array.isArray",
+        "calls.add",
+        "apiRoutes.push",
+        "propName.toUpperCase",
+        "Object.keys",
+        "walkBabelAst",
+        "execFileSync",
+        "JSON.parse",
+        "process.cwd",
+        "readJsonStore",
+        "generateProjectManifest",
+        "fs.readFileSync",
+        "path.join",
+        "rel.startsWith",
+        "rel.includes",
+        "tests.push",
+        "deploymentConfig.push",
+        "parse",
+        "Array.from",
+        "callGraphEdges.push",
+        "databaseSchemas.push",
+        "tsSymbols.push",
+        "parsePythonFileAst",
+        "pythonSymbols.push",
+        "callGraphEdges.slice",
+        "writeJsonStore",
+        "buildOrReconcileProjectPassport",
+        "relativePath.replace",
+        "path.basename",
+        "Object.entries",
+        "imports.some",
+        "imp.includes",
+        "directDependents.push"
+      ]
+    },
+    {
+      "file": "src/server/sef/providers.ts",
+      "functions": [
+        "defaultModels",
+        "listModels",
+        "registerCustomModel",
+        "probeModelHealth",
+        "invokeAuthorizedProvider",
+        "listKnowledgePackages",
+        "publishKnowledgePackage"
+      ],
+      "components": [],
+      "classes": [],
+      "exports": [
+        "listModels",
+        "registerCustomModel",
+        "probeModelHealth",
+        "invokeAuthorizedProvider",
+        "listKnowledgePackages",
+        "publishKnowledgePackage"
+      ],
+      "imports": [
+        "@google/genai",
+        "./persistence.ts",
+        "./types.ts"
+      ],
+      "calls": [
+        "Boolean",
+        "readJsonStore",
+        "defaultModels",
+        "writeJsonStore",
+        "listModels",
+        "models.findIndex",
+        "models.push",
+        "models.generateContent",
+        "fetch",
+        "AbortSignal.timeout",
+        "models.find",
+        "JSON.stringify",
+        "res.json",
+        "listKnowledgePackages",
+        "Date.now",
+        "Math.random",
+        "list.push"
+      ]
+    },
+    {
+      "file": "src/server/sef/types.ts",
+      "functions": [],
+      "components": [],
+      "classes": [],
+      "exports": [
+        "AutonomyMode",
+        "AutonomyPermissions",
+        "InfrastructureTargetType",
+        "HealthState",
+        "MachineResource",
+        "IdentityKind",
+        "CryptoIdentity",
+        "Big5Envelope",
+        "DurableMessageRecord",
+        "ExternalSideEffectOutcome",
+        "MissionLease",
+        "SpecialistRole",
+        "AgentRuntimeRecord",
+        "FileOwnershipLock",
+        "ProjectPassport",
+        "FactoryStage",
+        "AppDeliveryState",
+        "FactoryMission",
+        "ModelLifecycleState",
+        "ModelRegistryEntry",
+        "KnowledgePackage",
+        "GovernedIntegration",
+        "OtelTraceEvent"
+      ],
+      "imports": [],
+      "calls": []
+    },
+    {
+      "file": "src/server/sef/workforceAndFactory.ts",
+      "functions": [
+        "loadAgents",
+        "saveAgents",
+        "enrollSpecialistAgent",
+        "launchAgentWorkerProcess",
+        "checkAgentHealth",
+        "terminateAgentProcess",
+        "listSpecialistAgents",
+        "acquireFileOwnershipLock",
+        "releaseFileOwnershipLocks",
+        "listFileOwnershipLocks",
+        "createIsolatedGitWorktree",
+        "listFactoryMissions",
+        "saveFactoryMissions",
+        "runMultiAgentWorktreeMission",
+        "approveOrRollbackMission",
+        "listGovernedIntegrations",
+        "registerGovernedIntegration",
+        "setIntegrationTrustOrRevoke"
+      ],
+      "components": [],
+      "classes": [],
+      "exports": [
+        "SPECIALIST_ROLES",
+        "enrollSpecialistAgent",
+        "launchAgentWorkerProcess",
+        "checkAgentHealth",
+        "terminateAgentProcess",
+        "listSpecialistAgents",
+        "acquireFileOwnershipLock",
+        "releaseFileOwnershipLocks",
+        "listFileOwnershipLocks",
+        "createIsolatedGitWorktree",
+        "listFactoryMissions",
+        "runMultiAgentWorktreeMission",
+        "approveOrRollbackMission",
+        "listGovernedIntegrations",
+        "registerGovernedIntegration",
+        "setIntegrationTrustOrRevoke"
+      ],
+      "imports": [
+        "fs",
+        "path",
+        "crypto",
+        "child_process",
+        "./types.ts",
+        "./persistence.ts",
+        "./big5.ts",
+        "./infrastructure.ts",
+        "./observability.ts",
+        "../workspaceManifest.ts"
+      ],
+      "calls": [
+        "path.join",
+        "readJsonStore",
+        "writeJsonStore",
+        "ensureDefaultControlPlaneIdentities",
+        "Date.now",
+        "Math.random",
+        "enrollIdentity",
+        "loadAgents",
+        "process.cwd",
+        "agents.push",
+        "saveAgents",
+        "agents.findIndex",
+        "path.resolve",
+        "fs.existsSync",
+        "spawn",
+        "setTimeout",
+        "resolve",
+        "chunk.toString",
+        "buf.split",
+        "line.trim",
+        "JSON.parse",
+        "clearTimeout",
+        "child.on",
+        "child.kill",
+        "spawnedAgentChildren.set",
+        "checkAgentHealth",
+        "process.kill",
+        "fetch",
+        "AbortSignal.timeout",
+        "res.json",
+        "spawnedAgentChildren.get",
+        "proc.kill",
+        "spawnedAgentChildren.delete",
+        "revokeIdentity",
+        "locks.find",
+        "locks.filter",
+        "filtered.push",
+        "fs.mkdirSync",
+        "generateProjectManifest",
+        "execFileSync"
+      ]
+    },
+    {
+      "file": "src/server/sessionStore.ts",
+      "functions": [
+        "ensureDataDir",
+        "loadSessionsFromDisk",
+        "saveSessionsToDisk"
+      ],
+      "components": [],
+      "classes": [],
+      "exports": [
+        "loadSessionsFromDisk",
+        "saveSessionsToDisk"
+      ],
+      "imports": [
+        "fs",
+        "path",
+        "./sandboxTypes.ts"
+      ],
+      "calls": [
+        "path.resolve",
+        "process.cwd",
+        "path.join",
+        "fs.existsSync",
+        "fs.mkdirSync",
+        "ensureDataDir",
+        "fs.readFileSync",
+        "JSON.parse",
+        "Array.isArray",
+        "map.set",
+        "console.warn",
+        "Array.from",
+        "sessions.values",
+        "Date.now",
+        "fs.writeFileSync",
+        "JSON.stringify",
+        "fs.renameSync",
+        "console.error"
+      ]
+    },
+    {
+      "file": "src/server/workspaceManifest.ts",
+      "functions": [
+        "hashFileSha256",
+        "collectFiles",
+        "generateProjectManifest",
+        "verifyWorkspaceAgainstManifest"
+      ],
+      "components": [],
+      "classes": [],
+      "exports": [
+        "generateProjectManifest",
+        "verifyWorkspaceAgainstManifest"
+      ],
+      "imports": [
+        "fs",
+        "path",
+        "crypto",
+        "./sandboxTypes.ts"
+      ],
+      "calls": [
+        "fs.readFileSync",
+        "crypto.createHash",
+        "fs.readdirSync",
+        "path.join",
+        "path.relative",
+        "entry.isDirectory",
+        "EXCLUDED_DIRS.has",
+        "name.startsWith",
+        "results.push",
+        "collectFiles",
+        "entry.isFile",
+        "EXCLUDED_FILES.has",
+        "name.endsWith",
+        "fs.statSync",
+        "hashFileSha256",
+        "files.sort",
+        "relativePath.localeCompare",
+        "hasher.update",
+        "hasher.digest",
+        "manifestSha256.substring",
+        "fs.existsSync",
+        "mismatches.push"
+      ]
+    },
+    {
+      "file": "src/types/roadmap.ts",
+      "functions": [],
+      "components": [],
+      "classes": [],
+      "exports": [
+        "RoadmapStatus",
+        "RoadmapPriority",
+        "RoadmapCategory",
+        "DeliverableItem",
+        "RoadmapItem",
+        "ViewMode"
+      ],
+      "imports": [],
+      "calls": []
+    },
+    {
+      "file": "test/security-and-acceptance.ts",
+      "functions": [
+        "runTests"
+      ],
+      "components": [],
+      "classes": [],
+      "exports": [],
+      "imports": [
+        "assert",
+        "path",
+        "fs",
+        "../src/server/sandboxAdapter.ts",
+        "../src/server/workspaceManifest.ts"
+      ],
+      "calls": [
+        "console.log",
+        "findSandboxExecutable",
+        "assert.strictEqual",
+        "getRuntimeReconnaissance",
+        "assert.ok",
+        "sanitizeEnvironmentVariables",
+        "getBackendStatus",
+        "createSession",
+        "executeCommand",
+        "attachTerminalClient",
+        "assert.notStrictEqual",
+        "generateProjectManifest",
+        "process.cwd",
+        "verifyWorkspaceAgainstManifest",
+        "fs.readFileSync",
+        "path.resolve",
+        "dockerfile.includes",
+        "serviceYaml.includes",
+        "fs.existsSync",
+        "stdout.includes",
+        "sendShellInput",
+        "sendShellSignal",
+        "closeSession",
+        "runTests",
+        "console.error",
+        "process.exit"
+      ]
+    },
+    {
+      "file": "test/sef-acceptance.ts",
+      "functions": [
+        "runSefAcceptance"
+      ],
+      "components": [],
+      "classes": [],
+      "exports": [],
+      "imports": [
+        "assert",
+        "fs",
+        "path",
+        "crypto",
+        "../src/server/sef/big5.ts",
+        "../src/server/sef/infrastructure.ts",
+        "../src/server/sef/projectIntelligence.ts",
+        "../src/server/sef/workforceAndFactory.ts",
+        "../src/server/sef/providers.ts",
+        "../src/server/sef/observability.ts",
+        "../src/server/sef/persistence.ts"
+      ],
+      "calls": [
+        "console.log",
+        "Date.now",
+        "ensureDefaultControlPlaneIdentities",
+        "listInfrastructureResources",
+        "assert.ok",
+        "infra.some",
+        "enrollOwnedLinuxMachine",
+        "assert.strictEqual",
+        "publicKeyPem.includes",
+        "probeMachineHealth",
+        "executeRemoteSshCommand",
+        "revokeOwnedMachine",
+        "enrollSpecialistAgent",
+        "enrollIdentity",
+        "launchAgentWorkerProcess",
+        "createSignedBig5Envelope",
+        "verifyBig5Envelope",
+        "dispatchBig5Message",
+        "code.startsWith",
+        "fetch",
+        "JSON.stringify",
+        "outputText.includes",
+        "fs.existsSync",
+        "crypto.createHash",
+        "fs.readFileSync",
+        "acquireMissionLease",
+        "renewMissionLease",
+        "updateMissionLeaseState",
+        "terminateAgentProcess",
+        "checkAgentHealth",
+        "revokeIdentity",
+        "acquireFileOwnershipLock",
+        "releaseFileOwnershipLocks",
+        "runMultiAgentWorktreeMission",
+        "approveOrRollbackMission",
+        "path.join",
+        "buildOrReconcileProjectPassport",
+        "apiRoutes.some",
+        "analyzeChangeImpact",
+        "searchPassportSource"
+      ]
+    },
+    {
+      "file": "vite.config.ts",
+      "functions": [],
+      "components": [],
+      "classes": [],
+      "exports": [],
+      "imports": [
+        "@tailwindcss/vite",
+        "@vitejs/plugin-react",
+        "fs",
+        "path",
+        "vite"
+      ],
+      "calls": [
+        "defineConfig",
+        "react",
+        "tailwindcss",
+        "path.resolve",
+        "fs.existsSync",
+        "fs.cpSync"
+      ]
+    }
+  ],
+  "pythonSymbols": [],
+  "dependencyGraph": {
+    "server.ts": [
+      "express",
+      "vite",
+      "fs",
+      "path",
+      "os",
+      "child_process",
+      "url",
+      "ws",
+      "./src/server/sandboxAdapter.ts",
+      "./src/server/workspaceManifest.ts",
+      "./src/server/geminiChiefEngineer.ts",
+      "./src/server/sandboxTypes.ts",
+      "./src/server/sef/big5.ts",
+      "./src/server/sef/infrastructure.ts",
+      "./src/server/sef/projectIntelligence.ts",
+      "./src/server/sef/workforceAndFactory.ts",
+      "./src/server/sef/providers.ts",
+      "./src/server/sef/observability.ts"
+    ],
+    "src/App.tsx": [
+      "react",
+      "./server/sandboxTypes",
+      "./components/TerminalTopBar",
+      "./components/TerminalConsole",
+      "./components/ChiefEngineerPanel",
+      "./components/ReconnaissancePanel",
+      "./components/CloudRunProvisioningPanel",
+      "./components/SessionManagerPanel",
+      "./components/RuntimeStatus",
+      "./components/SovereignFabricPanel",
+      "./components/TimelineView",
+      "./components/KanbanView",
+      "./components/MilestonesView",
+      "./components/DependenciesView",
+      "./components/MarkdownSyncView",
+      "./components/KpiMetricsStrip",
+      "./components/FilterToolbar",
+      "./components/ItemModal",
+      "./components/ExportModal",
+      "./data/initialRoadmap",
+      "./types/roadmap"
+    ],
+    "src/components/ChiefEngineerPanel.tsx": [
+      "react",
+      "../server/sandboxTypes",
+      "lucide-react"
+    ],
+    "src/components/CloudRunProvisioningPanel.tsx": [
+      "react",
+      "../server/sandboxTypes",
+      "lucide-react"
+    ],
+    "src/components/DependenciesView.tsx": [
+      "react",
+      "../types/roadmap",
+      "lucide-react"
+    ],
+    "src/components/ExportModal.tsx": [
+      "react",
+      "../types/roadmap",
+      "../data/initialRoadmap",
+      "lucide-react"
+    ],
+    "src/components/FilterToolbar.tsx": [
+      "react",
+      "../types/roadmap",
+      "lucide-react"
+    ],
+    "src/components/ItemModal.tsx": [
+      "react",
+      "../types/roadmap",
+      "lucide-react"
+    ],
+    "src/components/KanbanView.tsx": [
+      "react",
+      "../types/roadmap",
+      "lucide-react"
+    ],
+    "src/components/KpiMetricsStrip.tsx": [
+      "react",
+      "../types/roadmap"
+    ],
+    "src/components/MarkdownSyncView.tsx": [
+      "react",
+      "lucide-react"
+    ],
+    "src/components/MilestonesView.tsx": [
+      "react",
+      "../types/roadmap",
+      "lucide-react"
+    ],
+    "src/components/ReconnaissancePanel.tsx": [
+      "react",
+      "../server/sandboxTypes",
+      "lucide-react"
+    ],
+    "src/components/RuntimeStatus.tsx": [
+      "react",
+      "lucide-react",
+      "../server/sandboxTypes"
+    ],
+    "src/components/SessionManagerPanel.tsx": [
+      "react",
+      "../server/sandboxTypes",
+      "lucide-react"
+    ],
+    "src/components/SovereignFabricPanel.tsx": [
+      "react",
+      "lucide-react",
+      "../server/sef/types"
+    ],
+    "src/components/TerminalConsole.tsx": [
+      "react",
+      "../server/sandboxTypes",
+      "lucide-react"
+    ],
+    "src/components/TerminalTopBar.tsx": [
+      "react",
+      "../server/sandboxTypes",
+      "lucide-react"
+    ],
+    "src/components/TimelineView.tsx": [
+      "react",
+      "../types/roadmap",
+      "lucide-react"
+    ],
+    "src/components/TopBar.tsx": [
+      "react",
+      "../types/roadmap",
+      "lucide-react"
+    ],
+    "src/data/initialRoadmap.ts": [
+      "../types/roadmap"
+    ],
+    "src/main.tsx": [
+      "react-dom/client",
+      "./App.tsx",
+      "./index.css"
+    ],
+    "src/server/geminiChiefEngineer.ts": [
+      "@google/genai",
+      "./sandboxAdapter.ts",
+      "./workspaceManifest.ts"
+    ],
+    "src/server/sandboxAdapter.ts": [
+      "fs",
+      "os",
+      "path",
+      "child_process",
+      "./sandboxTypes.ts",
+      "./sessionStore.ts",
+      "./workspaceManifest.ts"
+    ],
+    "src/server/sandboxTypes.ts": [],
+    "src/server/sef/agentWorkerProcess.ts": [
+      "http",
+      "fs",
+      "path",
+      "crypto",
+      "child_process",
+      "./big5.ts",
+      "./persistence.ts"
+    ],
+    "src/server/sef/big5.ts": [
+      "crypto",
+      "./types.ts",
+      "./persistence.ts",
+      "./observability.ts"
+    ],
+    "src/server/sef/infrastructure.ts": [
+      "os",
+      "net",
+      "crypto",
+      "ssh2",
+      "./types.ts",
+      "./persistence.ts",
+      "./big5.ts",
+      "./observability.ts",
+      "../sandboxAdapter.ts"
+    ],
+    "src/server/sef/observability.ts": [
+      "crypto",
+      "./persistence.ts",
+      "./types.ts"
+    ],
+    "src/server/sef/persistence.ts": [
+      "fs",
+      "path"
+    ],
+    "src/server/sef/projectIntelligence.ts": [
+      "fs",
+      "path",
+      "child_process",
+      "@babel/parser",
+      "../workspaceManifest.ts",
+      "./persistence.ts",
+      "./types.ts"
+    ],
+    "src/server/sef/providers.ts": [
+      "@google/genai",
+      "./persistence.ts",
+      "./types.ts"
+    ],
+    "src/server/sef/types.ts": [],
+    "src/server/sef/workforceAndFactory.ts": [
+      "fs",
+      "path",
+      "crypto",
+      "child_process",
+      "./types.ts",
+      "./persistence.ts",
+      "./big5.ts",
+      "./infrastructure.ts",
+      "./observability.ts",
+      "../workspaceManifest.ts"
+    ],
+    "src/server/sessionStore.ts": [
+      "fs",
+      "path",
+      "./sandboxTypes.ts"
+    ],
+    "src/server/workspaceManifest.ts": [
+      "fs",
+      "path",
+      "crypto",
+      "./sandboxTypes.ts"
+    ],
+    "src/types/roadmap.ts": [],
+    "test/security-and-acceptance.ts": [
+      "assert",
+      "path",
+      "fs",
+      "../src/server/sandboxAdapter.ts",
+      "../src/server/workspaceManifest.ts"
+    ],
+    "test/sef-acceptance.ts": [
+      "assert",
+      "fs",
+      "path",
+      "crypto",
+      "../src/server/sef/big5.ts",
+      "../src/server/sef/infrastructure.ts",
+      "../src/server/sef/projectIntelligence.ts",
+      "../src/server/sef/workforceAndFactory.ts",
+      "../src/server/sef/providers.ts",
+      "../src/server/sef/observability.ts",
+      "../src/server/sef/persistence.ts"
+    ],
+    "vite.config.ts": [
+      "@tailwindcss/vite",
+      "@vitejs/plugin-react",
+      "fs",
+      "path",
+      "vite"
+    ]
+  },
+  "callGraphEdges": [
+    {
+      "callerFile": "server.ts",
+      "symbol": "fileURLToPath"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "path.dirname"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "execFileSync"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "process.cwd"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "safeExecFile"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "fs.statfsSync"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "Number"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "Math.max"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "Math.round"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "formatGiB"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "express"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "app.use"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "express.json"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "app.get"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "generateProjectManifest"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "res.json"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "res.status"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "app.post"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "verifyWorkspaceAgainstManifest"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "getBackendStatus"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "listSessions"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "os.totalmem"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "os.freemem"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "os.loadavg"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "os.cpus"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "os.uptime"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "process.uptime"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "os.platform"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "os.release"
+    },
+    {
+      "callerFile": "server.ts",
+      "symbol": "os.arch"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "useState"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "window.matchMedia"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "useEffect"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "classList.add"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "classList.remove"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "fetchBackendStatus"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "fetchSessions"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "setIsProbing"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "fetch"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "res.json"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "setBackendStatus"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "setExecutionTarget"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "setCanCreateSession"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "Boolean"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "setCanExecute"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "setWorkerIdentity"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "setWorkerUrl"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "setReconReport"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "setSessions"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "setActiveSession"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "JSON.stringify"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "handleCreateSession"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "setIsExecuting"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "Date.now"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "prev.map"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "setIsAgentRunning"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "setAgentResponse"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "roadmapItems.filter"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "searchQuery.trim"
+    },
+    {
+      "callerFile": "src/App.tsx",
+      "symbol": "searchQuery.toLowerCase"
+    },
+    {
+      "callerFile": "src/components/ChiefEngineerPanel.tsx",
+      "symbol": "useState"
+    },
+    {
+      "callerFile": "src/components/ChiefEngineerPanel.tsx",
+      "symbol": "setCustomPrompt"
+    },
+    {
+      "callerFile": "src/components/ChiefEngineerPanel.tsx",
+      "symbol": "onRunAgentTask"
+    },
+    {
+      "callerFile": "src/components/ChiefEngineerPanel.tsx",
+      "symbol": "e.preventDefault"
+    },
+    {
+      "callerFile": "src/components/ChiefEngineerPanel.tsx",
+      "symbol": "customPrompt.trim"
+    },
+    {
+      "callerFile": "src/components/ChiefEngineerPanel.tsx",
+      "symbol": "presetTasks.map"
+    },
+    {
+      "callerFile": "src/components/ChiefEngineerPanel.tsx",
+      "symbol": "handleRunPreset"
+    },
+    {
+      "callerFile": "src/components/ChiefEngineerPanel.tsx",
+      "symbol": "toolInvocations.map"
+    },
+    {
+      "callerFile": "src/components/ChiefEngineerPanel.tsx",
+      "symbol": "Object.keys"
+    },
+    {
+      "callerFile": "src/components/ChiefEngineerPanel.tsx",
+      "symbol": "JSON.stringify"
+    },
+    {
+      "callerFile": "src/components/CloudRunProvisioningPanel.tsx",
+      "symbol": "useState"
+    },
+    {
+      "callerFile": "src/components/CloudRunProvisioningPanel.tsx",
+      "symbol": "clipboard.writeText"
+    },
+    {
+      "callerFile": "src/components/CloudRunProvisioningPanel.tsx",
+      "symbol": "setCopiedKey"
+    },
+    {
+      "callerFile": "src/components/CloudRunProvisioningPanel.tsx",
+      "symbol": "setTimeout"
+    },
+    {
+      "callerFile": "src/components/CloudRunProvisioningPanel.tsx",
+      "symbol": "e.preventDefault"
+    },
+    {
+      "callerFile": "src/components/CloudRunProvisioningPanel.tsx",
+      "symbol": "workerUrlInput.trim"
+    },
+    {
+      "callerFile": "src/components/CloudRunProvisioningPanel.tsx",
+      "symbol": "setStatusFeedback"
+    },
+    {
+      "callerFile": "src/components/CloudRunProvisioningPanel.tsx",
+      "symbol": "onSaveWorkerUrl"
+    },
+    {
+      "callerFile": "src/components/CloudRunProvisioningPanel.tsx",
+      "symbol": "setWorkerUrlInput"
+    },
+    {
+      "callerFile": "src/components/CloudRunProvisioningPanel.tsx",
+      "symbol": "handleCopy"
+    },
+    {
+      "callerFile": "src/components/DependenciesView.tsx",
+      "symbol": "items.map"
+    },
+    {
+      "callerFile": "src/components/DependenciesView.tsx",
+      "symbol": "items.forEach"
+    },
+    {
+      "callerFile": "src/components/DependenciesView.tsx",
+      "symbol": "dependencies.forEach"
+    },
+    {
+      "callerFile": "src/components/DependenciesView.tsx",
+      "symbol": "dependentsMap.has"
+    },
+    {
+      "callerFile": "src/components/DependenciesView.tsx",
+      "symbol": "dependentsMap.set"
+    },
+    {
+      "callerFile": "src/components/DependenciesView.tsx",
+      "symbol": "dependentsMap.get"
+    },
+    {
+      "callerFile": "src/components/DependenciesView.tsx",
+      "symbol": "dependencies.map"
+    },
+    {
+      "callerFile": "src/components/DependenciesView.tsx",
+      "symbol": "itemMap.get"
+    },
+    {
+      "callerFile": "src/components/DependenciesView.tsx",
+      "symbol": "prerequisites.some"
+    },
+    {
+      "callerFile": "src/components/DependenciesView.tsx",
+      "symbol": "status.replace"
+    },
+    {
+      "callerFile": "src/components/DependenciesView.tsx",
+      "symbol": "onSelectItem"
+    },
+    {
+      "callerFile": "src/components/DependenciesView.tsx",
+      "symbol": "prerequisites.map"
+    },
+    {
+      "callerFile": "src/components/DependenciesView.tsx",
+      "symbol": "downstream.map"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "useState"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "serializeToMarkdown"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "JSON.stringify"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "items.map"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "title.replace"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "headers.join"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "rows.map"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "r.join"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "getExportContent"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "clipboard.writeText"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "setCopied"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "setTimeout"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "URL.createObjectURL"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "document.createElement"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "body.appendChild"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "link.click"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "body.removeChild"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "URL.revokeObjectURL"
+    },
+    {
+      "callerFile": "src/components/ExportModal.tsx",
+      "symbol": "setFormat"
+    },
+    {
+      "callerFile": "src/components/FilterToolbar.tsx",
+      "symbol": "searchQuery.trim"
+    },
+    {
+      "callerFile": "src/components/FilterToolbar.tsx",
+      "symbol": "onSearchChange"
+    },
+    {
+      "callerFile": "src/components/FilterToolbar.tsx",
+      "symbol": "onQuarterChange"
+    },
+    {
+      "callerFile": "src/components/FilterToolbar.tsx",
+      "symbol": "quarters.map"
+    },
+    {
+      "callerFile": "src/components/FilterToolbar.tsx",
+      "symbol": "onCategoryChange"
+    },
+    {
+      "callerFile": "src/components/FilterToolbar.tsx",
+      "symbol": "categories.map"
+    },
+    {
+      "callerFile": "src/components/FilterToolbar.tsx",
+      "symbol": "onPriorityChange"
+    },
+    {
+      "callerFile": "src/components/FilterToolbar.tsx",
+      "symbol": "onStatusChange"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "useState"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "useEffect"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "setFormData"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "setSpecsText"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "setDeliverables"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "setSelectedDependencies"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "Math.floor"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "Math.random"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "Date.now"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "setError"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "e.preventDefault"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "specsText.split"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "s.trim"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "Number"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "onSave"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "onClose"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "prev.filter"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "prev.includes"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "allItems.filter"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "parseInt"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "QUARTERS.map"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "CATEGORIES.map"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "Math.min"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "Math.max"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "deliverables.map"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "handleDeliverableDoneChange"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "handleDeliverableTextChange"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "handleDeleteDeliverable"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "otherItems.map"
+    },
+    {
+      "callerFile": "src/components/ItemModal.tsx",
+      "symbol": "selectedDependencies.includes"
+    },
+    {
+      "callerFile": "src/components/KanbanView.tsx",
+      "symbol": "e.stopPropagation"
+    },
+    {
+      "callerFile": "src/components/KanbanView.tsx",
+      "symbol": "columnOrder.indexOf"
+    },
+    {
+      "callerFile": "src/components/KanbanView.tsx",
+      "symbol": "onUpdateStatus"
+    },
+    {
+      "callerFile": "src/components/KanbanView.tsx",
+      "symbol": "COLUMNS.map"
+    },
+    {
+      "callerFile": "src/components/KanbanView.tsx",
+      "symbol": "items.filter"
+    },
+    {
+      "callerFile": "src/components/KanbanView.tsx",
+      "symbol": "label.toLowerCase"
+    },
+    {
+      "callerFile": "src/components/KanbanView.tsx",
+      "symbol": "columnItems.map"
+    },
+    {
+      "callerFile": "src/components/KanbanView.tsx",
+      "symbol": "deliverables.filter"
+    },
+    {
+      "callerFile": "src/components/KanbanView.tsx",
+      "symbol": "onSelectItem"
+    },
+    {
+      "callerFile": "src/components/KanbanView.tsx",
+      "symbol": "handleMove"
+    },
+    {
+      "callerFile": "src/components/KpiMetricsStrip.tsx",
+      "symbol": "items.filter"
+    },
+    {
+      "callerFile": "src/components/KpiMetricsStrip.tsx",
+      "symbol": "items.reduce"
+    },
+    {
+      "callerFile": "src/components/KpiMetricsStrip.tsx",
+      "symbol": "deliverables.filter"
+    },
+    {
+      "callerFile": "src/components/KpiMetricsStrip.tsx",
+      "symbol": "Math.round"
+    },
+    {
+      "callerFile": "src/components/KpiMetricsStrip.tsx",
+      "symbol": "criticalItems.filter"
+    },
+    {
+      "callerFile": "src/components/MarkdownSyncView.tsx",
+      "symbol": "useState"
+    },
+    {
+      "callerFile": "src/components/MarkdownSyncView.tsx",
+      "symbol": "useEffect"
+    },
+    {
+      "callerFile": "src/components/MarkdownSyncView.tsx",
+      "symbol": "setEditorText"
+    },
+    {
+      "callerFile": "src/components/MarkdownSyncView.tsx",
+      "symbol": "clipboard.writeText"
+    },
+    {
+      "callerFile": "src/components/MarkdownSyncView.tsx",
+      "symbol": "setCopied"
+    },
+    {
+      "callerFile": "src/components/MarkdownSyncView.tsx",
+      "symbol": "setTimeout"
+    },
+    {
+      "callerFile": "src/components/MarkdownSyncView.tsx",
+      "symbol": "URL.createObjectURL"
+    },
+    {
+      "callerFile": "src/components/MarkdownSyncView.tsx",
+      "symbol": "document.createElement"
+    },
+    {
+      "callerFile": "src/components/MarkdownSyncView.tsx",
+      "symbol": "body.appendChild"
+    },
+    {
+      "callerFile": "src/components/MarkdownSyncView.tsx",
+      "symbol": "link.click"
+    },
+    {
+      "callerFile": "src/components/MarkdownSyncView.tsx",
+      "symbol": "body.removeChild"
+    },
+    {
+      "callerFile": "src/components/MarkdownSyncView.tsx",
+      "symbol": "URL.revokeObjectURL"
+    },
+    {
+      "callerFile": "src/components/MarkdownSyncView.tsx",
+      "symbol": "onUpdateMarkdown"
+    },
+    {
+      "callerFile": "src/components/MarkdownSyncView.tsx",
+      "symbol": "setSyncFeedback"
+    },
+    {
+      "callerFile": "src/components/MarkdownSyncView.tsx",
+      "symbol": "editorText.split"
+    },
+    {
+      "callerFile": "src/components/MarkdownSyncView.tsx",
+      "symbol": "editorText.trim"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "useState"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "items.map"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "setExpandedIds"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "next.has"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "next.delete"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "next.add"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "onAddDeliverable"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "setNewDeliverableText"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "expandedIds.has"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "deliverables.filter"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "toggleExpand"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "e.stopPropagation"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "status.replace"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "onSelectItem"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "specs.map"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "deliverables.map"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "onToggleDeliverable"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "handleAddDeliverableSubmit"
+    },
+    {
+      "callerFile": "src/components/MilestonesView.tsx",
+      "symbol": "dependencies.map"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "useState"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "setIsLoading"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "Promise.all"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "fetch"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "resMetrics.json"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "setMetrics"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "resDiag.json"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "setDiagnostics"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "setError"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "useEffect"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "fetchData"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "setInterval"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "clearInterval"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "isNaN"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "mb.toFixed"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "Math.floor"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "Boolean"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "EXECUTION_TARGETS.map"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "formatBytes"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "cpuLoad.map"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "l.toFixed"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "formatUptime"
+    },
+    {
+      "callerFile": "src/components/RuntimeStatus.tsx",
+      "symbol": "renderVerificationBadge"
+    },
+    {
+      "callerFile": "src/components/SessionManagerPanel.tsx",
+      "symbol": "sessions.map"
+    },
+    {
+      "callerFile": "src/components/SessionManagerPanel.tsx",
+      "symbol": "onSelectSession"
+    },
+    {
+      "callerFile": "src/components/SessionManagerPanel.tsx",
+      "symbol": "e.stopPropagation"
+    },
+    {
+      "callerFile": "src/components/SessionManagerPanel.tsx",
+      "symbol": "onSnapshotSession"
+    },
+    {
+      "callerFile": "src/components/SessionManagerPanel.tsx",
+      "symbol": "onCloseSession"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "useState"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "setIsLoading"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "Promise.all"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "fetch"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "setOverview"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "ovRes.json"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "setPassport"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "passRes.json"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "useEffect"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "fetchAll"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "JSON.stringify"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "setStatusMessage"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "e.preventDefault"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "vmHost.trim"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "Date.now"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "vmOpUser.trim"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "vmWorkerUser.trim"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "res.json"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "setVmHost"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "encodeURIComponent"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "searchQuery.trim"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "setSearchResults"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "releaseManifestSha256.slice"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "subTabs.map"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "setSubTab"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "handleSetAutonomy"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "String"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "setVmProject"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "setVmOpUser"
+    },
+    {
+      "callerFile": "src/components/SovereignFabricPanel.tsx",
+      "symbol": "setVmWorkerUser"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "useState"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "useRef"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "useEffect"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "current.close"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "setStreamEntries"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "setWsError"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "setWsState"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "encodeURIComponent"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "JSON.parse"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "onUpdateSessionState"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "Array.isArray"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "prev.slice"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "socket.close"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "raw.trim"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "localHistory.includes"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "setLocalHistory"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "setHistoryIndex"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "setCommandInput"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "current.send"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "JSON.stringify"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "onExecuteCommand"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "fetch"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "e.preventDefault"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "handleSendInterrupt"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "handleRun"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "Math.max"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "streamEntries.map"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "actor.toUpperCase"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "clipboard.writeText"
+    },
+    {
+      "callerFile": "src/components/TerminalConsole.tsx",
+      "symbol": "setCopied"
+    },
+    {
+      "callerFile": "src/components/TerminalTopBar.tsx",
+      "symbol": "onTabChange"
+    },
+    {
+      "callerFile": "src/components/TerminalTopBar.tsx",
+      "symbol": "tabs.map"
+    },
+    {
+      "callerFile": "src/components/TimelineView.tsx",
+      "symbol": "Array.from"
+    },
+    {
+      "callerFile": "src/components/TimelineView.tsx",
+      "symbol": "items.map"
+    },
+    {
+      "callerFile": "src/components/TimelineView.tsx",
+      "symbol": "quarters.map"
+    },
+    {
+      "callerFile": "src/components/TimelineView.tsx",
+      "symbol": "phases.map"
+    },
+    {
+      "callerFile": "src/components/TimelineView.tsx",
+      "symbol": "items.filter"
+    },
+    {
+      "callerFile": "src/components/TimelineView.tsx",
+      "symbol": "Math.round"
+    },
+    {
+      "callerFile": "src/components/TimelineView.tsx",
+      "symbol": "phaseItems.reduce"
+    },
+    {
+      "callerFile": "src/components/TimelineView.tsx",
+      "symbol": "phaseItems.map"
+    },
+    {
+      "callerFile": "src/components/TimelineView.tsx",
+      "symbol": "quarters.indexOf"
+    },
+    {
+      "callerFile": "src/components/TimelineView.tsx",
+      "symbol": "deliverables.filter"
+    },
+    {
+      "callerFile": "src/components/TimelineView.tsx",
+      "symbol": "onSelectItem"
+    },
+    {
+      "callerFile": "src/components/TimelineView.tsx",
+      "symbol": "status.replace"
+    },
+    {
+      "callerFile": "src/components/TimelineView.tsx",
+      "symbol": "onUpdateCompletion"
+    },
+    {
+      "callerFile": "src/components/TimelineView.tsx",
+      "symbol": "parseInt"
+    },
+    {
+      "callerFile": "src/components/TimelineView.tsx",
+      "symbol": "Math.max"
+    },
+    {
+      "callerFile": "src/components/TopBar.tsx",
+      "symbol": "onViewChange"
+    },
+    {
+      "callerFile": "src/components/TopBar.tsx",
+      "symbol": "navItems.map"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "items.forEach"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "phasesMap.has"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "phasesMap.set"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "items.push"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "phasesMap.get"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "Array.from"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "phasesMap.entries"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "items.reduce"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "deliverables.filter"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "Math.round"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "sortedPhases.forEach"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "items.every"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "items.some"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "priority.charAt"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "priority.slice"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "dependencies.join"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "specs.forEach"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "deliverables.forEach"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "mdContent.split"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "i.trim"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "line.match"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "parseInt"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "line.startsWith"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "finalizeItem"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "s.includes"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "p.includes"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "d.trim"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "line.replace"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "line.includes"
+    },
+    {
+      "callerFile": "src/data/initialRoadmap.ts",
+      "symbol": "Math.floor"
+    },
+    {
+      "callerFile": "src/main.tsx",
+      "symbol": "createRoot"
+    },
+    {
+      "callerFile": "src/main.tsx",
+      "symbol": "document.getElementById"
+    },
+    {
+      "callerFile": "src/server/geminiChiefEngineer.ts",
+      "symbol": "getBackendStatus"
+    },
+    {
+      "callerFile": "src/server/geminiChiefEngineer.ts",
+      "symbol": "toolInvocations.push"
+    },
+    {
+      "callerFile": "src/server/geminiChiefEngineer.ts",
+      "symbol": "getGenAIClient"
+    },
+    {
+      "callerFile": "src/server/geminiChiefEngineer.ts",
+      "symbol": "JSON.stringify"
+    },
+    {
+      "callerFile": "src/server/geminiChiefEngineer.ts",
+      "symbol": "models.generateContent"
+    },
+    {
+      "callerFile": "src/server/geminiChiefEngineer.ts",
+      "symbol": "generateProjectManifest"
+    },
+    {
+      "callerFile": "src/server/geminiChiefEngineer.ts",
+      "symbol": "process.cwd"
+    },
+    {
+      "callerFile": "src/server/geminiChiefEngineer.ts",
+      "symbol": "createSession"
+    },
+    {
+      "callerFile": "src/server/geminiChiefEngineer.ts",
+      "symbol": "executeCommand"
+    },
+    {
+      "callerFile": "src/server/geminiChiefEngineer.ts",
+      "symbol": "getSession"
+    },
+    {
+      "callerFile": "src/server/geminiChiefEngineer.ts",
+      "symbol": "snapshotSession"
+    },
+    {
+      "callerFile": "src/server/geminiChiefEngineer.ts",
+      "symbol": "closeSession"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "loadSessionsFromDisk"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "url.trim"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "fs.existsSync"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "fs.accessSync"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "execFileSync"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "Boolean"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "cloudRunServiceName.startsWith"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "sessions.get"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "os.userInfo"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "process.getuid"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "process.getgid"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "fs.readFileSync"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "raw.match"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "os.type"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "os.release"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "findSandboxExecutable"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "detectExecutionTarget"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "detectOsRelease"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "detectNpmVersion"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "detectPythonVersion"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "getSafeUserIdentity"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "getRuntimeReconnaissance"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "liveShells.get"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "fetch"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "AbortSignal.timeout"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "probeRes.json"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "Object.entries"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "k.toUpperCase"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "sensitiveKeywords.some"
+    },
+    {
+      "callerFile": "src/server/sandboxAdapter.ts",
+      "symbol": "upperKey.includes"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "process.cwd"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "console.error"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "process.exit"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "createSignedBig5Envelope"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "dispatchBig5Message"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "http.createServer"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "res.setHeader"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "res.writeHead"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "res.end"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "JSON.stringify"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "process.uptime"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "req.on"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "chunk.toString"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "JSON.parse"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "listBig5Messages"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "acknowledgeBig5Message"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "acquireMissionLease"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "renewMissionLease"
+    },
+    {
+      "callerFile": "src/server/sef/agentWorkerProcess.ts",
+      "symbol": "path.resolve"
+    }
+  ],
+  "tests": [
+    "test/security-and-acceptance.ts",
+    "test/sef-acceptance.ts"
+  ],
+  "deploymentConfig": [
+    "deploy/cloud-run/README.md",
+    "deploy/cloud-run/service.yaml",
+    "Dockerfile",
+    "scripts/deploy-cloud-run-sandbox.sh"
+  ],
+  "decisions": [
+    "Ed25519 cryptographic identities stored outside browser bundles under .data/sef/keys",
+    "Zero host-shell fallback in AI Studio; Cloud Run Gen2 sandbox CLI enforced",
+    "Deterministic zero-LLM-token BIG5 coordination protocol"
+  ],
+  "knownFailures": [],
+  "openIssues": [],
+  "verifiedFixes": [],
+  "agentHandoffs": []
+}

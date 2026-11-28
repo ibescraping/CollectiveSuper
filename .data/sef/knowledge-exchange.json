@@ -1,0 +1,22 @@
+[
+  {
+    "title": "Ed25519 BIG5 Envelope Pattern",
+    "version": "1.0.0",
+    "provenance": "sef-acceptance-suite",
+    "sourceReferences": [
+      "src/server/sef/big5.ts"
+    ],
+    "authoringRuntime": "node-v22.23.2",
+    "license": "Apache-2.0",
+    "testEvidence": "npm test pass",
+    "reproducibilityInstructions": "Run npm test",
+    "securityReviewStatus": "PASSED",
+    "compatibility": [
+      "node>=20"
+    ],
+    "qualityScore": 95,
+    "packageId": "kpkg-1795412683157-3jw0",
+    "trusted": true,
+    "createdAt": "2026-11-23T05:44:43.157Z"
+  }
+]

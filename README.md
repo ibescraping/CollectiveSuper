@@ -42,7 +42,7 @@ Workspaces transferred to execution environments are bound to a verified SHA-256
 Run the same validation path the repository now enforces in CI:
 
 ```bash
-bun run check
+npm run check
 ```
 
 That command runs lint, the full test suite, and the build in sequence. The GitHub Actions workflow at `.github/workflows/ci.yml` executes the same check on every push and pull request to `main`.

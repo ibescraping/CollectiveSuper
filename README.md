@@ -56,3 +56,38 @@ Refer to [`deploy/cloud-run/README.md`](deploy/cloud-run/README.md) or execute:
 ```bash
 ./scripts/deploy-cloud-run-sandbox.sh
 ```
+
+---
+
+## 6. Muse Hybrid and Project Blackout
+
+The Project Blackout Red Team tab includes the Muse Hybrid integration:
+
+- Meta Muse Realtime Voice is relayed through the server using `MODEL_API_KEY`; the key is never sent to browser code.
+- Project reasoning is delegated to the existing server-side Gemini provider abstraction. Its entitlement and billing remain those of the configured Google project.
+- The voice relay uses one-use operator tickets, a one-session-per-principal guard, a narrow audio-event allowlist, and explicit connection cleanup.
+- A custom voice-reactive avatar surface is included. It is not Meta's proprietary consumer avatar runtime.
+- Muse safety blocks and other interrupted requests can be sent to Filter Intelligence for evidence-led challenge and classification. Genuine authorization and scope boundaries remain enforced.
+- The local agent mailbox reuses BIG5 Ed25519 envelopes. Its message transport records `llmTokensUsed: 0`; messages do not invoke a model.
+
+Meta Realtime Voice is a metered service. The published rate at the time this integration was researched is $0.02 per connected minute, including silence. Gemini calls may incur separate usage charges.
+
+## 7. Android / Frida Red-Team Sidecar
+
+The local companion is intentionally loopback-only and restricted to apps explicitly allowlisted in `MUSE_ALLOWED_PACKAGES`:
+
+```bash
+bash scripts/muse-android-preflight.sh
+export MUSE_ALLOWED_PACKAGES="your.owned.android.package"
+python3 tools/muse_android_bridge.py
+```
+
+The first start creates a private operator token at `~/.local/state/muse-android-bridge/operator.token`. Paste that token into the Muse Hybrid panel. Do not run the sidecar as root.
+
+The current bridge attaches over local ADB to an authorized test app using a compatible `frida-server`. Its fixed observer records Activity lifecycle, microphone/audio start-stop events, and WebView origins; it does not collect microphone payloads, credentials, cookies, or private app files.
+
+The Android emulator embedded in Google AI Studio Preview is cloud-hosted and browser-streamed. This repository does not claim a local ADB endpoint into that emulator. The current Frida sidecar does not implement Frida Gadget remote-socket transport. Export the owned app and test it on a local emulator with Frida server until a supported cloud instrumentation channel exists.
+
+## 8. Integration Delivery State
+
+Muse Hybrid is being delivered on the draft branch `feat/muse-android-frida-hybrid` and review PR. CI validates the TypeScript project, existing regression suites, blocker-challenge tests, Python bridge policy tests, Frida observer syntax, and shell script syntax. The branch is not yet deployed to a Linux Mint host.

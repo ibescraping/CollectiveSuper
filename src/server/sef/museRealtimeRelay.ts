@@ -44,7 +44,7 @@ export function consumeMuseVoiceTicket(ticket: string): string | null {
 }
 
 export function buildMuseRealtimeHandshake(apiKey: string): JsonObject {
-  if (!apiKey.trim()) throw new Error('META_MODEL_API_KEY is not configured.');
+  if (!apiKey.trim()) throw new Error('MODEL_API_KEY is not configured.');
   return {
     model: META_REALTIME_MODEL,
     authorization: { access_token: apiKey },
@@ -249,7 +249,7 @@ export function handleMuseRealtimeConnection(client: WebSocket): void {
 
       const apiKey = getMetaModelApiKey();
       if (!apiKey) {
-        sendClient(client, { type: 'error', code: 'MUSE_NOT_CONFIGURED', error: 'META_MODEL_API_KEY is missing from the server environment.' });
+        sendClient(client, { type: 'error', code: 'MUSE_NOT_CONFIGURED', error: 'MODEL_API_KEY is missing from the server environment.' });
         client.close(1011, 'Muse provider not configured');
         principalId = null;
         return;

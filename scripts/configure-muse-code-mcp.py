@@ -116,7 +116,7 @@ def main() -> int:
 
     if os.geteuid() == 0:
         parser.error("Run this as the desktop user, not root.")
-    path = args.settings_path.expanduser().resolve(strict=False)
+    path = args.settings_path.expanduser()
     root = args.repo_root.expanduser().resolve(strict=True)
     status, backup = configure(path, root, args.remove)
     print(status)

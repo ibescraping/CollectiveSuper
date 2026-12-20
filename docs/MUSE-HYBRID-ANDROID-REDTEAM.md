@@ -63,7 +63,7 @@ The app must be installed on the selected device and its package ID must be expl
 
 ## Muse voice and model costs
 
-The server-side Muse Realtime Voice relay keeps META_MODEL_API_KEY on the server. It delegates project reasoning to the existing server-side Gemini provider using the existing GEMINI_API_KEY integration. Neither key is sent to browser JavaScript.
+The server-side Muse Realtime Voice relay keeps MODEL_API_KEY on the server. It delegates project reasoning to the existing server-side Gemini provider using the existing GEMINI_API_KEY integration. Neither key is sent to browser JavaScript.
 
 Meta's Realtime Voice published rate is $0.02 per connected minute when this integration was researched. Delegated Gemini usage remains subject to the existing Google project quota and billing. Local RPC messages and local Frida instrumentation use zero LLM tokens. The ChatGPT consumer web session is not a callable app provider; unlimited free hosted inference is not claimed.
 

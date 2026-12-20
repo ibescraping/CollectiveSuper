@@ -353,8 +353,10 @@ export const MuseHybridPanel: React.FC = () => {
           if (encoded && audioContext) {
             try {
               const samples = pcmBase64ToFloat(encoded);
-              const buffer = audioContext.createBuffer(1, samples.length, 24000);
-              buffer.copyToChannel(samples, 0);
+              const stableSamples = new Float32Array(samples.length);
+              stableSamples.set(samples);
+              const buffer = audioContext.createBuffer(1, stableSamples.length, 24000);
+              buffer.copyToChannel(stableSamples, 0);
               const node = audioContext.createBufferSource();
               node.buffer = buffer;
               node.connect(audioContext.destination);

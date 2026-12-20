@@ -120,6 +120,8 @@ class MuseCodeAndroidMCP:
         self.initialized=False
     def call_tool(self,name,args):
         if not isinstance(args,dict): raise BridgeError("Tool arguments must be a JSON object.")
+        if name=="android_start_frida_observer" and args.get("owner_authorized") is not True:
+            raise BridgeError("Explicit app ownership or written test authorization is required.")
         calls={
           "android_bridge_health":lambda:self.bridge.health(),
           "android_list_devices":lambda:self.bridge.devices(),

@@ -31,6 +31,33 @@ type MuseStatus = {
   };
 };
 
+type RpcIdentity = {
+  id: string;
+  tenant: string;
+  kind: 'operator' | 'agent' | 'machine';
+  label: string;
+  capabilities: string[];
+  revoked: boolean;
+};
+
+type RpcMessage = {
+  messageId: string;
+  box: 'inbox' | 'outbox' | 'dead_letter';
+  verified: boolean;
+  verificationError?: string;
+  acknowledgedAt: string | null;
+  envelope: {
+    senderId: string;
+    recipientId: string;
+    messageType: string;
+    correlationId: string;
+    issuedAt: string;
+    expiresAt: string;
+    llmTokensUsed: 0;
+    payload: Record<string, unknown>;
+  };
+};
+
 type AndroidDevice = {
   serial: string;
   model: string;
@@ -139,6 +166,14 @@ export const MuseHybridPanel: React.FC = () => {
   const [bridgeBusy, setBridgeBusy] = useState(false);
   const [fridaSession, setFridaSession] = useState<FridaSession | null>(null);
   const [sessionBusy, setSessionBusy] = useState(false);
+
+  const [rpcIdentities, setRpcIdentities] = useState<RpcIdentity[]>([]);
+  const [rpcMessages, setRpcMessages] = useState<RpcMessage[]>([]);
+  const [rpcRecipientId, setRpcRecipientId] = useState('');
+  const [rpcDraft, setRpcDraft] = useState('');
+  const [rpcBusy, setRpcBusy] = useState(false);
+  const [rpcError, setRpcError] = useState<string | null>(null);
+  const [rpcNotice, setRpcNotice] = useState<string | null>(null);
 
   const socketRef = useRef<WebSocket | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -437,6 +472,81 @@ export const MuseHybridPanel: React.FC = () => {
     }
   }, [clearPlayback, costAcknowledged, museStatus, recordVoiceBlock, stopVoice]);
 
+  const loadLocalRpc = useCallback(async () => {
+    setRpcError(null);
+    try {
+      const [identityResponse, messageResponse] = await Promise.all([
+        apiAuthFetch('/api/sef/big5/identities'),
+        apiAuthFetch('/api/sef/big5/messages')
+      ]);
+      const [identityData, messageData] = await Promise.all([
+        identityResponse.json(),
+        messageResponse.json()
+      ]);
+      if (!identityResponse.ok) throw new Error(identityData.error || 'BIG5 identity query failed.');
+      if (!messageResponse.ok) throw new Error(messageData.error || 'BIG5 mailbox query failed.');
+      const identities = (Array.isArray(identityData) ? identityData : [])
+        .filter((identity: RpcIdentity) => !identity.revoked);
+      const messages = (Array.isArray(messageData) ? messageData : [])
+        .filter((record: RpcMessage) =>
+          record.envelope?.payload?.channel === 'muse-hybrid' &&
+          record.envelope?.payload?.kind === 'rpc-chat'
+        );
+      setRpcIdentities(identities);
+      setRpcMessages(messages.slice(0, 100));
+      if (!rpcRecipientId) {
+        const candidate = identities.find((identity: RpcIdentity) => identity.kind === 'agent')
+          || identities.find((identity: RpcIdentity) => identity.id !== 'operator:root-admin');
+        if (candidate) setRpcRecipientId(candidate.id);
+      }
+    } catch (error) {
+      setRpcError(error instanceof Error ? error.message : 'BIG5 local RPC is unavailable.');
+    }
+  }, [rpcRecipientId]);
+
+  const sendLocalRpc = useCallback(async () => {
+    const messageText = rpcDraft.trim();
+    if (!messageText || !rpcRecipientId) return;
+    setRpcBusy(true);
+    setRpcError(null);
+    setRpcNotice(null);
+    try {
+      const response = await apiAuthFetch('/api/sef/big5/messages/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          recipientId: rpcRecipientId,
+          messageType: 'PROGRESS_REPORT',
+          capabilityAuthorization: '*',
+          payload: {
+            protocol: 'MUSE_HYBRID_RPC/1.0',
+            channel: 'muse-hybrid',
+            kind: 'rpc-chat',
+            text: messageText.slice(0, 4000),
+            source: 'muse-hybrid-panel',
+            sentAt: new Date().toISOString(),
+            llmTokensUsed: 0
+          }
+        })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || 'BIG5 message dispatch failed.');
+      setRpcDraft('');
+      setRpcNotice('Ed25519-signed BIG5 message dispatched. Local transport used 0 model tokens.');
+      await loadLocalRpc();
+    } catch (error) {
+      setRpcError(error instanceof Error ? error.message : 'BIG5 message dispatch failed.');
+    } finally {
+      setRpcBusy(false);
+    }
+  }, [rpcDraft, rpcRecipientId, loadLocalRpc]);
+
+  useEffect(() => {
+    void loadLocalRpc();
+    const timer = window.setInterval(() => void loadLocalRpc(), 4000);
+    return () => window.clearInterval(timer);
+  }, [loadLocalRpc]);
+
   const connectBridge = useCallback(async () => {
     if (!bridgeToken.trim()) {
       setBridgeError('Enter the token from ~/.local/state/muse-android-bridge/operator.token.');
@@ -658,6 +768,84 @@ export const MuseHybridPanel: React.FC = () => {
               {transcript}
             </pre>
           )}
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2 text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+              <Activity className="h-4 w-4 text-emerald-500" />
+              BIG5 local agent RPC — zero model tokens
+            </div>
+            <p className="mt-1 max-w-3xl text-xs text-neutral-500">
+              Existing Ed25519-signed, tenant-bound, replay-protected mailbox. Messages are durable control-plane traffic and do not invoke Muse, Gemini, or another language model.
+            </p>
+          </div>
+          <button onClick={() => void loadLocalRpc()} disabled={rpcBusy}
+            className="inline-flex items-center gap-2 self-start rounded-md border border-neutral-300 px-3 py-2 text-xs dark:border-neutral-700">
+            <RefreshCw className="h-3.5 w-3.5" /> Refresh mailbox
+          </button>
+        </div>
+        <div className="mt-3 grid gap-3 md:grid-cols-[1fr_2fr]">
+          <label className="space-y-1 text-xs">
+            <span className="font-medium text-neutral-600 dark:text-neutral-400">Recipient identity</span>
+            <select value={rpcRecipientId} onChange={event => setRpcRecipientId(event.target.value)}
+              className="w-full rounded-md border border-neutral-300 bg-neutral-50 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-950">
+              <option value="">Select enrolled agent or machine</option>
+              {rpcIdentities.filter(identity => identity.id !== 'operator:root-admin').map(identity => (
+                <option key={identity.id} value={identity.id}>
+                  {identity.label} · {identity.kind} · {identity.id}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1 text-xs">
+            <span className="font-medium text-neutral-600 dark:text-neutral-400">Message</span>
+            <textarea value={rpcDraft} onChange={event => setRpcDraft(event.target.value)} rows={2} maxLength={4000}
+              placeholder="Send an agent task, research update, or reply..."
+              className="w-full rounded-md border border-neutral-300 bg-neutral-50 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-950" />
+          </label>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button onClick={() => void sendLocalRpc()} disabled={rpcBusy || !rpcRecipientId || !rpcDraft.trim()}
+            className="rounded-md bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">
+            {rpcBusy ? 'Dispatching…' : 'Send signed local message'}
+          </button>
+          <span className="text-[11px] font-mono text-neutral-500">
+            Enrolled identities: {rpcIdentities.length} · Muse-channel messages: {rpcMessages.length} · LLM tokens: 0
+          </span>
+        </div>
+        {rpcNotice && <div className="mt-2 text-xs text-emerald-700 dark:text-emerald-400">{rpcNotice}</div>}
+        {rpcError && (
+          <div className="mt-2 flex items-start gap-2 rounded-md border border-rose-300 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-200">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {rpcError}
+          </div>
+        )}
+        <div className="mt-4 max-h-72 space-y-2 overflow-auto">
+          {rpcMessages.length === 0 ? (
+            <div className="rounded-md bg-neutral-50 p-3 text-xs text-neutral-500 dark:bg-neutral-950">
+              No messages in the Muse Hybrid RPC channel yet.
+            </div>
+          ) : rpcMessages.slice(0, 30).map(record => (
+            <article key={record.messageId} className="rounded-md border border-neutral-200 p-3 text-xs dark:border-neutral-800">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono font-semibold text-neutral-800 dark:text-neutral-200">
+                  {record.envelope.senderId} → {record.envelope.recipientId}
+                </span>
+                <span className="text-[10px] text-neutral-500">
+                  {record.envelope.messageType} · {record.envelope.llmTokensUsed} tokens · {record.verified ? 'signature verified' : 'unverified'}
+                </span>
+              </div>
+              <p className="mt-2 whitespace-pre-wrap break-words text-neutral-700 dark:text-neutral-300">
+                {String(record.envelope.payload.text || '')}
+              </p>
+              <div className="mt-1 text-[10px] text-neutral-500">
+                {record.envelope.issuedAt} · {record.messageId}
+              </div>
+              {record.verificationError && <div className="mt-1 text-[10px] text-rose-600">{record.verificationError}</div>}
+            </article>
+          ))}
         </div>
       </section>
 

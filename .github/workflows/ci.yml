@@ -26,10 +26,10 @@ jobs:
 
       - name: Validate Android Frida sidecar and fixed observer
         run: |
-          python3 -m py_compile tools/muse_android_bridge.py tools/muse_code_android_mcp.py test/test_muse_android_bridge.py test/test_muse_code_android_mcp.py
+          python3 -m py_compile tools/muse_android_bridge.py tools/muse_code_android_mcp.py scripts/configure-muse-code-mcp.py test/test_muse_android_bridge.py test/test_muse_code_android_mcp.py test/test_configure_muse_code_mcp.py
           python3 -m unittest discover -s test -p "test_*.py" -v
           node --check tools/frida/muse_runtime_observer.js
-          bash -n scripts/muse-android-preflight.sh scripts/run-muse-android-bridge.sh scripts/store-muse-code-big5-token.sh
+          bash -n scripts/muse-android-preflight.sh scripts/run-muse-android-bridge.sh scripts/store-muse-code-big5-token.sh scripts/configure-muse-code-mcp.sh
 
       - name: Run validation suite
         run: bun run check

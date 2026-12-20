@@ -138,15 +138,45 @@ class Handler(BaseHTTPRequestHandler):
                     "eligible": [p for p in packages if p in ALLOWED_PACKAGES and not protected_package(p)],
                     "blocked": [p for p in packages if protected_package(p)]})
             if parsed.path.startswith("/v1/sessions/"):
-                session_id = parsed.path.rsplit("/", 1)[-1]
-                with LOCK:
-                    session = SESSIONS.get(session_id)
-                    if not session:
-                        return self._send(404, {"error": "Session not found."})
-                    code = session["process"].poll()
-                    return self._send(200, {"id": session_id, "serial": session["serial"], "package": session["package"],
-                        "status": "running" if code is None else "exited", "exitCode": code,
-                        "startedAt": session["startedAt"], "log": session["logPath"]})
+                parts = parsed.path.strip("/").split("/")
+                if len(parts) == 4 and parts[3] == "log":
+                    session_id = parts[2]
+                    if not re.fullmatch(r"[a-f0-9]{16}", session_id):
+                        return self._send(400, {"error": "Invalid session identifier."})
+                    with LOCK:
+                        session = SESSIONS.get(session_id)
+                        if not session:
+                            return self._send(404, {"error": "Session not found."})
+                        log_path = Path(session["logPath"])
+                        if not log_path.is_file() or log_path.is_symlink():
+                            return self._send(404, {"error": "Session log is unavailable."})
+                        file_size = log_path.stat().st_size
+                        with log_path.open("rb") as log_file:
+                            start = max(0, file_size - 16384)
+                            log_file.seek(start)
+                            raw_log = log_file.read(16384)
+                    text = raw_log.decode("utf-8", "replace")
+                    text = re.sub(r"(?i)(authorization\\s*[:=]\\s*bearer\\s+)[^\\s,;]+", r"\\1[REDACTED]", text)
+                    text = re.sub(r"eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}", "[REDACTED_JWT]", text)
+                    text = re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", "[REDACTED_EMAIL]", text)
+                    return self._send(200, {
+                        "id": session_id,
+                        "text": text,
+                        "bytes": len(raw_log),
+                        "truncated": start > 0
+                    })
+                if len(parts) == 3:
+                    session_id = parts[2]
+                    if not re.fullmatch(r"[a-f0-9]{16}", session_id):
+                        return self._send(400, {"error": "Invalid session identifier."})
+                    with LOCK:
+                        session = SESSIONS.get(session_id)
+                        if not session:
+                            return self._send(404, {"error": "Session not found."})
+                        code = session["process"].poll()
+                        return self._send(200, {"id": session_id, "serial": session["serial"], "package": session["package"],
+                            "status": "running" if code is None else "exited", "exitCode": code,
+                            "startedAt": session["startedAt"], "log": session["logPath"]})
             return self._send(404, {"error": "Unknown endpoint."})
         except FileNotFoundError as exc:
             return self._send(503, {"error": str(exc)[:250]})

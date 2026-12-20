@@ -91,3 +91,24 @@ The Android emulator embedded in Google AI Studio Preview is cloud-hosted and br
 ## 8. Integration Delivery State
 
 Muse Hybrid is being delivered on the draft branch `feat/muse-android-frida-hybrid` and review PR. CI validates the TypeScript project, existing regression suites, blocker-challenge tests, Python bridge policy tests, Frida observer syntax, and shell script syntax. The branch is not yet deployed to a Linux Mint host.
+
+
+## 9. Meta Muse — Poppy Company Connector
+
+The supported connection from Meta Muse to Super Collective is the Personal Agent Protocol (Poppy) 1.0. This is distinct from the optional Meta Muse Realtime Voice relay described above.
+
+The source survey and draft design are recorded in:
+
+- `plan/survey.md`
+- `plan/design.md`
+- `plan/muse-architecture-review.md`
+- `plan/muse-redteam-matrix.md`
+
+The draft proposes:
+- MCP Streamable HTTP for read-only project/security status and evidence.
+- OpenAPI 3.1 for authenticated, approval-gated operations.
+- Direct OAuth sign-in with PKCE and least-privilege scopes.
+- Separate scopes for project reads, Red Team reads/runs, BIG5 messaging, and SentinelX host status.
+- No raw unrestricted shell, credential reads, privilege escalation, or machine-setting writes.
+
+Poppy endpoints, OAuth, and Session verification are not implemented yet. The design is awaiting the project owner's approval, and the actual public HTTPS hostname must be supplied by the runtime APP_URL or a project-owned domain before publication and validator testing.

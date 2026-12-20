@@ -354,6 +354,8 @@ export const MuseHybridPanel: React.FC = () => {
           if (payload.status === 'connected') {
             sessionReadyRef.current = true;
             setVoiceState('listening');
+          } else if (payload.status === 'reasoning') {
+            setVoiceState('thinking');
           } else if (payload.status === 'upstream_closed') {
             setVoiceState('idle');
           }

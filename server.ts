@@ -1069,6 +1069,15 @@ async function startServer() {
     }
     try {
       const identity = getMuseCodeBig5Identity(req.authPrincipal!.principalId);
+      for (const previous of listExternalAgentTokens()) {
+        if (
+          previous.label === 'Muse Code Local BIG5 RPC' &&
+          previous.createdBy === req.authPrincipal!.principalId &&
+          !previous.revoked
+        ) {
+          revokeExternalAgentToken(previous.tokenId);
+        }
+      }
       const issued = issueExternalAgentToken({
         label: 'Muse Code Local BIG5 RPC',
         capabilities: ['muse-code:read', 'muse-code:send'],

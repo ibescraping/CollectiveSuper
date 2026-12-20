@@ -339,13 +339,14 @@ export const MuseHybridPanel: React.FC = () => {
         } else if (type === 'response.output_audio_transcript.delta') {
           const delta = typeof message.delta === 'string' ? message.delta : '';
           assistantTranscriptRef.current = (assistantTranscriptRef.current + delta).slice(-4000);
-          if (delta) setTranscript(current => current + delta);
         } else if (type === 'response.output_audio_transcript.done') {
           const completed = typeof message.transcript === 'string'
             ? message.transcript
             : assistantTranscriptRef.current;
           assistantTranscriptRef.current = '';
-          if (completed) setTranscript(current => current + (current.endsWith(completed) ? '' : '\nMuse: ' + completed));
+          if (completed) {
+            setTranscript(current => current + (current ? '\n' : '') + 'Muse: ' + completed);
+          }
         } else if (type === 'response.output_audio.delta') {
           const encoded = typeof message.delta === 'string' ? message.delta : '';
           const audioContext = contextRef.current;

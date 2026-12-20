@@ -247,3 +247,39 @@ This document serves as the authoritative technical roadmap and milestone execut
 ### Verification policy
 
 The branch is not marked deployed until the local Linux Mint host, SentinelX host, application process, and intended Android test target are reachable and their live state is captured. CI success verifies source-level checks only; it does not claim a live Meta voice session, local Frida attachment, or Android cloud-emulator instrumentation.
+
+---
+
+## Meta Muse Poppy Connector — Design Draft
+
+**Target:** Meta Muse personal agent at `https://muse.ai`  
+**Protocol:** Personal Agent Protocol (Poppy) 1.0  
+**Status:** Source survey and architecture review complete; draft awaiting owner approval. No Poppy runtime endpoints have been implemented or deployed.
+
+### Research and design artifacts
+
+- `plan/survey.md` — current auth, API, domain, and MCP survey.
+- `plan/design.md` — draft Poppy architecture, scopes, milestones, and approval policy.
+- `plan/muse-architecture-review.md` — Meta's publicly described VM, Sentinel, credential, and browser trust boundaries.
+- `plan/muse-redteam-matrix.md` — non-destructive, authorization-gated security assessment matrix.
+- `plan/feedback.md` — Poppy specification/kit feedback log.
+
+### Proposed build
+
+1. Foundation: publish Poppy discovery and protected-resource metadata using the real runtime APP_URL; implement Poppy client/delegation and Session verification, signed-out Session support, and replay protection.
+2. Interfaces: read-only MCP Streamable HTTP; OpenAPI 3.1 for scoped, authenticated actions; Operations v3 for exact-term approval and idempotency.
+3. Sign-in: Direct OAuth with PKCE, private_key_jwt, resource-bound bearer tokens, consent, refresh rotation, revocation, and connected-agent management.
+4. Meta review: provide business/terms/privacy/support details, a dedicated test account, and end-to-end test evidence through platform.muse.ai.
+
+### Scope protections
+
+- Distinct read and write scopes. Red Team runs and BIG5 messages are writes and require explicit approval.
+- SentinelX remains the separate authority for all host operations.
+- No unrestricted shell, credential read, privilege escalation, CPU/BIOS/GRUB/MSR/thermal/frequency/power writes, or cross-tenant actions.
+- Host commands remain disabled while the enrolled Linux host is offline.
+- AI Studio Preview is not treated as a local ADB/Frida target.
+- The native Muse avatar and private consumer-app VM are not cloned or accessed; integration uses Poppy and documented Meta APIs.
+
+### Open deployment gate
+
+The source does not contain the actual public APP_URL/domain. The draft design uses a non-deployable marker until the owner confirms the staging hostname. The official Poppy validator's live survey and milestone checks must then run against staging before any Meta submission.

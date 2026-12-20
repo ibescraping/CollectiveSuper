@@ -93,6 +93,11 @@ The Android emulator embedded in Google AI Studio Preview is cloud-hosted and br
 Muse Hybrid is being delivered on the draft branch `feat/muse-android-frida-hybrid` and review PR. CI validates the TypeScript project, existing regression suites, blocker-challenge tests, Python bridge policy tests, Frida observer syntax, and shell script syntax. The branch is not yet deployed to a Linux Mint host.
 
 
+
+### Muse Code local security tooling
+
+The branch also contains a local stdio MCP adapter for **Muse Code**, Meta's separate terminal coding agent. It exposes the fixed Android/Frida observer tools to a Muse Code session; this is not the consumer Muse app connector or the Poppy integration. Setup and approval requirements are documented in `docs/MUSE-CODE-ANDROID-MCP.md`. Keep Muse Code's OS sandbox and human tool-approval layer enabled.
+
 ## 9. Meta Muse — Poppy Company Connector
 
 ### Reverse-engineering and security-testing boundary

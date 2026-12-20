@@ -283,3 +283,11 @@ The branch is not marked deployed until the local Linux Mint host, SentinelX hos
 ### Open deployment gate
 
 The source does not contain the actual public APP_URL/domain. The draft design uses a non-deployable marker until the owner confirms the staging hostname. The official Poppy validator's live survey and milestone checks must then run against staging before any Meta submission.
+
+
+### Current Meta Muse research updates — 2026-12-20
+
+- Meta's December 18 Interests connector announcement describes sharing a user-curated interests summary with other Meta profiles, rather than sharing the full conversation. It is a built-in Meta connector and not a third-party API surface. Meta says ad personalization from Interests will begin no earlier than March 31, 2027.
+- Meta's November 2 security update reports 630+ bounty submissions, 64 valid findings, and approximately USD 1.2 million in payouts. Historical finding classes are captured at a high level in `plan/muse-architecture-review.md`.
+- The Muse Supplemental Terms of Service effective November 17, 2026 restrict reverse engineering, decompiling, and disassembling Muse (including outputs), subject to the applicable-law exception. This project uses public disclosures and supported Poppy interfaces and excludes private binary/app/VM reverse engineering.
+- The bug-bounty portal was not accessible to the research client, and the exact current Muse/AI Studio Preview target scope and permitted methods remain unverified. No Meta-target testing has been run.

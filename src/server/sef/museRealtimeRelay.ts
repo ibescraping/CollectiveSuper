@@ -16,6 +16,12 @@ function getMetaModelApiKey(): string | null {
 
 type VoiceTicket = { principalId: string; expiresAt: number };
 type JsonObject = Record<string, unknown>;
+type PendingDelegation = {
+  delegationId: string;
+  transcript: string | null;
+  fallbackTranscript: string;
+  fallbackTimer: ReturnType<typeof setTimeout>;
+};
 
 const voiceTickets = new Map<string, VoiceTicket>();
 const activePrincipals = new Set<string>();
@@ -185,15 +191,18 @@ export function handleMuseRealtimeConnection(client: WebSocket): void {
   let upstream: WebSocket | null = null;
   let principalId: string | null = null;
   let latestTranscript = '';
+  let transcriptFinalized = false;
   let cleaned = false;
   let delegationBusy = false;
-  const delegationQueue: Array<{ delegationId: string; transcript: string }> = [];
+  const delegationQueue: PendingDelegation[] = [];
   let authenticated = false;
 
   const cleanup = (): void => {
     if (cleaned) return;
     cleaned = true;
     if (principalId) activePrincipals.delete(principalId);
+    for (const pending of delegationQueue) clearTimeout(pending.fallbackTimer);
+    delegationQueue.length = 0;
     if (upstream && upstream.readyState !== WebSocket.CLOSED) {
       try {
         upstream.close(1000, 'Client disconnected');
@@ -207,8 +216,14 @@ export function handleMuseRealtimeConnection(client: WebSocket): void {
     if (delegationBusy) return;
     delegationBusy = true;
     try {
-      while (delegationQueue.length > 0 && upstream && upstream.readyState === WebSocket.OPEN) {
+      while (
+        delegationQueue.length > 0 &&
+        delegationQueue[0].transcript &&
+        upstream &&
+        upstream.readyState === WebSocket.OPEN
+      ) {
         const next = delegationQueue.shift()!;
+        clearTimeout(next.fallbackTimer);
         try {
           await answerDelegation({
             upstream,
@@ -225,7 +240,12 @@ export function handleMuseRealtimeConnection(client: WebSocket): void {
       }
     } finally {
       delegationBusy = false;
-      if (delegationQueue.length > 0 && upstream && upstream.readyState === WebSocket.OPEN) {
+      if (
+        delegationQueue.length > 0 &&
+        delegationQueue[0].transcript &&
+        upstream &&
+        upstream.readyState === WebSocket.OPEN
+      ) {
         void drainDelegations();
       }
     }
@@ -322,39 +342,88 @@ export function handleMuseRealtimeConnection(client: WebSocket): void {
           });
         }
 
+        if (type === 'input_audio_buffer.speech_started') {
+          latestTranscript = '';
+          transcriptFinalized = false;
+        }
+
         if (type === 'conversation.item.input_audio_transcription.delta') {
           const delta = typeof message.delta === 'string' ? message.delta : '';
-          if (delta) latestTranscript = (latestTranscript + delta).slice(-MAX_TRANSCRIPT_CHARS);
+          if (delta) {
+            latestTranscript = (latestTranscript + delta).slice(-MAX_TRANSCRIPT_CHARS);
+            for (const pending of delegationQueue) {
+              if (!pending.transcript) pending.fallbackTranscript = latestTranscript;
+            }
+          }
         }
 
         if (type === 'conversation.item.input_audio_transcription.completed') {
-          if (typeof message.transcript === 'string' && message.transcript.trim()) {
-            latestTranscript = message.transcript.slice(0, MAX_TRANSCRIPT_CHARS);
+          const completed = typeof message.transcript === 'string'
+            ? message.transcript.trim().slice(0, MAX_TRANSCRIPT_CHARS)
+            : '';
+          if (completed) {
+            latestTranscript = completed;
+            transcriptFinalized = true;
+            const waiting = delegationQueue.find(pending => !pending.transcript);
+            if (waiting) {
+              waiting.transcript = completed;
+              clearTimeout(waiting.fallbackTimer);
+              void drainDelegations();
+            }
           }
         }
 
         if (type === 'conversation.delegation.created') {
           const delegationId = typeof message.delegation_id === 'string' ? message.delegation_id : '';
-          const transcript = latestTranscript.trim();
-          if (delegationId && transcript && upstream) {
-            if (delegationQueue.length >= MAX_PENDING_DELEGATIONS) {
-              sendClient(client, {
-                type: 'error',
-                code: 'DELEGATION_QUEUE_FULL',
-                error: 'The reasoning queue is full. Finish or cancel pending requests before sending another.'
-              });
-            } else {
-              delegationQueue.push({ delegationId, transcript });
-              latestTranscript = '';
-              void drainDelegations();
-            }
-          } else if (delegationId) {
+          if (!delegationId || !upstream) return;
+          if (delegationQueue.length >= MAX_PENDING_DELEGATIONS) {
             sendClient(client, {
               type: 'error',
-              code: 'DELEGATION_TRANSCRIPT_MISSING',
-              error: 'Muse requested delegated work before a usable transcript was available.'
+              code: 'DELEGATION_QUEUE_FULL',
+              error: 'The reasoning queue is full. Finish or cancel pending requests before sending another.'
             });
+            return;
           }
+
+          const transcript = transcriptFinalized ? latestTranscript.trim() : '';
+          const pending = {} as PendingDelegation;
+          pending.delegationId = delegationId;
+          pending.transcript = transcript || null;
+          pending.fallbackTranscript = latestTranscript.trim();
+          pending.fallbackTimer = setTimeout(() => {
+            if (pending.transcript) return;
+            const fallback = pending.fallbackTranscript.trim();
+            if (fallback) {
+              pending.transcript = fallback;
+              void drainDelegations();
+            } else {
+              const index = delegationQueue.indexOf(pending);
+              if (index >= 0) delegationQueue.splice(index, 1);
+              sendClient(client, {
+                type: 'error',
+                code: 'DELEGATION_TRANSCRIPT_MISSING',
+                error: 'Muse requested delegated work without a usable transcript. The request was retained as an error rather than guessed.'
+              });
+              void drainDelegations();
+            }
+          }, 2500);
+          delegationQueue.push(pending);
+          sendClient(client, {
+            type: 'status',
+            status: 'reasoning',
+            reasoningProvider: 'existing-authorized-gemini-provider'
+          });
+          if (pending.transcript) void drainDelegations();
+          return;
+        }
+
+        if (type === 'safety_violation') {
+          sendClient(client, {
+            type: 'safety_violation',
+            violationType: String(message.violation_type || 'UNKNOWN'),
+            note: 'Muse blocked this turn. It was sent to Filter Intelligence for evidence-led review; no automatic retry was attempted.'
+          });
+          return;
         }
 
         if (type === 'error') {

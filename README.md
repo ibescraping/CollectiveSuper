@@ -95,6 +95,14 @@ Muse Hybrid is being delivered on the draft branch `feat/muse-android-frida-hybr
 
 ## 9. Meta Muse — Poppy Company Connector
 
+### Reverse-engineering and security-testing boundary
+
+Meta's Muse Supplemental Terms of Service (effective November 17, 2026) restrict reverse engineering, decompilation, and disassembly of Muse (including its outputs), subject to the applicable-law exception. The integration research therefore uses official documentation and public architecture disclosures; it does not decompile Muse binaries, extract private app protocols, or probe private VM internals. Meta's exact current bug-bounty asset scope and allowed test methods must be checked in the live program before testing Meta-controlled targets.
+
+Meta announced the built-in Interests connector on December 18, 2026. It shares a user-curated summary of interests with profiles in the user's Meta Account, rather than the full conversation, and offers edit/remove/disconnect controls. It is a built-in Meta feature, not an API for third-party connectors. The announcement says ad personalization from Interests will start no earlier than March 31, 2027.
+
+The November 2, 2026 security update reported 630+ bounty submissions, 64 valid findings, and approximately $1.2 million in awards. Publicly discussed historical finding classes are recorded at a high level in `plan/muse-architecture-review.md`; they are used only as defensive regression themes.
+
 The supported connection from Meta Muse to Super Collective is the Personal Agent Protocol (Poppy) 1.0. This is distinct from the optional Meta Muse Realtime Voice relay described above.
 
 The source survey and draft design are recorded in:

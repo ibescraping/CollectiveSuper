@@ -154,21 +154,24 @@ async function answerDelegation(params: {
   }
 
   if (params.upstream.readyState !== WebSocket.OPEN) return;
-  params.upstream.send(
-    JSON.stringify({
-      event_id: 'evt_' + crypto.randomUUID(),
+  params.upstream.send(JSON.stringify({
+    event_id: 'evt_' + crypto.randomUUID(),
+    type: 'conversation.item.create',
+    message: {
       type: 'conversation.item.create',
-      message: {
-        type: 'conversation.item.create',
-        item: {
-          type: 'commentary',
-          role: 'delegation_output',
-          delegation_id: params.delegationId,
-          content: [{ type: 'input_text', text: output.slice(0, MAX_OUTPUT_CHARS) }]
-        }
+      item: {
+        type: 'commentary',
+        role: 'delegation_output',
+        delegation_id: params.delegationId,
+        content: [{ type: 'input_text', text: output.slice(0, MAX_OUTPUT_CHARS) }]
       }
-    })
-  );
+    }
+  }));
+  params.upstream.send(JSON.stringify({
+    event_id: 'evt_' + crypto.randomUUID(),
+    type: 'response.create',
+    message: { type: 'response.create' }
+  }));
 }
 
 export function handleMuseRealtimeConnection(client: WebSocket): void {
@@ -274,17 +277,33 @@ export function handleMuseRealtimeConnection(client: WebSocket): void {
           ? upstreamEvent.message as JsonObject
           : upstreamEvent;
 
+        if (type === 'session.created') {
+          sendClient(client, {
+            type: 'status',
+            status: 'connected',
+            model: META_REALTIME_MODEL,
+            reasoningProvider: 'existing-authorized-gemini-provider'
+          });
+        }
+
+        if (type === 'conversation.item.input_audio_transcription.delta') {
+          const delta = typeof message.delta === 'string' ? message.delta : '';
+          if (delta) latestTranscript = (latestTranscript + delta).slice(-MAX_TRANSCRIPT_CHARS);
+        }
+
         if (type === 'conversation.item.input_audio_transcription.completed') {
-          latestTranscript = typeof message.transcript === 'string'
-            ? message.transcript.slice(0, MAX_TRANSCRIPT_CHARS)
-            : '';
+          if (typeof message.transcript === 'string' && message.transcript.trim()) {
+            latestTranscript = message.transcript.slice(0, MAX_TRANSCRIPT_CHARS);
+          }
         }
 
         if (type === 'conversation.delegation.created') {
           const delegationId = typeof message.delegation_id === 'string' ? message.delegation_id : '';
-          if (delegationId && latestTranscript && !delegationBusy && upstream) {
+          const transcript = latestTranscript.trim();
+          if (delegationId && transcript && !delegationBusy && upstream) {
             delegationBusy = true;
-            void answerDelegation({ upstream, delegationId, transcript: latestTranscript })
+            latestTranscript = '';
+            void answerDelegation({ upstream, delegationId, transcript })
               .catch(err => {
                 sendClient(client, {
                   type: 'error',
@@ -345,6 +364,18 @@ export function handleMuseRealtimeConnection(client: WebSocket): void {
 
     if (!upstream || upstream.readyState !== WebSocket.OPEN) return;
     const type = eventTypeOf(event);
+    const message = typeof event.message === 'object' && event.message !== null
+      ? event.message as JsonObject
+      : {};
+    if (typeof event.event_id !== 'string' || !event.event_id.startsWith('evt_') ||
+        event.type !== type || message.type !== type) {
+      sendClient(client, {
+        type: 'error',
+        code: 'INVALID_EVENT_ENVELOPE',
+        error: 'Realtime events require event_id, matching type, and nested message.type fields.'
+      });
+      return;
+    }
     if (type !== 'input_audio_buffer.append' && type !== 'response.cancel') {
       sendClient(client, {
         type: 'error',
@@ -353,10 +384,6 @@ export function handleMuseRealtimeConnection(client: WebSocket): void {
       });
       return;
     }
-
-    const message = typeof event.message === 'object' && event.message !== null
-      ? event.message as JsonObject
-      : event;
     if (
       type === 'input_audio_buffer.append' &&
       (typeof message.audio !== 'string' || message.audio.length > MAX_CLIENT_EVENT_BYTES * 1.2)

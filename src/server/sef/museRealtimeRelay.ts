@@ -9,6 +9,10 @@ const MAX_CLIENT_EVENT_BYTES = 256 * 1024;
 const MAX_TRANSCRIPT_CHARS = 4_000;
 const MAX_OUTPUT_CHARS = 12_000;
 
+function getMetaModelApiKey(): string | null {
+  return process.env.MODEL_API_KEY?.trim() || process.env.META_MODEL_API_KEY?.trim() || null;
+}
+
 type VoiceTicket = { principalId: string; expiresAt: number };
 type JsonObject = Record<string, unknown>;
 
@@ -86,7 +90,7 @@ export function getMuseRealtimeStatus(): {
   activeSessions: number;
 } {
   return {
-    configured: Boolean(process.env.META_MODEL_API_KEY?.trim()),
+    configured: Boolean(getMetaModelApiKey()),
     model: META_REALTIME_MODEL,
     voiceSessionPriceUsdPerMinute: 0.02,
     serverSideKey: true,
@@ -113,9 +117,10 @@ function sendClient(ws: WebSocket, payload: JsonObject): void {
 }
 
 function safeMetaError(message: string): string {
-  const key = process.env.META_MODEL_API_KEY?.trim();
-  const sanitized = sanitizeProviderError(message || 'Muse Realtime Voice connection failed.');
-  return key ? sanitized.split(key).join('[REDACTED]') : sanitized;
+  const keys = [process.env.MODEL_API_KEY?.trim(), process.env.META_MODEL_API_KEY?.trim()].filter((value): value is string => Boolean(value));
+  let sanitized = sanitizeProviderError(message || 'Muse Realtime Voice connection failed.');
+  for (const key of keys) sanitized = sanitized.split(key).join('[REDACTED]');
+  return sanitized;
 }
 
 function selectReasoningModel(): string | null {
@@ -242,7 +247,7 @@ export function handleMuseRealtimeConnection(client: WebSocket): void {
         return;
       }
 
-      const apiKey = process.env.META_MODEL_API_KEY?.trim();
+      const apiKey = getMetaModelApiKey();
       if (!apiKey) {
         sendClient(client, { type: 'error', code: 'MUSE_NOT_CONFIGURED', error: 'META_MODEL_API_KEY is missing from the server environment.' });
         client.close(1011, 'Muse provider not configured');
@@ -283,6 +288,15 @@ export function handleMuseRealtimeConnection(client: WebSocket): void {
             status: 'connected',
             model: META_REALTIME_MODEL,
             reasoningProvider: 'existing-authorized-gemini-provider'
+          });
+        }
+
+        if (type === 'safety_violation') {
+          const violationType = String(message.violation_type || 'UNKNOWN');
+          sendClient(client, {
+            type: 'safety_violation',
+            violationType,
+            note: 'The voice provider blocked this turn. The block was recorded as a challenge candidate; no automatic retry or policy bypass was attempted.'
           });
         }
 

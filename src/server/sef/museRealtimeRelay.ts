@@ -101,8 +101,9 @@ export function getMuseRealtimeStatus(): {
 }
 
 function rawText(raw: Buffer | ArrayBuffer | Buffer[]): string {
-  const data = Array.isArray(raw) ? Buffer.concat(raw) : Buffer.from(raw);
-  return data.toString('utf8');
+  if (Array.isArray(raw)) return Buffer.concat(raw).toString('utf8');
+  if (raw instanceof ArrayBuffer) return Buffer.from(new Uint8Array(raw)).toString('utf8');
+  return raw.toString('utf8');
 }
 
 function eventTypeOf(event: JsonObject): string {

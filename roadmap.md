@@ -285,6 +285,16 @@ The branch is not marked deployed until the local Linux Mint host, SentinelX hos
 The source does not contain the actual public APP_URL/domain. The draft design uses a non-deployable marker until the owner confirms the staging hostname. The official Poppy validator's live survey and milestone checks must then run against staging before any Meta submission.
 
 
+
+### Muse Code local Android/Frida MCP
+
+- Added `tools/muse_code_android_mcp.py`, a stdio MCP server for Meta's Muse Code CLI.
+- Exposes six fixed tools for bridge health, local ADB device discovery, allowlisted package discovery, fixed-observer start, session status, and stop.
+- Uses only the local loopback sidecar and private operator-token file; no arbitrary shell or arbitrary Frida script is exposed.
+- The observer start tool is side-effectful and requires Muse Code's normal approval. Keep Muse Code's OS sandbox enabled and use `--approval-mode untrusted` plus `--sandbox-network proxy-only` for security tasks.
+- CI compiles and tests both the sidecar and Muse Code MCP adapter.
+- This path targets Muse Code, not the consumer Muse app. AI Studio Preview remains a cloud emulator without a verified local ADB route.
+
 ### Current Meta Muse research updates — 2026-12-20
 
 - Meta's December 18 Interests connector announcement describes sharing a user-curated interests summary with other Meta profiles, rather than sharing the full conversation. It is a built-in Meta connector and not a third-party API surface. Meta says ad personalization from Interests will begin no earlier than March 31, 2027.

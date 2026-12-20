@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TARGET_DIR="\${HOME}/.local/state/muse-android-bridge"
-TARGET_FILE="\${TARGET_DIR}/big5-agent.token"
+TARGET_DIR="${HOME}/.local/state/muse-android-bridge"
+TARGET_FILE="${TARGET_DIR}/big5-agent.token"
 LOG_FILE="/tmp/muse-code-big5-token-store.log"
 
 {
@@ -12,7 +12,7 @@ LOG_FILE="/tmp/muse-code-big5-token-store.log"
   mkdir -p "$TARGET_DIR"
   chmod 700 "$TARGET_DIR"
 
-  if [[ "\${1:-}" == "--clipboard" ]]; then
+  if [[ "${1:-}" == "--clipboard" ]]; then
     command -v xclip >/dev/null 2>&1 || {
       echo "xclip is required for --clipboard mode."
       exit 1
@@ -26,9 +26,9 @@ LOG_FILE="/tmp/muse-code-big5-token-store.log"
     exit 2
   fi
 
-  token="\${token//$'\r'/}"
-  token="\${token//$'\n'/}"
-  [[ \${#token} -ge 40 ]] || {
+  token="${token//$'\r'/}"
+  token="${token//$'\n'/}"
+  [[ ${#token} -ge 40 ]] || {
     unset token
     echo "Token is empty or malformed; the destination file was left unchanged."
     exit 1

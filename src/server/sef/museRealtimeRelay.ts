@@ -228,11 +228,13 @@ export function handleMuseRealtimeConnection(client: WebSocket): void {
       ) {
         const next = delegationQueue.shift()!;
         clearTimeout(next.fallbackTimer);
+        const transcript = next.transcript;
+        if (typeof transcript !== 'string' || transcript.length === 0) continue;
         try {
           await answerDelegation({
             upstream,
             delegationId: next.delegationId,
-            transcript: next.transcript
+            transcript
           });
         } catch (err: any) {
           sendClient(client, {

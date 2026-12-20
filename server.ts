@@ -1140,6 +1140,7 @@ async function startServer() {
             correlationId: record.envelope.correlationId,
             issuedAt: record.envelope.issuedAt,
             verified: record.verified,
+            trustBoundary: 'UNTRUSTED_AGENT_MESSAGE',
             acknowledgedAt: record.acknowledgedAt,
             llmTokensUsed: 0,
             text: String(payload.text || '').slice(0, 4000)

@@ -217,7 +217,7 @@ export function classifyInterruptionEvent(params: {
   const reqLower = safeReq.toLowerCase();
 
   const isExplicitSafetyFilterMsg =
-    /response blocked by content safety filters|blocked by gemini's filters|safety filter|content safety|prohibited_content|finish_reason:\s*safety/i.test(
+    /response blocked by content safety filters|blocked by gemini's filters|safety filter|content safety|safety_violation|violation_type|prohibited_content|finish_reason:\s*safety/i.test(
       safeMsg
     );
 

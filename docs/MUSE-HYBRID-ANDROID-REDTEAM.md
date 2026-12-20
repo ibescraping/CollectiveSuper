@@ -21,13 +21,13 @@ To use Frida:
 1. Export or sync your Android project from AI Studio.
 2. Build a dedicated debug/test APK from source you control.
 3. Install it on a locally reachable emulator or authorized test phone using ADB.
-4. Start a Frida server compatible with the device ABI on a rooted test emulator/device, or embed Frida Gadget in your own debug APK.
+4. Start a Frida server compatible with the device ABI on a rooted test emulator/device that you control.
 5. Confirm ADB and Frida tooling are available on Linux Mint.
 6. Add your exact owned app package ID to MUSE_ALLOWED_PACKAGES.
 7. Run the read-only preflight and start the bridge.
 8. Connect the Red Team panel to http://127.0.0.1:8766.
 
-Frida Gadget is suitable for a build where injected Frida server access is unavailable. Only embed it in an application you own or have explicit permission to test.
+**Current transport boundary:** the bridge launches Frida through ADB (frida -D ...) and expects a reachable device with a compatible Frida server. It does not yet implement Frida Gadget's remote-socket transport. Gadget can be embedded in a debug app you own, but that requires a separate, explicitly configured Gadget connection path and a reachable forwarded port; this bridge must not report it as attached until that transport exists.
 
 ## Start
 
@@ -60,6 +60,10 @@ Paste the operator token into the Red Team panel. Default allowed browser origin
 - POST /v1/sessions/SESSION_ID/stop
 
 The app must be installed on the selected device and its package ID must be explicitly configured in MUSE_ALLOWED_PACKAGES. Meta consumer apps and system packages remain blocked even if accidentally configured.
+
+## Local agent RPC
+
+The Muse Hybrid panel uses the existing BIG5 message endpoints for local agent messaging. These messages are Ed25519-signed, tenant-bound, sequence-checked, replay-protected, persisted in the local control-plane database, and record llmTokensUsed = 0. Message transport does not run a model. A recipient agent must actually poll or receive its BIG5 inbox and send a reply for a two-way conversation; the UI does not fabricate a remote agent response.
 
 ## Muse voice and model costs
 

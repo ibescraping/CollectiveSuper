@@ -323,7 +323,7 @@ async function startServer() {
       if (!principal || principal.role !== 'external-agent') {
         return res.status(401).json({ ok: false, code: 'UNAUTHORIZED', error: 'A Muse Code external-agent token is required.' });
       }
-      if (!principal.capabilities.includes(requiredCapability)) {
+      if (!principal.capabilities?.includes(requiredCapability)) {
         return res.status(403).json({ ok: false, code: 'CAPABILITY_DENIED', error: 'The Muse Code token lacks ' + requiredCapability + '.' });
       }
       if (principal.tenant !== DEFAULT_TENANT) {

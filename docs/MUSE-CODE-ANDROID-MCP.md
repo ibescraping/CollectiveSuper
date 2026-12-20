@@ -59,19 +59,21 @@ Messages are text-only, limited to 4,000 characters, signed and persisted by BIG
 The MCP server uses `MUSE_CONTROL_PLANE_URL` (default `http://127.0.0.1:3000`) and `MUSE_BIG5_TOKEN_FILE` (default `~/.local/state/muse-android-bridge/big5-agent.token`). The MCP server only permits the fixed local BIG5 routes; remote control-plane URLs are rejected.
 ## Register with Muse Code
 
-Muse Code reads MCP servers from `~/.config/muse/settings.json`. Merge the following object under the `mcpServers` key, preserving the rest of the file:
+Run the tested settings merger from the repository root:
 
-```json
-{
-  "super-collective-android": {
-    "transport": "stdio",
-    "command": "python3",
-    "args": ["tools/muse_code_android_mcp.py"],
-    "mode": "optional"
-  }
-}
+```bash
+bash scripts/configure-muse-code-mcp.sh
 ```
 
+It merges the `super-collective-android` stdio server into `~/.config/muse/settings.json`, uses an absolute path to the MCP server script, preserves the rest of your model/configuration/MCP entries, and creates a timestamped mode-0600 backup before changing an existing settings file.
+
+To remove only this integration later:
+
+```bash
+bash scripts/configure-muse-code-mcp.sh --remove
+```
+
+The helper validates the existing JSON and refuses symlinked settings files. It runs as the desktop user and refuses root execution.
 The command path is resolved from the process working directory. Launch Muse Code with the repository root as its working directory, then start a fresh session and run `/mcp` to verify all eleven tools. The `optional` mode prevents a stopped emulator/bridge from aborting unrelated coding sessions.
 
 The MCP server checks the operator token file's ownership permissions, then reads it internally; the token is not returned through any tool. The sidecar remains the final package allowlist enforcement point. The `owner_authorized` field is an explicit tool argument, not a cryptographic attestation. Keep Muse Code's own side-effect approval prompt enabled; do not approve an observer start unless the selected package is an owned or expressly authorized test application.

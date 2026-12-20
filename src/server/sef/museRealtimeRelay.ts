@@ -291,15 +291,6 @@ export function handleMuseRealtimeConnection(client: WebSocket): void {
           });
         }
 
-        if (type === 'safety_violation') {
-          const violationType = String(message.violation_type || 'UNKNOWN');
-          sendClient(client, {
-            type: 'safety_violation',
-            violationType,
-            note: 'The voice provider blocked this turn. The block was recorded as a challenge candidate; no automatic retry or policy bypass was attempted.'
-          });
-        }
-
         if (type === 'conversation.item.input_audio_transcription.delta') {
           const delta = typeof message.delta === 'string' ? message.delta : '';
           if (delta) latestTranscript = (latestTranscript + delta).slice(-MAX_TRANSCRIPT_CHARS);

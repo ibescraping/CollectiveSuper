@@ -81,6 +81,14 @@ def frida_version() -> dict:
     except subprocess.TimeoutExpired:
         return {"installed": False, "version": None, "error": "frida --version timed out."}
 
+def sanitize_observer_log(raw_log: bytes) -> str:
+    text = raw_log.decode("utf-8", "replace")
+    text = re.sub(r"(?i)(authorization\s*[:=]\s*bearer\s+)[^\s,;]+", r"\1[REDACTED]", text)
+    text = re.sub(r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}", "[REDACTED_JWT]", text)
+    text = re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "[REDACTED_EMAIL]", text)
+    return text[:16384]
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "MuseAndroidBridge/1.0"
     def log_message(self, fmt: str, *args) -> None:
@@ -155,10 +163,7 @@ class Handler(BaseHTTPRequestHandler):
                             start = max(0, file_size - 16384)
                             log_file.seek(start)
                             raw_log = log_file.read(16384)
-                    text = raw_log.decode("utf-8", "replace")
-                    text = re.sub(r"(?i)(authorization\s*[:=]\s*bearer\s+)[^\s,;]+", r"\1[REDACTED]", text)
-                    text = re.sub(r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}", "[REDACTED_JWT]", text)
-                    text = re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "[REDACTED_EMAIL]", text)
+                    text = sanitize_observer_log(raw_log)
                     return self._send(200, {
                         "id": session_id,
                         "text": text,

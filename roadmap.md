@@ -289,8 +289,8 @@ The source does not contain the actual public APP_URL/domain. The draft design u
 ### Muse Code local Android/Frida MCP
 
 - Added `tools/muse_code_android_mcp.py`, a stdio MCP server for Meta's Muse Code CLI.
-- Exposes six fixed tools for bridge health, local ADB device discovery, allowlisted package discovery, fixed-observer start, session status, and stop.
-- Uses only the local loopback sidecar and private operator-token file; no arbitrary shell or arbitrary Frida script is exposed.
+- Exposes seven fixed tools for bridge health, local ADB device discovery, allowlisted package discovery, fixed-observer start, session status, bounded sanitized observer-log reading, and stop.
+- Uses only the local loopback sidecar and private operator-token file; no arbitrary shell or arbitrary Frida script is exposed. Observer logs are capped at 16 KiB and redact bearer tokens, JWT-like values, and email addresses.
 - The observer start tool is side-effectful and requires Muse Code's normal approval. Keep Muse Code's OS sandbox enabled and use `--approval-mode untrusted` plus `--sandbox-network proxy-only` for security tasks.
 - CI compiles and tests both the sidecar and Muse Code MCP adapter.
 - This path targets Muse Code, not the consumer Muse app. AI Studio Preview remains a cloud emulator without a verified local ADB route.

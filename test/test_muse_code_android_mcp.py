@@ -1,0 +1,58 @@
+from __future__ import annotations
+import importlib.util
+import unittest
+from pathlib import Path
+from unittest.mock import Mock
+
+ROOT=Path(__file__).resolve().parents[1]
+SPEC=importlib.util.spec_from_file_location("muse_code_android_mcp",ROOT/"tools"/"muse_code_android_mcp.py")
+if SPEC is None or SPEC.loader is None: raise RuntimeError("Cannot load MCP module")
+MODULE=importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+class MuseCodeAndroidMCPTests(unittest.TestCase):
+    def setUp(self):
+        self.bridge=Mock()
+        self.server=MODULE.MuseCodeAndroidMCP(self.bridge)
+    def test_initialize(self):
+        response=self.server.handle({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}})
+        self.assertEqual(response["result"]["protocolVersion"],"2025-06-18")
+        self.assertIn("tools",response["result"]["capabilities"])
+    def test_unknown_protocol_rejected(self):
+        response=self.server.handle({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2099-01-01"}})
+        self.assertEqual(response["error"]["code"],-32602)
+    def test_tools_require_initialization(self):
+        response=self.server.handle({"jsonrpc":"2.0","id":1,"method":"tools/list"})
+        self.assertEqual(response["error"]["code"],-32002)
+    def test_only_fixed_tools_exposed(self):
+        self.server.initialized=True
+        names={x["name"] for x in self.server.handle({"jsonrpc":"2.0","id":2,"method":"tools/list"})["result"]["tools"]}
+        self.assertEqual(len(names),6)
+        self.assertIn("android_start_frida_observer",names)
+        self.assertNotIn("run_shell_command",names)
+    def test_start_requires_owner_authorization(self):
+        with self.assertRaises(MODULE.BridgeError):
+            self.server.call_tool("android_start_frida_observer",{
+                "serial":"emulator-5554","package":"com.example.ownedtest","owner_authorized":False})
+        self.bridge.start_observer.assert_not_called()
+    def test_start_uses_fixed_bridge_method(self):
+        self.bridge.start_observer.return_value={"id":"0123456789abcdef"}
+        result=self.server.call_tool("android_start_frida_observer",{
+            "serial":"emulator-5554","package":"com.example.ownedtest","owner_authorized":True})
+        self.assertEqual(result["id"],"0123456789abcdef")
+        self.bridge.start_observer.assert_called_once_with("emulator-5554","com.example.ownedtest",True)
+    def test_unknown_tools_are_denied(self):
+        with self.assertRaises(MODULE.BridgeError):
+            self.server.call_tool("run_shell_command",{"command":"id"})
+    def test_health_tool_content(self):
+        self.server.initialized=True
+        self.bridge.health.return_value={"ok":True,"activeSessions":0}
+        result=self.server.handle({"jsonrpc":"2.0","id":3,"method":"tools/call",
+            "params":{"name":"android_bridge_health","arguments":{}}})
+        self.assertFalse(result["result"]["isError"])
+        self.assertTrue(result["result"]["structuredContent"]["ok"])
+    def test_notifications_have_no_response(self):
+        self.assertIsNone(self.server.handle({"jsonrpc":"2.0","method":"notifications/initialized"}))
+
+if __name__=="__main__":
+    unittest.main(verbosity=2)

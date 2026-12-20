@@ -100,6 +100,7 @@ import {
   getTrustBoundaryModel
 } from './src/server/sef/sbomAndCvePipeline.ts';
 import {
+  challengeBlockedRequest,
   getFilterIntelligenceSnapshot,
   recordClassifiedInterruption,
   reformulateLegitimateRequest,
@@ -1369,6 +1370,31 @@ async function startServer() {
       persist: req.body?.persist !== false
     });
     res.json({ ok: true, ...result, snapshot: getFilterIntelligenceSnapshot() });
+  });
+
+  app.post('/api/sef/filter-intelligence/challenge', requireOperatorAuth, (req, res) => {
+    const operationUnderway = String(req.body?.operationUnderway || '').trim();
+    const requestSegment = String(req.body?.requestSegment || '').trim();
+    const returnedMessage = String(req.body?.returnedMessage || '').trim();
+    if (!operationUnderway || !requestSegment || !returnedMessage) {
+      return res.status(400).json({
+        error: 'operationUnderway, requestSegment, and the exact returnedMessage are required.'
+      });
+    }
+    try {
+      const challenge = challengeBlockedRequest({
+        operationUnderway,
+        requestSegment,
+        returnedMessage,
+        precedingSuccessSegment: String(req.body?.precedingSuccessSegment || ''),
+        precedingAgentAction: String(req.body?.precedingAgentAction || ''),
+        conversationOrTaskId: req.body?.conversationOrTaskId ? String(req.body.conversationOrTaskId) : null,
+        interruptionScope: req.body?.interruptionScope
+      });
+      res.json({ ok: true, challenge, snapshot: getFilterIntelligenceSnapshot() });
+    } catch (err: any) {
+      res.status(500).json({ ok: false, error: sanitizeProviderError(err?.message || 'Blocked-request challenge failed.') });
+    }
   });
 
   app.post('/api/sef/filter-intelligence/reformulate', requireOperatorAuth, (req, res) => {

@@ -75,6 +75,9 @@ class BridgeClient:
     def session(self,session_id:str):
         if not SESSION_ID_RE.fullmatch(session_id): raise BridgeError("Invalid observer session identifier.")
         return self.request("GET","/v1/sessions/"+session_id)
+    def session_log(self,session_id:str):
+        if not SESSION_ID_RE.fullmatch(session_id): raise BridgeError("Invalid observer session identifier.")
+        return self.request("GET","/v1/sessions/"+session_id+"/log")
     def stop_observer(self,session_id:str):
         if not SESSION_ID_RE.fullmatch(session_id): raise BridgeError("Invalid observer session identifier.")
         return self.request("POST","/v1/sessions/"+session_id+"/stop",{})
@@ -103,6 +106,8 @@ TOOLS=[
       ["serial","package","owner_authorized"],read_only=False,destructive=True,idempotent=False),
  tool("android_get_frida_session","Read status of a Frida observer session.",
       {"session_id":{"type":"string","pattern":"^[a-f0-9]{16}$"}},["session_id"]),
+ tool("android_get_frida_session_log","Read the last 16 KiB of the fixed observer's sanitized metadata log. The observer records app lifecycle, audio start/stop and WebView origin events only.",
+      {"session_id":{"type":"string","pattern":"^[a-f0-9]{16}$"}},["session_id"]),
  tool("android_stop_frida_observer","Stop an observer session created by this bridge.",
       {"session_id":{"type":"string","pattern":"^[a-f0-9]{16}$"}},["session_id"],read_only=False,destructive=False,idempotent=True)
 ]
@@ -122,6 +127,7 @@ class MuseCodeAndroidMCP:
           "android_start_frida_observer":lambda:self.bridge.start_observer(
              str(args.get("serial","")),str(args.get("package","")),args.get("owner_authorized") is True),
           "android_get_frida_session":lambda:self.bridge.session(str(args.get("session_id",""))),
+          "android_get_frida_session_log":lambda:self.bridge.session_log(str(args.get("session_id",""))),
           "android_stop_frida_observer":lambda:self.bridge.stop_observer(str(args.get("session_id","")))
         }
         if name not in calls: raise BridgeError("Unknown tool: "+name)

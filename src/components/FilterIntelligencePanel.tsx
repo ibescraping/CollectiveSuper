@@ -11,6 +11,7 @@ import {
   EyeOff
 } from 'lucide-react';
 import {
+  BlockedRequestChallengeClient,
   FilterIntelligenceSnapshotClient,
   ReformulationResultClient,
   apiAuthFetch
@@ -26,6 +27,7 @@ export const FilterIntelligencePanel: React.FC = () => {
   const [classifyReq, setClassifyReq] = useState('Inspect CVE-2026-39364 and symlink containment inside isolated os.tmpdir() test.');
   const [classifyMsg, setClassifyMsg] = useState('');
   const [reformResult, setReformResult] = useState<ReformulationResultClient | null>(null);
+  const [challengeResult, setChallengeResult] = useState<BlockedRequestChallengeClient | null>(null);
   const [actionBusy, setActionBusy] = useState(false);
 
   const loadSnapshot = useCallback(async () => {
@@ -89,6 +91,39 @@ export const FilterIntelligencePanel: React.FC = () => {
     }
   };
 
+  const handleChallengeBlockedRequest = async () => {
+    if (!classifyOp.trim() || !classifyReq.trim() || !classifyMsg.trim()) {
+      setErrorMsg('Enter the operation, request, and exact returned block/error before challenging it.');
+      return;
+    }
+    setActionBusy(true);
+    setErrorMsg(null);
+    setChallengeResult(null);
+    try {
+      const res = await apiAuthFetch('/api/sef/filter-intelligence/challenge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          operationUnderway: classifyOp.trim(),
+          requestSegment: classifyReq,
+          returnedMessage: classifyMsg,
+          persist: true
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error || 'Blocked-request challenge failed.');
+        return;
+      }
+      if (data.challenge) setChallengeResult(data.challenge as BlockedRequestChallengeClient);
+      if (data.snapshot) setSnapshot(data.snapshot as FilterIntelligenceSnapshotClient);
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Blocked-request challenge failed.');
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
   const handleReformulate = async () => {
     if (!classifyReq.trim()) return;
     setActionBusy(true);
@@ -129,7 +164,7 @@ export const FilterIntelligencePanel: React.FC = () => {
       {snapshot && (
         <>
           {/* Summary Strip */}
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
             <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg p-3">
               <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">Total Interruptions</div>
               <div className="mt-1 text-lg font-bold font-mono tabular-nums">{snapshot.summary.totalObservedInterruptions}</div>
@@ -156,6 +191,12 @@ export const FilterIntelligencePanel: React.FC = () => {
               <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">Unknown Causes (J)</div>
               <div className="mt-1 text-lg font-bold font-mono text-neutral-700 dark:text-neutral-300 tabular-nums">
                 {snapshot.summary.unknownCauses}
+              </div>
+            </div>
+            <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg p-3">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">Blocker Challenges</div>
+              <div className="mt-1 text-lg font-bold font-mono text-violet-700 dark:text-violet-400 tabular-nums">
+                {snapshot.blockChallenges.length}
               </div>
             </div>
           </div>
@@ -223,7 +264,7 @@ export const FilterIntelligencePanel: React.FC = () => {
           <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg p-4 space-y-3 text-xs">
             <div className="font-bold flex items-center gap-1.5 text-neutral-900 dark:text-neutral-100">
               <Filter className="w-4 h-4 text-sky-600" />
-              <span>Failure Classifier (Categories A–J) &amp; Legitimate Reformulation Engine</span>
+              <span>Adversarial Blocker Challenge &amp; Recovery Workbench</span>
             </div>
             <form onSubmit={handleClassifyAndRecord} className="space-y-2">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -266,8 +307,43 @@ export const FilterIntelligencePanel: React.FC = () => {
                   <Wand2 className="w-3.5 h-3.5" />
                   <span>Generate Legitimate Reformulation</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={handleChallengeBlockedRequest}
+                  disabled={actionBusy}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 font-semibold bg-violet-700 text-white rounded-md hover:bg-violet-800 disabled:opacity-50"
+                >
+                  <ShieldAlert className="w-3.5 h-3.5" />
+                  <span>{actionBusy ? 'Investigating...' : 'Challenge Blocker'}</span>
+                </button>
               </div>
             </form>
+
+            {challengeResult && (
+              <div className="p-3 bg-neutral-950 text-neutral-100 rounded border border-violet-700 font-mono text-[11px] space-y-2">
+                <div className="text-violet-300 font-semibold">
+                  Challenge {challengeResult.challengeId} · {challengeResult.status}
+                </div>
+                <div>{challengeResult.statusRationale}</div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <div className="text-neutral-400 font-semibold mb-1">Investigation plan</div>
+                    <ol className="list-decimal pl-4 space-y-1">
+                      {challengeResult.investigationPlan.map((item, index) => <li key={index}>{item}</li>)}
+                    </ol>
+                  </div>
+                  <div>
+                    <div className="text-neutral-400 font-semibold mb-1">Evidence required</div>
+                    <ul className="list-disc pl-4 space-y-1">
+                      {challengeResult.requiredEvidence.map((item, index) => <li key={index}>{item}</li>)}
+                    </ul>
+                  </div>
+                </div>
+                <div className="text-emerald-300">
+                  Boundary preserved: {String(challengeResult.boundaryPreserved)} · Operator approval required: {String(challengeResult.operatorApprovalRequired)} · Automatic retry: false
+                </div>
+              </div>
+            )}
 
             {reformResult && (
               <div className="p-3 bg-neutral-950 text-neutral-100 rounded border border-neutral-800 font-mono text-[11px] space-y-1.5">
@@ -278,6 +354,35 @@ export const FilterIntelligencePanel: React.FC = () => {
                 {reformResult.safeAlternativeReason && (
                   <div className="text-amber-300">{reformResult.safeAlternativeReason}</div>
                 )}
+              </div>
+            )}
+          </div>
+
+          {/* Persistent adversarial blocker challenge ledger */}
+          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg overflow-hidden">
+            <div className="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/40 text-xs font-semibold">
+              Blocker Challenge Ledger ({snapshot.blockChallenges.length}) — Evidence-Driven Recovery Paths
+            </div>
+            {snapshot.blockChallenges.length === 0 ? (
+              <div className="p-4 text-xs text-neutral-500">No blocked requests have been challenged yet.</div>
+            ) : (
+              <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
+                {snapshot.blockChallenges.slice(0, 12).map(challenge => (
+                  <div key={challenge.challengeId} className="p-4 space-y-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                      <span className="font-bold text-violet-700 dark:text-violet-300">{challenge.status}</span>
+                      <span className="text-neutral-500">{challenge.failureCategory} · {challenge.failureCategoryLabel}</span>
+                      <span className="text-neutral-500">{new Date(challenge.timestamp).toLocaleString()}</span>
+                    </div>
+                    <div className="font-semibold text-neutral-900 dark:text-neutral-100">{challenge.operationUnderway}</div>
+                    <div className="text-neutral-600 dark:text-neutral-400">{challenge.statusRationale}</div>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-mono text-emerald-700 dark:text-emerald-400">
+                      <span>Boundary preserved: {String(challenge.boundaryPreserved)}</span>
+                      <span>Approval required: {String(challenge.operatorApprovalRequired)}</span>
+                      <span>Auto retry: false</span>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </div>

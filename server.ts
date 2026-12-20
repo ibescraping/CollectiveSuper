@@ -41,6 +41,8 @@ import {
 } from './src/server/geminiChiefEngineer.ts';
 import { DiagnosticMeasurement } from './src/server/sandboxTypes.ts';
 import {
+  DEFAULT_TENANT,
+  getIdentity,
   listIdentities,
   enrollIdentity,
   rotateIdentityKey,
@@ -137,6 +139,9 @@ import {
   authenticateOperatorPasscode,
   claimOperatorPasscode,
   getOperatorAuthStatus,
+  issueExternalAgentToken,
+  listExternalAgentTokens,
+  revokeExternalAgentToken,
   requireOperatorAuth,
   validateSafeOutboundUrl,
   verifyOperatorBearerHeader
@@ -310,6 +315,46 @@ function getWorkspaceFilesystemDiagnostic(): { dfText: string; measurement: Diag
 
 async function startServer() {
   const app = express();
+  const MUSE_CODE_BIG5_IDENTITY_ID = 'agent:muse-code';
+  const MUSE_CODE_BIG5_SIGNING_CAPABILITY = 'MUSE_CODE_MESSAGE_SEND';
+  const requireMuseCodeRpcCapability = (requiredCapability: 'muse-code:read' | 'muse-code:send') =>
+    (req: AuthenticatedRequest, res: any, next: (error?: any) => void) => {
+      const principal = verifyOperatorBearerHeader(req.headers.authorization);
+      if (!principal || principal.role !== 'external-agent') {
+        return res.status(401).json({ ok: false, code: 'UNAUTHORIZED', error: 'A Muse Code external-agent token is required.' });
+      }
+      if (!principal.capabilities.includes(requiredCapability)) {
+        return res.status(403).json({ ok: false, code: 'CAPABILITY_DENIED', error: 'The Muse Code token lacks ' + requiredCapability + '.' });
+      }
+      if (principal.tenant !== DEFAULT_TENANT) {
+        return res.status(403).json({ ok: false, code: 'TENANT_NOT_SUPPORTED', error: 'Muse Code BIG5 RPC is currently enrolled in the default tenant only.' });
+      }
+      req.authPrincipal = principal;
+      next();
+    };
+  const getMuseCodeBig5Identity = (actor: string) => {
+    ensureDefaultControlPlaneIdentities();
+    let identity = getIdentity(MUSE_CODE_BIG5_IDENTITY_ID);
+    if (!identity) {
+      const enrolled = enrollIdentity({
+        id: MUSE_CODE_BIG5_IDENTITY_ID,
+        tenant: DEFAULT_TENANT,
+        kind: 'agent',
+        label: 'Muse Code Local MCP Agent',
+        machineIdentityId: 'machine:control-plane',
+        runtimeIncarnationId: 'muse-code-local-mcp',
+        capabilities: [MUSE_CODE_BIG5_SIGNING_CAPABILITY],
+        actor
+      });
+      if (!enrolled.ok) throw new Error(enrolled.error);
+      identity = enrolled.identity;
+    }
+    if (identity.revoked || identity.kind !== 'agent' || identity.tenant !== DEFAULT_TENANT ||
+        !identity.capabilities.includes(MUSE_CODE_BIG5_SIGNING_CAPABILITY)) {
+      throw new Error('The enrolled Muse Code BIG5 identity is revoked or has an incompatible scope. Operator review is required.');
+    }
+    return identity;
+  };
   app.use(
     express.json({
       limit: '500mb',
@@ -1014,6 +1059,144 @@ async function startServer() {
     const dispatched = dispatchBig5Message(signed.envelope);
     if (!dispatched.ok) return res.status(400).json(dispatched);
     res.json(dispatched);
+  });
+
+  // Dedicated least-privilege RPC bridge for Meta Muse Code.
+  // The MCP process uses an external-agent token; this server signs BIG5 envelopes using agent:muse-code.
+  app.post('/api/sef/big5/muse-code/enroll', requireOperatorAuth, (req: AuthenticatedRequest, res) => {
+    if (req.authPrincipal!.tenant !== DEFAULT_TENANT) {
+      return res.status(403).json({ ok: false, error: 'Muse Code BIG5 RPC enrollment currently supports the default tenant only.' });
+    }
+    try {
+      const identity = getMuseCodeBig5Identity(req.authPrincipal!.principalId);
+      const issued = issueExternalAgentToken({
+        label: 'Muse Code Local BIG5 RPC',
+        capabilities: ['muse-code:read', 'muse-code:send'],
+        createdBy: req.authPrincipal!.principalId,
+        tenant: DEFAULT_TENANT,
+        ttlHours: 168
+      });
+      if (!issued.ok) return res.status(500).json({ ok: false, error: issued.error });
+      res.json({
+        ok: true,
+        identity: { id: identity.id, label: identity.label, tenant: identity.tenant, capabilities: identity.capabilities },
+        token: issued.token,
+        tokenId: issued.record.tokenId,
+        expiresAt: issued.record.expiresAt,
+        note: 'Save this external-agent token once in a mode-0600 file. It has only muse-code:read and muse-code:send capabilities.'
+      });
+    } catch (err: any) {
+      res.status(409).json({ ok: false, error: sanitizeProviderError(err?.message || 'Muse Code identity enrollment failed.') });
+    }
+  });
+
+  app.post('/api/sef/big5/muse-code/revoke-token', requireOperatorAuth, (req: AuthenticatedRequest, res) => {
+    const tokenId = String(req.body?.tokenId || '').trim();
+    if (!/^agtok-[a-f0-9]{16}$/.test(tokenId)) {
+      return res.status(400).json({ ok: false, error: 'A valid Muse Code external-agent tokenId is required.' });
+    }
+    const record = listExternalAgentTokens().find(item => item.tokenId === tokenId);
+    if (!record || record.label !== 'Muse Code Local BIG5 RPC' || record.createdBy !== req.authPrincipal!.principalId) {
+      return res.status(404).json({ ok: false, error: 'Muse Code token was not found for this operator.' });
+    }
+    const revoked = revokeExternalAgentToken(tokenId);
+    if (!revoked.ok) return res.status(404).json({ ok: false, error: revoked.error });
+    res.json({ ok: true, tokenId, revoked: true, revokedAt: revoked.record?.revokedAt || new Date().toISOString() });
+  });
+
+  app.get('/api/sef/big5/muse-code/agents', requireMuseCodeRpcCapability('muse-code:read'), (req: AuthenticatedRequest, res) => {
+    const agents = listIdentities(req.authPrincipal!.tenant)
+      .filter(identity => identity.kind === 'agent' && !identity.revoked && identity.id !== MUSE_CODE_BIG5_IDENTITY_ID)
+      .map(identity => ({ id: identity.id, label: identity.label, capabilities: identity.capabilities, enrolledAt: identity.enrolledAt }));
+    res.json({ ok: true, agents });
+  });
+
+  app.get('/api/sef/big5/muse-code/inbox', requireMuseCodeRpcCapability('muse-code:read'), (req: AuthenticatedRequest, res) => {
+    try {
+      const identity = getMuseCodeBig5Identity(req.authPrincipal!.principalId);
+      const records = listBig5Messages('inbox', identity.id, req.authPrincipal!.tenant)
+        .filter(record => {
+          const payload = record.envelope.payload as Record<string, unknown>;
+          return payload?.channel === 'muse-hybrid' && payload?.kind === 'rpc-chat';
+        })
+        .slice(-100)
+        .reverse()
+        .map(record => {
+          const payload = record.envelope.payload as Record<string, unknown>;
+          return {
+            messageId: record.messageId,
+            senderId: record.envelope.senderId,
+            recipientId: record.envelope.recipientId,
+            messageType: record.envelope.messageType,
+            correlationId: record.envelope.correlationId,
+            issuedAt: record.envelope.issuedAt,
+            verified: record.verified,
+            acknowledgedAt: record.acknowledgedAt,
+            llmTokensUsed: 0,
+            text: String(payload.text || '').slice(0, 4000)
+          };
+        });
+      res.json({ ok: true, identityId: identity.id, messages: records, llmTokensUsed: 0 });
+    } catch (err: any) {
+      res.status(409).json({ ok: false, error: sanitizeProviderError(err?.message || 'Muse Code inbox unavailable.') });
+    }
+  });
+
+  app.post('/api/sef/big5/muse-code/messages/send', requireMuseCodeRpcCapability('muse-code:send'), (req: AuthenticatedRequest, res) => {
+    try {
+      const identity = getMuseCodeBig5Identity(req.authPrincipal!.principalId);
+      const recipientId = String(req.body?.recipientId || '').trim();
+      const text = String(req.body?.text || '').trim();
+      if (!recipientId || recipientId.length > 160) return res.status(400).json({ ok: false, error: 'A recipientId is required.' });
+      if (!text || text.length > 4000) return res.status(400).json({ ok: false, error: 'Message text must be 1 to 4000 characters.' });
+      const recipient = getIdentity(recipientId);
+      if (!recipient || recipient.revoked || recipient.kind !== 'agent' || recipient.tenant !== req.authPrincipal!.tenant ||
+          recipient.id === identity.id) {
+        return res.status(403).json({ ok: false, code: 'RECIPIENT_NOT_ALLOWED', error: 'Recipient must be an active agent in the same tenant.' });
+      }
+      const signed = createSignedBig5Envelope({
+        tenant: req.authPrincipal!.tenant,
+        senderId: identity.id,
+        recipientId,
+        messageType: 'PROGRESS_REPORT',
+        capabilityAuthorization: MUSE_CODE_BIG5_SIGNING_CAPABILITY,
+        payload: {
+          protocol: 'MUSE_HYBRID_RPC/1.0',
+          channel: 'muse-hybrid',
+          kind: 'rpc-chat',
+          text,
+          source: 'muse-code-mcp',
+          sentAt: new Date().toISOString(),
+          llmTokensUsed: 0
+        }
+      });
+      if (!signed.ok) return res.status(400).json(signed);
+      const dispatched = dispatchBig5Message(signed.envelope);
+      if (!dispatched.ok) return res.status(400).json(dispatched);
+      res.json({
+        ok: true,
+        messageId: dispatched.record.messageId,
+        senderId: identity.id,
+        recipientId,
+        llmTokensUsed: 0
+      });
+    } catch (err: any) {
+      res.status(409).json({ ok: false, error: sanitizeProviderError(err?.message || 'Muse Code message dispatch failed.') });
+    }
+  });
+
+  app.post('/api/sef/big5/muse-code/messages/:id/ack', requireMuseCodeRpcCapability('muse-code:read'), (req: AuthenticatedRequest, res) => {
+    try {
+      const identity = getMuseCodeBig5Identity(req.authPrincipal!.principalId);
+      const message = listBig5Messages('inbox', identity.id, req.authPrincipal!.tenant)
+        .find(record => record.messageId === req.params.id);
+      if (!message || !message.verified) return res.status(404).json({ ok: false, error: 'Verified Muse Code inbox message not found.' });
+      const result = acknowledgeBig5Message(message.messageId);
+      if (!result.ok) return res.status(404).json({ ok: false, error: 'Message acknowledgement failed.' });
+      res.json({ ok: true, messageId: message.messageId, acknowledgedAt: result.record?.acknowledgedAt, llmTokensUsed: 0 });
+    } catch (err: any) {
+      res.status(409).json({ ok: false, error: sanitizeProviderError(err?.message || 'Muse Code message acknowledgement failed.') });
+    }
   });
 
   // Authenticated Network Transport Receiver for independent enrolled runtimes (Ed25519 signed HTTP headers)

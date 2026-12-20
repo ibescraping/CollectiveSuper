@@ -96,7 +96,7 @@ Muse Hybrid is being delivered on the draft branch `feat/muse-android-frida-hybr
 
 ### Muse Code local security tooling
 
-The branch also contains a local stdio MCP adapter for **Muse Code**, Meta's separate terminal coding agent. It exposes the fixed Android/Frida observer tools to a Muse Code session; this is not the consumer Muse app connector or the Poppy integration. Setup and approval requirements are documented in `docs/MUSE-CODE-ANDROID-MCP.md`. Keep Muse Code's OS sandbox and human tool-approval layer enabled.
+The branch also contains a local stdio MCP adapter for **Muse Code**, Meta's separate terminal coding agent. It exposes seven fixed Android/Frida observer tools, including bounded sanitized observer-log reading, to a Muse Code session; this is not the consumer Muse app connector or the Poppy integration. Setup and approval requirements are documented in `docs/MUSE-CODE-ANDROID-MCP.md`. Keep Muse Code's OS sandbox and human tool-approval layer enabled.
 
 ## 9. Meta Muse — Poppy Company Connector
 

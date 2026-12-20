@@ -30,6 +30,7 @@ import {
   apiAuthFetch
 } from '../utils/workspaceApi';
 import { FilterIntelligencePanel } from './FilterIntelligencePanel';
+import { MuseHybridPanel } from './MuseHybridPanel';
 import {
   AssumptionsAndContradictionsPanel,
   EvidenceExplorerPanel,
@@ -54,7 +55,8 @@ type RedTeamSectionTab =
   | 'telemetry'
   | 'cves'
   | 'sbom'
-  | 'boundaries';
+  | 'boundaries'
+  | 'muse-hybrid';
 
 export const RedTeamView: React.FC<RedTeamViewProps> = ({
   isAuthenticated,
@@ -515,7 +517,8 @@ export const RedTeamView: React.FC<RedTeamViewProps> = ({
           { id: 'telemetry', label: 'Env & Harness Probes' },
           { id: 'cves', label: `Phase 2 CVE Ledger (${report?.cveVerificationLedger?.length || 0})` },
           { id: 'sbom', label: `CycloneDX 1.5 SBOM (${sbom?.summary.totalComponents || 0})` },
-          { id: 'boundaries', label: `4-Tier Boundaries (${trustBoundaries.length})` }
+          { id: 'boundaries', label: `4-Tier Boundaries (${trustBoundaries.length})` },
+          { id: 'muse-hybrid', label: 'Muse Hybrid + Android / Frida' }
         ].map(tab => (
           <button
             key={tab.id}
@@ -1028,6 +1031,7 @@ export const RedTeamView: React.FC<RedTeamViewProps> = ({
       )}
 
       {sectionTab === 'filter-intel' && <FilterIntelligencePanel />}
+      {sectionTab === 'muse-hybrid' && <MuseHybridPanel />}
 
       {sectionTab === 'cves' && report?.cveVerificationLedger && (
         <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg overflow-hidden">

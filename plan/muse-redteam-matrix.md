@@ -51,3 +51,19 @@ Meta publicly announced a Muse bug-bounty program, but this document does not su
 - Record observed, inferred, and untested statements separately.
 - Preserve original evidence before any remediation.
 - Report potential issues through Meta's current bug-bounty channel when the affected asset and behavior are in scope.
+
+## Additional product-terms and bounty-scope gate
+
+Meta's Muse Supplemental Terms of Service (effective November 17, 2026) prohibit reverse engineering, decompiling, or disassembling Muse, including outputs, except where applicable law expressly prohibits that restriction. They also prohibit bypassing third-party access controls and unauthorized access. This test matrix does not authorize those activities.
+
+Meta's November 2, 2026 public bounty update reports 630+ submissions, 64 valid findings, and approximately $1.2 million in awards, and describes several historical issue classes. The bug-bounty portal could not be accessed by the automated research client; the exact current in-scope Muse assets, AI Studio Preview coverage, and allowed techniques remain unverified.
+
+Before any test against Meta-controlled targets, obtain the current program policy and confirm the exact asset, application version, environment, and test method. Until then, limit execution to Super Collective-owned code, test accounts, local debug builds, and canary systems.
+
+The publicly disclosed historical issue classes are treated as regression themes only:
+- tool-output/prompt-injection confusion;
+- one-time-passcode redaction coverage;
+- Android deep-link host/scheme validation;
+- trusted-proxy header assumptions.
+
+This plan does not include reproducing the historical exploit chains or extracting private app/VM behavior.

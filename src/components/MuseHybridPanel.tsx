@@ -1011,7 +1011,7 @@ export const MuseHybridPanel: React.FC = () => {
         <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-200">
           <div className="font-semibold">AI Studio cloud emulator limitation</div>
           <p className="mt-1">
-            Google documents a browser-based Android emulator and browser-mediated device installation, not a local ADB endpoint for external Frida clients. This bridge reports only devices actually visible to ADB on this laptop. For the cloud preview, use a debug build with Frida Gadget embedded in your own app or export the source and test it on a local emulator.
+            Google documents a browser-based Android emulator and browser-mediated device installation, not a local ADB endpoint for external Frida clients. This bridge currently uses ADB with a compatible frida-server and reports only devices actually visible to local ADB. It does not yet implement Frida Gadget remote-socket transport. Export the app source and test an owned debug build on a local emulator with frida-server; the AI Studio cloud preview remains unattached.
           </p>
           <p className="mt-1">
             This observer captures lifecycle, audio start/stop and WebView origin metadata only. It does not collect microphone payloads, credentials, cookies, private app files, or account data.

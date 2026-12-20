@@ -80,3 +80,34 @@ The exact current asset scope, exclusions, testing rules, and rules for the AI S
 - Personal Agent Protocol 1.0: https://personalagentprotocol.org/docs/1.0/spec
 - Personal Agent Protocol Company implementation kit: https://github.com/personal-agent-protocol/personal-agent-protocol/tree/main/skills/implement-personal-agent-protocol
 - Meta bug-bounty portal linked by Meta's security article: https://bugbounty.meta.com/
+
+## Current product, privacy, and terms updates (December 20, 2026)
+
+### Interests connector (announced December 18, 2026)
+
+Meta announced the built-in Interests connector. When enabled, it compiles a summary of a user's interests and shopping preferences from conversations and shares that summary with profiles in the user's Meta Account, including Instagram and Facebook. Meta says it shares the summary rather than the entire conversation, provides controls to view/edit/remove/disconnect the summary, and says use for ad personalization will start no earlier than March 31, 2027. The announcement describes a built-in Meta connector, not a public third-party connector API. It is therefore product behavior to account for in user-facing privacy explanations, not a capability for Super Collective to call or clone.
+
+### Privacy policy (effective November 16, 2026)
+
+The policy describes each user's Muse VM as isolated, says connected apps may provide data proactively, and says disconnecting a Connector stops new data exchange but does not automatically erase information already placed in Muse memory or conversation history. Users can separately request forgetting/deletion. The policy also describes a Data Controls setting governing use of interactions to improve Meta AI. A third-party connector should therefore minimize returned data and disclose its own retention and deletion behavior rather than assume that disconnecting erases all downstream copies.
+
+### Bounty program status (report dated November 2, 2026)
+
+Meta's public post reports over 630 submissions, 64 valid findings, and approximately USD 1.2 million awarded to date. It describes previously disclosed finding classes involving prompt injection disguised as tool output, formatting cases missed by one-time-passcode redaction, Android link-handler/host validation that exposed credentials, and proxy trust assumptions. These are historical public disclosures and should be treated as high-level regression themes, not instructions for reproducing the issues.
+
+The post says the Muse program is public and advertises awards up to USD 300,000, including up to USD 130,000 for prompt-injection reports affecting one user. The current bounty portal was not accessible to the automated research client, so the current in-scope asset list, exclusions, and allowed test methods remain unverified. Before any test against Meta's app, cloud VM, or Android integration, obtain the current written scope from the portal.
+
+### Contractual reverse-engineering restriction
+
+Meta's Muse Supplemental Terms of Service (effective November 17, 2026) state that users may not reverse engineer, decompile, or disassemble Muse or any portion of it, including outputs, except to the extent that the restriction is expressly prohibited under applicable law. They also prohibit circumventing third-party security/access controls and unauthorized access. This review therefore remains limited to public disclosures, documented APIs/protocols, and Super Collective's own connector/test infrastructure. It does not include decompiling Muse binaries, extracting private app protocols, probing private VM internals, or attempting to evade product controls. Any statutory research exception must be assessed by qualified counsel for the actual jurisdiction and activity.
+
+## Revised practical reverse-engineering boundary
+
+| Work item | Status |
+| --------- | ------ |
+| Analyze Meta's public product, architecture, privacy, connector, Poppy, and security disclosures | In scope for this documentation project |
+| Implement a Poppy connector against Super Collective's own staging service | Proposed, awaiting owner approval of the design |
+| Red-team Super Collective's own connector, authorization, SentinelX adapter, and Android debug client | In scope when the environment and test credentials are owned/authorized |
+| Test Meta Muse using the official bug-bounty process | Await exact in-scope target and test-method confirmation |
+| Decompile/repackage Muse app, extract private protocol, or inspect private VM internals | Excluded from this project |
+| Bypass Sentinel approvals, authentication, connector scopes, or egress controls | Excluded |

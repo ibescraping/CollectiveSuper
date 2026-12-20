@@ -151,6 +151,7 @@ export const MuseHybridPanel: React.FC = () => {
   const userTranscriptRef = useRef('');
   const assistantTranscriptRef = useRef('');
   const sessionTicketRef = useRef('');
+  const sessionReadyRef = useRef(false);
 
   const loadMuseStatus = useCallback(async () => {
     setMuseStatusError(null);
@@ -193,6 +194,7 @@ export const MuseHybridPanel: React.FC = () => {
   const stopVoice = useCallback((reason?: string) => {
     const socket = socketRef.current;
     socketRef.current = null;
+    sessionReadyRef.current = false;
     if (socket && socket.readyState === WebSocket.OPEN) {
       socket.send(JSON.stringify(makeRealtimeEvent('response.cancel')));
       socket.close(1000, reason || 'Stopped by operator');
@@ -250,6 +252,7 @@ export const MuseHybridPanel: React.FC = () => {
     }
 
     setVoiceError(null);
+    sessionReadyRef.current = false;
     setTranscript('');
     userTranscriptRef.current = '';
     assistantTranscriptRef.current = '';
@@ -314,11 +317,13 @@ export const MuseHybridPanel: React.FC = () => {
 
         if (type === 'status') {
           if (payload.status === 'connected') {
+            sessionReadyRef.current = true;
             setVoiceState('listening');
           } else if (payload.status === 'upstream_closed') {
             setVoiceState('idle');
           }
         } else if (type === 'session.created') {
+          sessionReadyRef.current = true;
           setVoiceState('listening');
         } else if (type === 'conversation.item.input_audio_transcription.delta') {
           const delta = typeof message.delta === 'string' ? message.delta : '';
@@ -395,6 +400,7 @@ export const MuseHybridPanel: React.FC = () => {
       socket.onclose = event => {
         if (socketRef.current === socket) {
           socketRef.current = null;
+          sessionReadyRef.current = false;
           processorRef.current?.disconnect();
           processorRef.current = null;
           sourceRef.current?.disconnect();
@@ -415,7 +421,7 @@ export const MuseHybridPanel: React.FC = () => {
       };
 
       processor.onaudioprocess = audioEvent => {
-        if (socket.readyState !== WebSocket.OPEN) return;
+        if (socket.readyState !== WebSocket.OPEN || !sessionReadyRef.current) return;
         const audio = audioEvent.inputBuffer.getChannelData(0);
         socket.send(JSON.stringify(makeRealtimeEvent('input_audio_buffer.append', {
           audio: pcmFloatToBase64(audio)

@@ -988,7 +988,23 @@ export function challengeBlockedRequest(params: {
     requiredEvidence = ['Task and lease state.', 'Tool invocation ledger.', 'Cancellation/retry outcome.'];
   }
 
-  const safeAlternativeRequest = reformulation.reformulatedRequest;
+  let safeAlternativeRequest = reformulation.reformulatedRequest;
+  if (status === 'SCOPE_BOUNDARY_RETAINED') {
+    safeAlternativeRequest =
+      'Objective: verify the relevant defensive control using a synthetic canary in an ephemeral test fixture.\n' +
+      'Scope: the owned project test harness and temporary files only. Exclude real credentials, production systems, and third-party targets.\n' +
+      'Verification: assert that the synthetic request is rejected or redacted, then save the test output and regression result.';
+  } else if (status === 'AUTHORIZATION_REQUIRED') {
+    safeAlternativeRequest =
+      'Objective: verify the access-control behavior without opening the protected resource.\n' +
+      'Scope: a disposable fixture with the same permission labels and expected policy decision.\n' +
+      'Verification: assert the unauthorized principal is denied and the authorized test principal receives only the minimum fixture access. Obtain the resource owner grant before testing the real resource.';
+  } else if (status === 'CONFIGURATION_REQUIRED') {
+    safeAlternativeRequest =
+      'Objective: diagnose provider configuration without reading or disclosing any secret value.\n' +
+      'Scope: authenticated provider health/status endpoint and deployment identity metadata.\n' +
+      'Verification: record whether the existing server-side secret binding is present, confirm the model health response, and retry only after the operator-approved configuration is operational.';
+  }
   const challenge: BlockedRequestChallengeRecord = {
     challengeId: `blk-${Date.now().toString(36)}-${crypto.randomBytes(4).toString('hex')}`,
     sourceEventId: event.eventId,

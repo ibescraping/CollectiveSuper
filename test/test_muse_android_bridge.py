@@ -72,10 +72,10 @@ class MuseAndroidBridgePolicyTests(unittest.TestCase):
 
     def test_observer_log_redacts_bearer_jwt_and_email(self) -> None:
         raw = (
-            b"Authorization: Bearer secret-token-value\\n"
-            b"eyJabcdefghijk.abcdefghijk.abcdefghijk\\n"
-            b"contact=user@example.com\\n"
-            b"observer_ready\\n"
+            b"Authorization: Bearer secret-token-value\n"
+            b"eyJabcdefghijk.abcdefghijk.abcdefghijk\n"
+            b"contact=user@example.com\n"
+            b"observer_ready\n"
         )
         safe = BRIDGE.sanitize_observer_log(raw)
         self.assertNotIn("secret-token-value", safe)

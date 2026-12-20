@@ -214,3 +214,36 @@ This document serves as the authoritative technical roadmap and milestone execut
 - **Verification Deliverables**:
   - [ ] Merkle root verification test detecting single-byte record tampering.
   - [ ] SOC 2 / HIPAA compliance auditor sign-off.
+
+---
+
+## Current Integration Addendum — Muse Hybrid / Android Red-Team
+
+**Delivery branch:** `feat/muse-android-frida-hybrid`  
+**Review:** Draft PR #1  
+**Target:** Super Collective / Project Blackout Red Team tab  
+**State:** Implemented in branch; CI verified on the integration snapshot; local deployment and device runtime verification pending.
+
+### Delivered on the branch
+
+- Server-side Meta Muse Realtime Voice relay using the official Realtime Voice handshake and server-only `MODEL_API_KEY`.
+- Delegation of project reasoning to the existing server-side Gemini provider adapter; no new Gemini credential route is introduced.
+- One-time authenticated voice tickets, event-envelope validation, limited browser event forwarding, delegation queueing, provider-key redaction, and connection cleanup.
+- Custom voice-reactive UI avatar; this is an original interface, not a clone or export of Meta's proprietary consumer avatar assets.
+- BIG5 zero-model-token agent mailbox using existing Ed25519 signatures, tenant binding, sequence and replay protection, and durable message storage.
+- Filter Intelligence blocker challenge ledger with evidence retention, false-positive candidates, technical recovery paths, synthetic regression paths, and explicit preservation of authorization and safety boundaries.
+- Loopback-only ADB/Frida sidecar with app allowlisting, protected-package exclusions, private operator token, fixed metadata-only observer, stop controls, and policy tests.
+- CI validation for TypeScript, project tests, blocker challenge tests, Python bridge policy tests, JavaScript observer syntax, and shell script syntax.
+
+### Remaining integration gates
+
+- **Google AI Studio Preview emulator:** cloud/browser preview has no documented local ADB endpoint for third-party Frida clients. Export an owned app and run it on a local emulator with `frida-server` until Google exposes a supported instrumentation channel.
+- **Frida Gadget:** the current sidecar uses `frida -D` against a device with `frida-server`; Gadget remote-socket transport is not implemented.
+- **SentinelX:** the MCP connector uses its own OAuth account authorization and per-host allowlist. The existing enrolled Linux Mint host `q` was offline during this build; no local host commands or deployments are claimed. Direct SentinelX OAuth inside the Super Collective application remains a separate integration task.
+- **ChatGPT provider:** the consumer ChatGPT session is not an application API. This application uses its existing Gemini server-side integration for delegated reasoning; local BIG5 messages consume zero model tokens, while hosted inference remains metered.
+- **Muse avatar parity:** the public Realtime Voice API exposes speech, voice selection, and delegation, not a documented export interface for Meta's full proprietary animated-avatar runtime. The branch provides a custom voice-reactive avatar instead.
+- **Local shell design:** `slaggot-shell.html` has not been inspected because the Linux Mint host is offline and the local file was not attached.
+
+### Verification policy
+
+The branch is not marked deployed until the local Linux Mint host, SentinelX host, application process, and intended Android test target are reachable and their live state is captured. CI success verifies source-level checks only; it does not claim a live Meta voice session, local Frida attachment, or Android cloud-emulator instrumentation.

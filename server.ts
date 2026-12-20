@@ -192,6 +192,11 @@ import {
   setAgentPausedOrStopped
 } from './src/server/sef/blackoutScheduler.ts';
 import { BlackoutAgentId, JudgeDecisionType } from './src/server/sef/blackoutTypes.ts';
+import {
+  createMuseVoiceTicket,
+  getMuseRealtimeStatus,
+  handleMuseRealtimeConnection
+} from './src/server/sef/museRealtimeRelay.ts';
 import { createChiefEngineerRouter } from './src/server/chiefEngineerRouter.ts';
 import { createApiV1Router } from './src/server/apiV1Router.ts';
 import { createCapabilityFactoryRouter } from './src/server/sef/capabilityFactoryRouter.ts';
@@ -1388,6 +1393,45 @@ async function startServer() {
   });
 
   // =========================================================================
+  // MUSE HYBRID — META REALTIME VOICE + EXISTING SERVER-SIDE GEMINI REASONING
+  // =========================================================================
+
+  app.get('/api/sef/muse/status', requireOperatorAuth, (_req, res) => {
+    const status = getMuseRealtimeStatus();
+    const reasoningModels = listModels()
+      .filter(model => model.provider === 'google-genai')
+      .map(model => ({
+        modelId: model.modelId,
+        lifecycleState: model.lifecycleState
+      }));
+    res.json({
+      ...status,
+      reasoningProvider: {
+        configured: reasoningModels.some(model => model.lifecycleState === 'operational'),
+        availableModels: reasoningModels.filter(model => model.lifecycleState === 'operational')
+      },
+      chatgptConsumerSession: {
+        connectableAsServerProvider: false,
+        explanation: 'The ChatGPT consumer session is not exposed as an application API. Local RPC messages are token-free; hosted model inference remains subject to provider entitlement and billing.'
+      }
+    });
+  });
+
+  app.post('/api/sef/muse/voice-ticket', requireOperatorAuth, (req: AuthenticatedRequest, res) => {
+    try {
+      const principalId = req.authPrincipal?.principalId;
+      if (!principalId) return res.status(401).json({ ok: false, error: 'Authenticated operator identity is required.' });
+      const result = createMuseVoiceTicket(principalId);
+      res.json({ ok: true, ...result });
+    } catch (err: any) {
+      res.status(429).json({
+        ok: false,
+        error: sanitizeProviderError(err?.message || 'Unable to create Muse voice ticket.')
+      });
+    }
+  });
+
+  // =========================================================================
   // PROJECT BLACKOUT — AUTONOMOUS THREE-AGENT ADVERSARIAL RESEARCH LAB
   // =========================================================================
 
@@ -2045,7 +2089,7 @@ async function startServer() {
 
   httpServer.on('upgrade', (request, socket, head) => {
     const url = new URL(request.url || '/', `http://${request.headers.host || 'localhost'}`);
-    if (url.pathname !== '/ws/terminal') {
+    if (url.pathname !== '/ws/terminal' && url.pathname !== '/ws/muse-voice') {
       return;
     }
 
@@ -2055,6 +2099,11 @@ async function startServer() {
   });
 
   wss.on('connection', async (ws: WebSocket, request: any, url: URL) => {
+    if (url.pathname === '/ws/muse-voice') {
+      handleMuseRealtimeConnection(ws);
+      return;
+    }
+
     const headerAuth = request?.headers?.authorization as string | undefined;
     const queryToken = url.searchParams.get('token');
     const candidateAuth = headerAuth || (queryToken ? `Bearer ${queryToken}` : undefined);

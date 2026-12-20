@@ -27,9 +27,15 @@ class MuseCodeAndroidMCPTests(unittest.TestCase):
     def test_only_fixed_tools_exposed(self):
         self.server.initialized=True
         names={x["name"] for x in self.server.handle({"jsonrpc":"2.0","id":2,"method":"tools/list"})["result"]["tools"]}
-        self.assertEqual(len(names),6)
+        self.assertEqual(len(names),7)
         self.assertIn("android_start_frida_observer",names)
+        self.assertIn("android_get_frida_session_log",names)
         self.assertNotIn("run_shell_command",names)
+    def test_session_log_uses_fixed_local_api(self):
+        self.bridge.session_log.return_value={"id":"0123456789abcdef","text":"observer_ready"}
+        result=self.server.call_tool("android_get_frida_session_log",{"session_id":"0123456789abcdef"})
+        self.assertEqual(result["text"],"observer_ready")
+        self.bridge.session_log.assert_called_once_with("0123456789abcdef")
     def test_start_requires_owner_authorization(self):
         with self.assertRaises(MODULE.BridgeError):
             self.server.call_tool("android_start_frida_observer",{

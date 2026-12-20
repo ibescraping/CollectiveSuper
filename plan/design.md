@@ -2,7 +2,7 @@
 
 Status: draft — awaiting project-owner decisions.
 
-\x60\x60\x60json poppy-design
+```json poppy-design
 {
   "domain": "pending.invalid",
   "milestones": ["foundation", "interfaces", "sign-in"],
@@ -10,7 +10,7 @@ Status: draft — awaiting project-owner decisions.
   "sign_in": ["direct"],
   "extensions": ["operations"]
 }
-\x60\x60\x60
+```
 
 The pending.invalid domain is a deliberate non-deployable marker. Replace it with the actual HTTPS hostname from APP_URL or a project-owned custom domain before validation or deployment. This design is not approved and Poppy endpoint implementation has not started.
 
@@ -69,7 +69,7 @@ The first MCP release is read-only. Authenticated write operations are exposed t
 
 ### Architecture flow
 
-\x60\x60\x60mermaid
+```mermaid
 flowchart LR
   M[Muse Personal Agent] --> D[poppy.json discovery]
   M -->|Poppy Session + OAuth| GW[Poppy auth and resource gateway]
@@ -85,7 +85,7 @@ flowchart LR
   OWNER[Operator consent] --> OP
   OWNER --> AUTH[OAuth consent and connected agents]
   AUTH --> GW
-\x60\x60\x60
+```
 
 SentinelX remains a separate host-control authority. Poppy authorization does not replace SentinelX's host allowlist or command policy. A Poppy token can request a scoped operation, but the host adapter must still enforce machine identity, capability, command allowlist, and approval. When SentinelX reports a host offline, host operations stay unavailable.
 

@@ -27,15 +27,42 @@ class MuseCodeAndroidMCPTests(unittest.TestCase):
     def test_only_fixed_tools_exposed(self):
         self.server.initialized=True
         names={x["name"] for x in self.server.handle({"jsonrpc":"2.0","id":2,"method":"tools/list"})["result"]["tools"]}
-        self.assertEqual(len(names),7)
+        self.assertEqual(len(names),11)
         self.assertIn("android_start_frida_observer",names)
         self.assertIn("android_get_frida_session_log",names)
+        self.assertIn("big5_list_agents",names)
+        self.assertIn("big5_get_inbox",names)
+        self.assertIn("big5_send_message",names)
+        self.assertIn("big5_ack_message",names)
         self.assertNotIn("run_shell_command",names)
     def test_session_log_uses_fixed_local_api(self):
         self.bridge.session_log.return_value={"id":"0123456789abcdef","text":"observer_ready"}
         result=self.server.call_tool("android_get_frida_session_log",{"session_id":"0123456789abcdef"})
         self.assertEqual(result["text"],"observer_ready")
         self.bridge.session_log.assert_called_once_with("0123456789abcdef")
+    def test_big5_send_uses_fixed_message_api(self):
+        self.server.big5 = Mock()
+        self.server.big5.send_message.return_value={"ok":True,"llmTokensUsed":0}
+        result=self.server.call_tool("big5_send_message",{
+            "recipient_id":"agent:researcher","text":"Please review the latest test result."
+        })
+        self.assertEqual(result["llmTokensUsed"],0)
+        self.server.big5.send_message.assert_called_once_with(
+            "agent:researcher","Please review the latest test result."
+        )
+    def test_big5_ack_uses_fixed_message_api(self):
+        self.server.big5 = Mock()
+        self.server.big5.acknowledge.return_value={"ok":True,"llmTokensUsed":0}
+        result=self.server.call_tool("big5_ack_message",{"message_id":"msg-corr-1"})
+        self.assertTrue(result["ok"])
+        self.server.big5.acknowledge.assert_called_once_with("msg-corr-1")
+    def test_control_plane_client_rejects_remote_origin(self):
+        with self.assertRaises(MODULE.BridgeError):
+            MODULE.Big5Client("https://example.com")
+    def test_control_plane_client_rejects_unscoped_path(self):
+        client=MODULE.Big5Client()
+        with self.assertRaises(MODULE.BridgeError):
+            client.request("GET","/api/sef/big5/messages")
     def test_start_requires_owner_authorization(self):
         with self.assertRaises(MODULE.BridgeError):
             self.server.call_tool("android_start_frida_observer",{

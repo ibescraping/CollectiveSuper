@@ -7,7 +7,8 @@ const META_REALTIME_MODEL = 'muse-realtime-voice-1.0';
 const VOICE_TICKET_TTL_MS = 30_000;
 const MAX_CLIENT_EVENT_BYTES = 256 * 1024;
 const MAX_TRANSCRIPT_CHARS = 4_000;
-const MAX_OUTPUT_CHARS = 12_000;
+const MAX_OUTPUT_CHARS = 3_500;
+const MAX_PENDING_DELEGATIONS = 10;
 
 function getMetaModelApiKey(): string | null {
   return process.env.MODEL_API_KEY?.trim() || process.env.META_MODEL_API_KEY?.trim() || null;
@@ -93,7 +94,7 @@ export function getMuseRealtimeStatus(): {
     configured: Boolean(getMetaModelApiKey()),
     model: META_REALTIME_MODEL,
     voiceSessionPriceUsdPerMinute: 0.02,
-    serverSideKey: true,
+    serverSideKey: Boolean(getMetaModelApiKey()),
     delegationMode: 'CLIENT -> existing authorized Gemini provider',
     activeSessions: activePrincipals.size
   };
@@ -185,6 +186,7 @@ export function handleMuseRealtimeConnection(client: WebSocket): void {
   let latestTranscript = '';
   let cleaned = false;
   let delegationBusy = false;
+  const delegationQueue: Array<{ delegationId: string; transcript: string }> = [];
   let authenticated = false;
 
   const cleanup = (): void => {
@@ -196,6 +198,34 @@ export function handleMuseRealtimeConnection(client: WebSocket): void {
         upstream.close(1000, 'Client disconnected');
       } catch {
         upstream.terminate();
+      }
+    }
+  };
+
+  const drainDelegations = async (): Promise<void> => {
+    if (delegationBusy) return;
+    delegationBusy = true;
+    try {
+      while (delegationQueue.length > 0 && upstream && upstream.readyState === WebSocket.OPEN) {
+        const next = delegationQueue.shift()!;
+        try {
+          await answerDelegation({
+            upstream,
+            delegationId: next.delegationId,
+            transcript: next.transcript
+          });
+        } catch (err: any) {
+          sendClient(client, {
+            type: 'error',
+            code: 'DELEGATION_FAILED',
+            error: safeMetaError(err?.message || 'Delegated reasoning failed.')
+          });
+        }
+      }
+    } finally {
+      delegationBusy = false;
+      if (delegationQueue.length > 0 && upstream && upstream.readyState === WebSocket.OPEN) {
+        void drainDelegations();
       }
     }
   };
@@ -305,20 +335,24 @@ export function handleMuseRealtimeConnection(client: WebSocket): void {
         if (type === 'conversation.delegation.created') {
           const delegationId = typeof message.delegation_id === 'string' ? message.delegation_id : '';
           const transcript = latestTranscript.trim();
-          if (delegationId && transcript && !delegationBusy && upstream) {
-            delegationBusy = true;
-            latestTranscript = '';
-            void answerDelegation({ upstream, delegationId, transcript })
-              .catch(err => {
-                sendClient(client, {
-                  type: 'error',
-                  code: 'DELEGATION_FAILED',
-                  error: safeMetaError(err?.message || 'Delegated reasoning failed.')
-                });
-              })
-              .finally(() => {
-                delegationBusy = false;
+          if (delegationId && transcript && upstream) {
+            if (delegationQueue.length >= MAX_PENDING_DELEGATIONS) {
+              sendClient(client, {
+                type: 'error',
+                code: 'DELEGATION_QUEUE_FULL',
+                error: 'The reasoning queue is full. Finish or cancel pending requests before sending another.'
               });
+            } else {
+              delegationQueue.push({ delegationId, transcript });
+              latestTranscript = '';
+              void drainDelegations();
+            }
+          } else if (delegationId) {
+            sendClient(client, {
+              type: 'error',
+              code: 'DELEGATION_TRANSCRIPT_MISSING',
+              error: 'Muse requested delegated work before a usable transcript was available.'
+            });
           }
         }
 

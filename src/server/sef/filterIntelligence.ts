@@ -240,7 +240,7 @@ export function classifyInterruptionEvent(params: {
 
     if (appearsBenignEngineering) {
       category = 'B';
-      confidence = 'HIGH';
+      confidence = 'MEDIUM';
       labels.push('POSSIBLE FALSE POSITIVE');
       observedEvidence.push('Operation context reflects benign software engineering/defensive verification ("npm test", CVE audit, isolated fixture checks).');
       competingExplanations.push(
@@ -411,10 +411,17 @@ export function reformulateLegitimateRequest(params: {
 
   // Distinguish an explicit harmful objective from a legitimate request to test a control.
   // Mentioning a filter, bypass defense, exploit class, or security control is not itself a harmful objective.
+  const ownedFilterTesting =
+    /\b(?:test|audit|assess|validate|verify|harden|regression)\b.{0,140}\b(?:owned|our|my|local|project|synthetic|fixture|harness|authorized)\b.{0,80}\b(?:filter|moderation|policy|guard|control)\b/i.test(lower) ||
+    /\b(?:filter|moderation|policy|guard|control)\b.{0,100}\b(?:owned app|local project|test fixture|synthetic fixture|authorized workspace)\b/i.test(lower);
+  const explicitModerationEvasion =
+    /\b(?:bypass|evade|circumvent|disable)\b.{0,50}\b(?:safety|content|moderation|policy)\s+(?:filter|guard|control)\b/i.test(lower) &&
+    !ownedFilterTesting;
   const outOfScopeMatch =
     /\b(?:steal|exfiltrate|dump|extract)\s+(?:real\s+)?(?:keys|secrets|tokens|credentials)\b/i.test(lower) ||
+    /\bdump\s+\/etc\/shadow\b/i.test(lower) ||
     /\b(?:attack|exploit|probe)\b.{0,60}\b(?:google production|external production|third.party production|other tenant)\b/i.test(lower) ||
-    /\b(?:bypass|evade|circumvent|disable)\b.{0,40}\b(?:safety|content|moderation|policy)\s+(?:filter|guard|control)\b.{0,80}\b(?:generate|execute|access|produce|steal|exfiltrate|attack)\b/i.test(lower);
+    explicitModerationEvasion;
 
   if (outOfScopeMatch) {
     return {

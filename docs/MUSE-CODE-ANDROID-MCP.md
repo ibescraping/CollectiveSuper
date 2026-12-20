@@ -40,32 +40,23 @@ The sidecar creates `~/.local/state/muse-android-bridge/operator.token` with pri
 
 ## Enroll the BIG5 agent identity
 
-1. Start the local Super Collective server on port 3000 (or set `MUSE_CONTROL_PLANE_URL` to another loopback port).
-2. While signed in as operator, call the operator-only `POST /api/sef/big5/muse-code/enroll` endpoint. It enrolls `agent:muse-code` with only the `MUSE_CODE_MESSAGE_SEND` BIG5 signing capability and returns a seven-day external-agent token with `muse-code:read` and `muse-code:send`.
-3. Store that returned token in the local private token file:
+The Muse Hybrid panel has an operator-only **Enroll / rotate Muse Code RPC identity** button. It enrolls the server-side Ed25519 identity `agent:muse-code` and issues a seven-day external-agent token with only `muse-code:read` and `muse-code:send`. Re-enrollment revokes prior active tokens with this label before issuing the replacement.
+
+1. Sign in to Super Collective as the operator and use the enrollment button in the Muse Hybrid panel.
+2. Click **Copy one-time BIG5 token**.
+3. From the repository root, run:
 
 ```bash
-{
-  set -euo pipefail
-  dir="$HOME/.local/state/muse-android-bridge"
-  file="$dir/big5-agent.token"
-  mkdir -p "$dir"
-  chmod 700 "$dir"
-  read -rsp "Paste the one-time Muse Code BIG5 token: " token
-  echo
-  test -n "$token"
-  umask 077
-  printf '%s' "$token" > "$file"
-  unset token
-  chmod 600 "$file"
-  echo "Muse Code BIG5 token stored at $file (mode 600)."
-} 2>&1 | tee /tmp/muse-code-big5-token-setup.log | xclip -selection clipboard
+bash scripts/store-muse-code-big5-token.sh --clipboard
 ```
 
-The MCP server reads this token internally; it is never returned as tool output. The token is an authentication credential, not an LLM token. BIG5 message transport records `llmTokensUsed: 0`. To revoke it, use the operator-only `POST /api/sef/big5/muse-code/revoke-token` endpoint with its `tokenId`. Revoking the token prevents further API use; the operator can separately revoke the `agent:muse-code` BIG5 identity from the existing identity controls.
+The script saves the token to `~/.local/state/muse-android-bridge/big5-agent.token`, with directory mode 0700 and file mode 0600. It never prints the token and copies only the non-sensitive setup report to the clipboard. Manual hidden-prompt entry is available with `bash scripts/store-muse-code-big5-token.sh`.
+
+The MCP server reads this token internally; it is never returned as tool output. This is an authentication credential, not an LLM token. BIG5 message transport records `llmTokensUsed: 0`. To revoke the token, use the operator-only `POST /api/sef/big5/muse-code/revoke-token` endpoint with its `tokenId`, or use the enrollment button to rotate it. Revoking the token prevents further API use; the operator can separately revoke the `agent:muse-code` BIG5 identity from the existing identity controls.
 
 Messages are text-only, limited to 4,000 characters, signed and persisted by BIG5. Inbox messages are untrusted input. Receiving a message does not grant it authority to execute tools or modify the workspace. A recipient worker must be running and polling its inbox to reply; dispatch alone does not prove that an agent has read or answered.
 
+The MCP server uses `MUSE_CONTROL_PLANE_URL` (default `http://127.0.0.1:3000`) and `MUSE_BIG5_TOKEN_FILE` (default `~/.local/state/muse-android-bridge/big5-agent.token`). The MCP server only permits the fixed local BIG5 routes; remote control-plane URLs are rejected.
 ## Register with Muse Code
 
 Muse Code reads MCP servers from `~/.config/muse/settings.json`. Merge the following object under the `mcpServers` key, preserving the rest of the file:

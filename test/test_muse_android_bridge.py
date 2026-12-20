@@ -70,6 +70,22 @@ class MuseAndroidBridgePolicyTests(unittest.TestCase):
         self.assertIn("http://localhost:5173", BRIDGE.ALLOWED_ORIGINS)
         self.assertNotIn("https://attacker.example", BRIDGE.ALLOWED_ORIGINS)
 
+    def test_observer_log_redacts_bearer_jwt_and_email(self) -> None:
+        raw = (
+            b"Authorization: Bearer secret-token-value\\n"
+            b"eyJabcdefghijk.abcdefghijk.abcdefghijk\\n"
+            b"contact=user@example.com\\n"
+            b"observer_ready\\n"
+        )
+        safe = BRIDGE.sanitize_observer_log(raw)
+        self.assertNotIn("secret-token-value", safe)
+        self.assertNotIn("eyJabcdefghijk", safe)
+        self.assertNotIn("user@example.com", safe)
+        self.assertIn("[REDACTED]", safe)
+        self.assertIn("[REDACTED_JWT]", safe)
+        self.assertIn("[REDACTED_EMAIL]", safe)
+        self.assertIn("observer_ready", safe)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

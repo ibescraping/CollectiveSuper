@@ -133,8 +133,12 @@ class MuseCodeAndroidMCP:
         request_id=message.get("id")
         params=message.get("params") or {}
         if not isinstance(params,dict): params={}
-        if method in ("notifications/initialized","notifications/cancelled"):
+        if method=="notifications/initialized":
             self.initialized=True
+            return None
+        if method=="notifications/cancelled":
+            return None
+        if method=="exit":
             return None
         if method=="ping": return {"jsonrpc":"2.0","id":request_id,"result":{}}
         if method=="initialize":

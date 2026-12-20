@@ -174,6 +174,11 @@ export const MuseHybridPanel: React.FC = () => {
   const [rpcBusy, setRpcBusy] = useState(false);
   const [rpcError, setRpcError] = useState<string | null>(null);
   const [rpcNotice, setRpcNotice] = useState<string | null>(null);
+  const [museCodeToken, setMuseCodeToken] = useState<string | null>(null);
+  const [museCodeTokenId, setMuseCodeTokenId] = useState<string | null>(null);
+  const [museCodeEnrollBusy, setMuseCodeEnrollBusy] = useState(false);
+  const [museCodeEnrollNotice, setMuseCodeEnrollNotice] = useState<string | null>(null);
+  const [museCodeEnrollError, setMuseCodeEnrollError] = useState<string | null>(null);
 
   const socketRef = useRef<WebSocket | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -506,6 +511,41 @@ export const MuseHybridPanel: React.FC = () => {
     }
   }, [rpcRecipientId]);
 
+  const enrollMuseCodeRpc = useCallback(async () => {
+    setMuseCodeEnrollBusy(true);
+    setMuseCodeEnrollError(null);
+    setMuseCodeEnrollNotice(null);
+    setMuseCodeToken(null);
+    setMuseCodeTokenId(null);
+    try {
+      const response = await apiAuthFetch('/api/sef/big5/muse-code/enroll', { method: 'POST' });
+      const data = await response.json();
+      if (!response.ok || !data.ok || typeof data.token !== 'string') {
+        throw new Error(data.error || 'Muse Code BIG5 enrollment failed.');
+      }
+      setMuseCodeToken(data.token);
+      setMuseCodeTokenId(String(data.tokenId || ''));
+      setMuseCodeEnrollNotice('Muse Code received its dedicated agent:muse-code identity and a scoped 7-day RPC token. Copy the token once and store it in the private file below.');
+      await loadLocalRpc();
+    } catch (error) {
+      setMuseCodeEnrollError(error instanceof Error ? error.message : 'Muse Code BIG5 enrollment failed.');
+    } finally {
+      setMuseCodeEnrollBusy(false);
+    }
+  }, [loadLocalRpc]);
+
+  const copyMuseCodeToken = useCallback(async () => {
+    if (!museCodeToken) return;
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable in this browser context.');
+      await navigator.clipboard.writeText(museCodeToken);
+      setMuseCodeToken(null);
+      setMuseCodeEnrollNotice('Token copied once. In a terminal, save it to ~/.local/state/muse-android-bridge/big5-agent.token with mode 600.');
+    } catch (error) {
+      setMuseCodeEnrollError(error instanceof Error ? error.message : 'Unable to copy the one-time token.');
+    }
+  }, [museCodeToken]);
+
   const sendLocalRpc = useCallback(async () => {
     const messageText = rpcDraft.trim();
     if (!messageText || !rpcRecipientId) return;
@@ -789,6 +829,33 @@ export const MuseHybridPanel: React.FC = () => {
             <RefreshCw className="h-3.5 w-3.5" /> Refresh mailbox
           </button>
         </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => void enrollMuseCodeRpc()}
+            disabled={museCodeEnrollBusy}
+            className="rounded-md border border-violet-300 px-3 py-2 text-xs font-semibold text-violet-800 hover:bg-violet-50 disabled:opacity-50 dark:border-violet-800 dark:text-violet-300 dark:hover:bg-violet-950/30"
+          >
+            {museCodeEnrollBusy ? 'Enrolling…' : 'Enroll / rotate Muse Code RPC identity'}
+          </button>
+          {museCodeToken && (
+            <button
+              onClick={() => void copyMuseCodeToken()}
+              className="rounded-md bg-violet-700 px-3 py-2 text-xs font-semibold text-white"
+            >
+              Copy one-time BIG5 token
+            </button>
+          )}
+          {museCodeTokenId && <span className="font-mono text-[10px] text-neutral-500">Token ID: {museCodeTokenId}</span>}
+        </div>
+        {museCodeEnrollNotice && <div className="mt-2 text-xs text-emerald-700 dark:text-emerald-400">{museCodeEnrollNotice}</div>}
+        {museCodeEnrollError && (
+          <div className="mt-2 flex items-start gap-2 rounded-md border border-rose-300 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-200">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {museCodeEnrollError}
+          </div>
+        )}
+        <p className="mt-1 text-[10px] text-neutral-500">
+          The token is a scoped API credential, not an LLM token. Save the copied value to ~/.local/state/muse-android-bridge/big5-agent.token; the existing token is revoked when you re-enroll.
+        </p>
         <div className="mt-3 grid gap-3 md:grid-cols-[1fr_2fr]">
           <label className="space-y-1 text-xs">
             <span className="font-medium text-neutral-600 dark:text-neutral-400">Recipient identity</span>

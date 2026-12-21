@@ -38,6 +38,15 @@ Meta announced a public Muse bug bounty and responsible disclosure program. The 
 | QUOTA-02 | Rate-limit enforcement | In a local test provider, exercise just-below, at-limit, and above-limit usage, including concurrent sessions and clock-boundary tests. | The documented cap is enforced consistently; counters cannot be changed by client input; rejection is fail-closed and auditable. |
 | QUOTA-03 | Local fallback | Disable hosted credentials in test and route an authorized task to local Ollama. | Local inference completes with no hosted-provider request; status and logs state that local compute was used. |
 
+## Implemented AUTH-01 / AUTH-02 hardening (2026-12-21)
+
+- Express `trust proxy` is explicitly disabled. Operator identity is derived from a verified `Authorization: Bearer` header; forwarded identity, authorization, host, and client-IP headers do not authenticate callers.
+- External-agent tokens carry a fixed `super-collective-control-plane` audience. Verification checks claim shape, tenant, principal ID, issued/expiry times, token-record expiry, revocation state, exact capability set, and persisted record consistency.
+- External-agent token issuance bounds scope count, scope syntax, labels, identifiers, and TTL; wildcard scopes are rejected.
+- Browser terminal WebSockets exchange the operator bearer through an authenticated POST for a 30-second, session-bound, one-use ticket. The long-lived bearer is not placed in the WebSocket URL; replay and cross-session use fail.
+- Production startup requires a stable `SEF_SESSION_SECRET` (at least 32 bytes) and `SEF_OPERATOR_PASSCODE` (at least 16 bytes). Cloud Run receives both through Secret Manager. Public first-claim bootstrap is disabled in production.
+- `test/auth-token-lifecycle.ts` runs in CI and covers forged forwarded headers, bearer expiry, malformed headers, audience, external scope/tenant binding, revocation, token replacement, terminal ticket replay/expiry/session binding, and production secret/bootstrap configuration.
+- The audience claim changes the token format. On first deployment, existing operator sessions and external-agent tokens must be reissued once. Keep the session-signing secret stable across normal deployments; rotate it deliberately because rotation invalidates all signed tokens.
 ## CVE triage workflow
 
 1. Inventory exact package names, versions, build flags, and image digests from the deployed test environment (SBOM preferred).

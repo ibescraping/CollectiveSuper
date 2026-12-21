@@ -1497,6 +1497,95 @@ async function startServer() {
     res.json({ roles: SPECIALIST_ROLES, agents: listSpecialistAgents(), locks: listFileOwnershipLocks() });
   });
 
+  const getLocalOllamaAgentId = (tenant: string) => 'agent:local-ollama:' + tenant.replace(/[^A-Za-z0-9_-]/g, '-').slice(0, 64);
+
+  app.get('/api/sef/workforce/local-ollama/status', requireOperatorAuth, async (req: AuthenticatedRequest, res) => {
+    const tenant = req.authPrincipal!.tenant;
+    const agentId = getLocalOllamaAgentId(tenant);
+    const localAdapter = providerRegistry.getAdapter('local-ollama');
+    const modelHealth = await localAdapter.probeHealth();
+    let agent = listSpecialistAgents().find(candidate => candidate.agentId === agentId) || null;
+    if (agent && agent.status !== 'REVOKED') {
+      try {
+        agent = await checkAgentHealth(agentId);
+      } catch {
+        agent = null;
+      }
+    }
+    const worker = agent ? {
+      agentId: agent.agentId,
+      role: agent.role,
+      status: agent.status,
+      machineId: agent.machineId,
+      pid: agent.pid,
+      lastHealthCheckAt: agent.lastHealthCheckAt,
+      healthCheckDetail: agent.healthCheckDetail
+    } : null;
+    const ready = modelHealth.status === 'operational' && modelHealth.modelsCount > 0 && worker?.status === 'LIVE';
+    res.status(ready ? 200 : 503).json({
+      ok: true,
+      ready,
+      worker,
+      ollama: modelHealth,
+      models: localAdapter.listSupportedModels(),
+      llmTokensUsed: 0
+    });
+  });
+
+  app.post('/api/sef/workforce/local-ollama/launch', requireOperatorAuth, async (req: AuthenticatedRequest, res) => {
+    const tenant = req.authPrincipal!.tenant;
+    const agentId = getLocalOllamaAgentId(tenant);
+    try {
+      const localAdapter = providerRegistry.getAdapter('local-ollama');
+      const modelHealth = await localAdapter.probeHealth();
+      if (modelHealth.status !== 'operational' || modelHealth.modelsCount < 1) {
+        return res.status(409).json({
+          ok: false,
+          code: 'LOCAL_MODEL_UNAVAILABLE',
+          error: modelHealth.error || 'Install a local Ollama model on this Super Collective host before starting the reasoning worker.',
+          ollama: modelHealth
+        });
+      }
+
+      let agent = listSpecialistAgents().find(candidate => candidate.agentId === agentId) || null;
+      if (agent?.status === 'REVOKED') {
+        return res.status(409).json({ ok: false, code: 'LOCAL_WORKER_REVOKED', error: 'The local reasoning worker identity has been revoked; enroll a new identity through workforce governance.' });
+      }
+      if (!agent) {
+        const enrolled = enrollSpecialistAgent({
+          agentId,
+          tenant,
+          role: 'Researcher',
+          machineId: 'machine:control-plane',
+          workspacePath: process.cwd(),
+          capabilities: ['AGENT_ANNOUNCE', 'TASK_EXECUTE', 'ARTIFACT_TRANSFER'],
+          actor: req.authPrincipal!.principalId
+        });
+        if (!enrolled.ok) return res.status(409).json(enrolled);
+        agent = enrolled.agent;
+      }
+
+      if (agent.status === 'LIVE') {
+        const verified = await checkAgentHealth(agentId);
+        if (verified.status === 'LIVE') return res.json({ ok: true, alreadyRunning: true, agent: verified });
+      }
+      if (agent.pid) await terminateAgentProcess(agentId, false);
+      const launched = await launchAgentWorkerProcess({ agentId, worktreePath: process.cwd(), listenHost: '127.0.0.1' });
+      if (!launched.ok) return res.status(500).json({ ok: false, code: 'LOCAL_WORKER_START_FAILED', error: launched.error });
+      res.json({
+        ok: true,
+        alreadyRunning: false,
+        agent: launched.agent,
+        inference: 'local-ollama',
+        hostedModelTokensCharged: false
+      });
+    } catch (error: any) {
+      res.status(500).json({ ok: false, code: 'LOCAL_WORKER_LAUNCH_FAILED', error: sanitizeProviderError(error?.message || 'Unable to launch local Ollama worker.') });
+    }
+  });
+
+
+
   app.post('/api/sef/workforce/agents/enroll', requireOperatorAuth, (req: AuthenticatedRequest, res) => {
     const { agentId, role, machineId, workspacePath } = req.body || {};
     if (!agentId || !role) return res.status(400).json({ error: 'agentId and role are required' });

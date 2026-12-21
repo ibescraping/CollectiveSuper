@@ -4,8 +4,7 @@ import { GoogleGenAI } from '@google/genai';
 import { AuthenticatedRequest, requireOperatorAuth } from './auth.ts';
 import {
   getConfiguredServerGeminiKey,
-  getServerGeminiClient,
-  sanitizeProviderError
+  getServerGeminiClient
 } from './providers.ts';
 
 export const GEMINI_CARBON_MODEL_ID = 'gemini-4-carbon';
@@ -425,7 +424,7 @@ export async function inspectGeminiCredentials(
   return withInspectorLock(async () => {
     const systemKey = getConfiguredServerGeminiKey();
     const systemFingerprint = systemKey ? fingerprintGeminiCredential(systemKey) : null;
-    const systemClient = systemKey ? getServerGeminiClient() : null;
+    const systemClient = systemKey ? getServerGeminiClient({ timeoutMs: INSPECT_TIMEOUT_MS, retryAttempts: 1 }) : null;
     const systemResult: GeminiCredentialInspectionResult = !systemKey || !systemClient
       ? {
           id: 'system',
@@ -450,12 +449,16 @@ export async function inspectGeminiCredentials(
     if (systemFingerprint) seenFingerprints.set(systemFingerprint, 'system');
 
     const prepared = candidateValues.map((value, index) => {
-      const id = `candidate-${index + 1}`;
+      const suppliedId = value && typeof value === 'object' && typeof (value as any).id === 'string'
+        ? String((value as any).id).toLowerCase()
+        : '';
+      const id = /^candidate-[1-5]$/.test(suppliedId) ? suppliedId : `candidate-${index + 1}`;
       const raw = typeof value === 'string'
         ? value
         : value && typeof value === 'object' && typeof (value as any).key === 'string'
           ? (value as any).key
           : '';
+      const candidateNumber = Number(id.split('-')[1]);
       const credential = raw.trim();
       if (credential.length < 16 || credential.length > MAX_CREDENTIAL_LENGTH) {
         return {
@@ -463,7 +466,7 @@ export async function inspectGeminiCredentials(
           result: {
             id,
             source: 'candidate' as const,
-            label: `Candidate ${index + 1}`,
+            label: `Candidate ${candidateNumber}`,
             fingerprint: null,
             state: 'INVALID_INPUT' as const,
             message: 'The candidate must contain between 16 and 512 characters.',
@@ -544,6 +547,24 @@ export async function runGeminiCarbonPaidProbe(params: {
       : typeof params.candidateKey === 'string'
         ? params.candidateKey.trim()
         : '';
+    if (credential && (credential.length < 16 || credential.length > MAX_CREDENTIAL_LENGTH)) {
+      return {
+        id: resultId,
+        source: params.source,
+        state: 'INVALID_INPUT',
+        message: 'The credential must contain between 16 and 512 characters.',
+        modelId: GEMINI_CARBON_MODEL_ID,
+        fingerprint: null,
+        billableInferenceAttempted: false,
+        markerMatched: false,
+        modelVersionMatches: false,
+        modelVersion: null,
+        responseId: null,
+        finishReason: null,
+        usage: null,
+        checkedAt
+      };
+    }
     const fingerprint = credential ? fingerprintGeminiCredential(credential) : null;
     const resultId = `carbon-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}`;
 
@@ -588,7 +609,7 @@ export async function runGeminiCarbonPaidProbe(params: {
     }
 
     const ai = params.source === 'system'
-      ? getServerGeminiClient()
+      ? getServerGeminiClient({ timeoutMs: PAID_PROBE_TIMEOUT_MS, retryAttempts: 1 })
       : createTransientGeminiClient(credential, PAID_PROBE_TIMEOUT_MS);
     if (!ai) {
       return {

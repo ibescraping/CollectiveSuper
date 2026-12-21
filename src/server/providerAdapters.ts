@@ -650,11 +650,11 @@ export class LocalOllamaAdapter implements IModelProviderAdapter {
       throw new Error('Ollama endpoint URLs must not embed credentials.');
     }
     const host = endpoint.hostname.toLowerCase();
-    const loopback = host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
-    if (!loopback && (endpoint.protocol !== 'https:' || process.env.OLLAMA_ALLOW_REMOTE !== 'true')) {
-      throw new Error('Remote Ollama endpoints require HTTPS and OLLAMA_ALLOW_REMOTE=true.');
+    const loopback = host === '127.0.0.1' || host === '[::1]' || host === '::1';
+    if (!loopback) {
+      throw new Error('The dedicated Ollama adapter is restricted to literal loopback IP addresses. Configure remote inference through an approved OpenAI-compatible provider endpoint.');
     }
-    return endpoint.toString().replace(/\/+$/, '');
+    return stripTrailingSlashes(endpoint.toString());
   }
 
   private getDefaultModel(): string {
@@ -680,6 +680,7 @@ export class LocalOllamaAdapter implements IModelProviderAdapter {
 
   private async discoverInstalledModels(signal?: AbortSignal): Promise<ProviderModelSpec[]> {
     const response = await fetch(`${this.getEndpoint()}/api/tags`, {
+      redirect: 'error',
       signal: signal || AbortSignal.timeout(5000)
     });
     if (!response.ok) {
@@ -746,6 +747,7 @@ export class LocalOllamaAdapter implements IModelProviderAdapter {
     try {
       const response = await fetch(`${endpoint}/api/chat`, {
         method: 'POST',
+        redirect: 'error',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model,
@@ -814,6 +816,7 @@ export class LocalOllamaAdapter implements IModelProviderAdapter {
     try {
       const response = await fetch(`${endpoint}/api/chat`, {
         method: 'POST',
+        redirect: 'error',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model,

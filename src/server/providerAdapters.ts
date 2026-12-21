@@ -592,7 +592,20 @@ export class LocalOllamaAdapter implements IModelProviderAdapter {
   private discoveredModels: ProviderModelSpec[] = [];
 
   private getEndpoint(): string {
-    return (process.env.LOCAL_LLM_BASE_URL || process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434').replace(/\/+$/, '');
+    const configured = process.env.LOCAL_LLM_BASE_URL || process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434';
+    const endpoint = new URL(configured);
+    if (endpoint.protocol !== 'http:' && endpoint.protocol !== 'https:') {
+      throw new Error('Ollama endpoint must use HTTP or HTTPS.');
+    }
+    if (endpoint.username || endpoint.password) {
+      throw new Error('Ollama endpoint URLs must not embed credentials.');
+    }
+    const host = endpoint.hostname.toLowerCase();
+    const loopback = host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
+    if (!loopback && (endpoint.protocol !== 'https:' || process.env.OLLAMA_ALLOW_REMOTE !== 'true')) {
+      throw new Error('Remote Ollama endpoints require HTTPS and OLLAMA_ALLOW_REMOTE=true.');
+    }
+    return endpoint.toString().replace(/\/+$/, '');
   }
 
   private getDefaultModel(): string {

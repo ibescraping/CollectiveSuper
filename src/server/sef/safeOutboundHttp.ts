@@ -26,6 +26,7 @@ export interface SafeOutboundRequestOptions {
   maxResponseBytes?: number;
   allowLoopbackInDev?: boolean;
   allowLoopbackOnly?: boolean;
+  signal?: AbortSignal;
   resolveHost?: (hostname: string) => Promise<SafeResolvedAddress[]>;
 }
 
@@ -241,14 +242,19 @@ export async function safeOutboundRequest(
       });
     });
 
-    request.setTimeout(Math.max(100, Math.min(60_000, options.timeoutMs || DEFAULT_TIMEOUT_MS)), () => {
+    const abortRequest = () => request.destroy(new Error('Outbound request aborted.'));
+    options.signal?.addEventListener('abort', abortRequest, { once: true });
+    request.once('close', () => options.signal?.removeEventListener('abort', abortRequest));
+    if (options.signal?.aborted) abortRequest();
+
+    request.setTimeout(Math.max(100, Math.min(300_000, options.timeoutMs || DEFAULT_TIMEOUT_MS)), () => {
       request.destroy(new Error('Outbound request timed out.'));
     });
     request.on('error', error => {
       finish({
         ok: false,
-        code: 'OUTBOUND_REQUEST_FAILED',
-        error: error.message
+        code: options.signal?.aborted ? 'OUTBOUND_REQUEST_ABORTED' : 'OUTBOUND_REQUEST_FAILED',
+        error: options.signal?.aborted ? 'Outbound request was cancelled.' : error.message
       });
     });
 

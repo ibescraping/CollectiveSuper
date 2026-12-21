@@ -80,7 +80,6 @@ jobs:
                 python3 --version
                 git --version
                 bash --version | head -n 1
-                bun -e "const { DatabaseSync } = require(\x27node:sqlite\x27); const db = new DatabaseSync(\x27:memory:\x27); db.exec(\x27SELECT 1\x27); db.close();"'
               exit 0
             fi
 

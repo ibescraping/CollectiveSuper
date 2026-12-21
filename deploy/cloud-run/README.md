@@ -84,7 +84,7 @@ The deployment script creates a commit-tagged image, selects the dedicated servi
 export ALLOW_EPHEMERAL_CLOUD_RUN_STATE=true
 export REGION=us-central1
 export SERVICE_NAME=super-collective
-export SERVICE_ACCOUNT="super-collective-runner-$(gcloud config get-value project).iam.gserviceaccount.com"
+export SERVICE_ACCOUNT="super-collective-runner@$(gcloud config get-value project).iam.gserviceaccount.com"
 ./scripts/deploy-cloud-run-sandbox.sh
 ```
 

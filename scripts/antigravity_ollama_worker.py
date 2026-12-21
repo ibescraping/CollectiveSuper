@@ -10,6 +10,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -38,6 +39,7 @@ SECRET_NAME_RE = re.compile(
 )
 STOP = False
 RPC_ID = 0
+RPC_ID_LOCK = threading.Lock()
 
 
 class RejectRedirects(urllib.request.HTTPRedirectHandler):
@@ -101,8 +103,9 @@ def rpc(method: str, params: dict[str, Any] | None = None, notification: bool = 
     if params is not None:
         message["params"] = params
     if not notification:
-        RPC_ID += 1
-        message["id"] = RPC_ID
+        with RPC_ID_LOCK:
+            RPC_ID += 1
+            message["id"] = RPC_ID
     status, response = http_json(
         MCP_URL,
         message,
@@ -222,6 +225,38 @@ def workspace_context(query: str) -> str:
     except (OSError, subprocess.SubprocessError):
         header = "Repository snapshot: git metadata unavailable.\n"
     return header + "\n".join(chunks)
+
+
+class LeaseHeartbeat:
+    def __init__(self, task: dict[str, Any], record: dict[str, Any], interval_seconds: int = 45):
+        self.task = task
+        self.record = record
+        self.interval_seconds = max(10, interval_seconds)
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._run, name="big5-lease-heartbeat", daemon=True)
+
+    def start(self) -> None:
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        self._thread.join(timeout=3)
+
+    def _run(self) -> None:
+        progress = 20
+        while not self._stop.wait(self.interval_seconds):
+            try:
+                tool("big5_report_progress", {
+                    "taskId": self.record["taskId"],
+                    "missionId": self.record["missionId"],
+                    "leaseId": self.record["leaseId"],
+                    "fencingToken": self.record["fencingToken"],
+                    "progressPct": min(progress, 85),
+                    "note": "Antigravity Remote Agent is still processing with local Ollama; BIG5 lease renewed."
+                })
+                progress = min(progress + 10, 85)
+            except Exception as error:
+                log("Lease heartbeat failed for %s: %s" % (self.record["taskId"], str(error)[:300]))
 
 
 def ollama_generate(task: dict[str, Any], context: str) -> tuple[str, dict[str, int]]:
@@ -365,7 +400,12 @@ def process_new_tasks(state: dict[str, Any]) -> None:
                 "note": "Task accepted. Building a bounded read-only repository context for local inference."
             })
             context = workspace_context(str(task.get("title", "")) + "\n" + str(task.get("prompt", "")))
-            answer, usage = ollama_generate(task, context)
+            heartbeat = LeaseHeartbeat(task, record)
+            heartbeat.start()
+            try:
+                answer, usage = ollama_generate(task, context)
+            finally:
+                heartbeat.stop()
             if not answer.strip():
                 raise RuntimeError("Ollama returned an empty response.")
             record["resultText"] = answer

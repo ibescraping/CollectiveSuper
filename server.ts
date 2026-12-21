@@ -1126,7 +1126,7 @@ async function startServer() {
       const records = listBig5Messages('inbox', identity.id, req.authPrincipal!.tenant)
         .filter(record => {
           const payload = record.envelope.payload as Record<string, unknown>;
-          return payload?.channel === 'muse-hybrid' && payload?.kind === 'rpc-chat';
+          return payload?.channel === 'muse-hybrid' && ['rpc-chat', 'rpc-reply'].includes(String(payload?.kind || ''));
         })
         .slice(-100)
         .reverse()
@@ -1138,6 +1138,9 @@ async function startServer() {
             recipientId: record.envelope.recipientId,
             messageType: record.envelope.messageType,
             correlationId: record.envelope.correlationId,
+            kind: String(payload.kind || 'rpc-chat'),
+            status: typeof payload.status === 'string' ? payload.status : null,
+            replyToMessageId: typeof payload.replyToMessageId === 'string' ? payload.replyToMessageId : null,
             issuedAt: record.envelope.issuedAt,
             verified: record.verified,
             trustBoundary: 'UNTRUSTED_AGENT_MESSAGE',
@@ -1186,12 +1189,110 @@ async function startServer() {
       res.json({
         ok: true,
         messageId: dispatched.record.messageId,
+        correlationId: dispatched.record.envelope.correlationId,
         senderId: identity.id,
         recipientId,
         llmTokensUsed: 0
       });
     } catch (err: any) {
       res.status(409).json({ ok: false, error: sanitizeProviderError(err?.message || 'Muse Code message dispatch failed.') });
+    }
+  });
+
+
+  app.post('/api/sef/big5/muse-code/messages/:id/reply', requireMuseCodeRpcCapability('muse-code:send'), (req: AuthenticatedRequest, res) => {
+    try {
+      const identity = getMuseCodeBig5Identity(req.authPrincipal!.principalId);
+      const original = listBig5Messages('inbox', identity.id, req.authPrincipal!.tenant)
+        .find(record => record.messageId === req.params.id && record.verified);
+      if (!original) return res.status(404).json({ ok: false, error: 'Verified message addressed to Muse Code was not found.' });
+      const originalPayload = original.envelope.payload as Record<string, unknown>;
+      if (originalPayload?.channel !== 'muse-hybrid' || originalPayload?.kind !== 'rpc-chat') {
+        return res.status(400).json({ ok: false, code: 'MESSAGE_NOT_REPLYABLE', error: 'Only Muse Hybrid RPC chat messages accept correlated replies.' });
+      }
+      const originator = getIdentity(original.envelope.senderId);
+      if (!originator || originator.revoked || originator.kind !== 'agent' || originator.tenant !== identity.tenant) {
+        return res.status(403).json({ ok: false, code: 'ORIGINATOR_NOT_ALLOWED', error: 'Original sender is no longer an active same-tenant agent.' });
+      }
+      const status = String(req.body?.status || '');
+      const text = String(req.body?.text || '').trim();
+      if (!['accepted', 'completed', 'failed'].includes(status)) {
+        return res.status(400).json({ ok: false, error: 'Reply status must be accepted, completed, or failed.' });
+      }
+      if (!text || text.length > 4000) {
+        return res.status(400).json({ ok: false, error: 'Reply text must be 1 to 4000 characters.' });
+      }
+
+      const idempotencyKey = 'muse-code-reply:' + original.messageId + ':' + status;
+      const prior = listBig5Messages('outbox', undefined, identity.tenant)
+        .filter(record => record.envelope.senderId === identity.id)
+        .filter(record => {
+          const payload = record.envelope.payload as Record<string, unknown>;
+          return payload?.channel === 'muse-hybrid' && payload?.kind === 'rpc-reply' &&
+            payload?.replyToMessageId === original.messageId;
+        });
+      const sameStatus = prior.find(record => (record.envelope.payload as Record<string, unknown>).status === status);
+      if (sameStatus) {
+        const ack = acknowledgeBig5Message(original.messageId);
+        return res.json({
+          ok: true, messageId: sameStatus.messageId, correlationId: original.envelope.correlationId,
+          status, idempotent: true, originalAcknowledged: ack.ok, llmTokensUsed: 0
+        });
+      }
+      const accepted = prior.some(record => (record.envelope.payload as Record<string, unknown>).status === 'accepted');
+      const terminal = prior.some(record => ['completed', 'failed'].includes(String((record.envelope.payload as Record<string, unknown>).status || '')));
+      if (status === 'accepted' && prior.length > 0) {
+        return res.status(409).json({ ok: false, code: 'REPLY_STATE_CONFLICT', error: 'This message already has a reply state.' });
+      }
+      if (status !== 'accepted' && !accepted) {
+        return res.status(409).json({ ok: false, code: 'REPLY_STATE_CONFLICT', error: 'A task must be accepted before it can be completed or failed.' });
+      }
+      if (status !== 'accepted' && terminal) {
+        return res.status(409).json({ ok: false, code: 'REPLY_STATE_CONFLICT', error: 'This task already has a terminal result.' });
+      }
+
+      const signed = createSignedBig5Envelope({
+        tenant: identity.tenant,
+        senderId: identity.id,
+        recipientId: originator.id,
+        messageType: status === 'accepted' ? 'TASK_ACCEPT' : 'RESULT_SUBMIT',
+        capabilityAuthorization: MUSE_CODE_BIG5_SIGNING_CAPABILITY,
+        correlationId: original.envelope.correlationId,
+        idempotencyKey,
+        payload: {
+          protocol: 'MUSE_HYBRID_RPC/1.0',
+          channel: 'muse-hybrid',
+          kind: 'rpc-reply',
+          replyToMessageId: original.messageId,
+          status,
+          text,
+          source: 'muse-code-mcp',
+          sentAt: new Date().toISOString(),
+          llmTokensUsed: 0
+        }
+      });
+      if (!signed.ok) return res.status(400).json(signed);
+      const dispatched = dispatchBig5Message(signed.envelope);
+      if (!dispatched.ok) {
+        const raced = listBig5Messages('outbox', undefined, identity.tenant).find(record =>
+          record.envelope.senderId === identity.id && record.envelope.idempotencyKey === idempotencyKey
+        );
+        if (raced) {
+          const ack = acknowledgeBig5Message(original.messageId);
+          return res.json({
+            ok: true, messageId: raced.messageId, correlationId: original.envelope.correlationId,
+            status, idempotent: true, originalAcknowledged: ack.ok, llmTokensUsed: 0
+          });
+        }
+        return res.status(409).json({ ok: false, code: dispatched.code, error: dispatched.error });
+      }
+      const ack = acknowledgeBig5Message(original.messageId);
+      res.json({
+        ok: true, messageId: dispatched.record.messageId, correlationId: original.envelope.correlationId,
+        status, idempotent: false, originalAcknowledged: ack.ok, llmTokensUsed: 0
+      });
+    } catch (err: any) {
+      res.status(409).json({ ok: false, error: sanitizeProviderError(err?.message || 'Muse Code reply failed.') });
     }
   });
 

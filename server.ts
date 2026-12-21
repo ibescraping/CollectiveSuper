@@ -171,6 +171,21 @@ import {
 } from './src/server/sef/hyperscaleCodebaseEngine.ts';
 import { verifyBig5TransportHeaders } from './src/server/sef/transport.ts';
 import {
+  ANTIGRAVITY_MCP_TOOLS,
+  ANTIGRAVITY_REMOTE_AGENT_ID,
+  ANTIGRAVITY_REMOTE_SCOPES,
+  ANTIGRAVITY_REMOTE_TOKEN_LABEL,
+  acceptAntigravityTask,
+  createAntigravityTask,
+  ensureAntigravityRemoteIdentity,
+  getAntigravityTaskInbox,
+  getAntigravityTaskStatus,
+  handleAntigravityMcpRpc,
+  reportAntigravityProgress,
+  submitAntigravityResult
+} from './src/server/sef/antigravityRemoteMcp.ts';
+
+import {
   cancelBoundedExperiment,
   getBoundedExperiment,
   listBoundedExperiments,
@@ -1400,6 +1415,194 @@ async function startServer() {
     } catch (err: any) {
       res.status(409).json({ ok: false, error: sanitizeProviderError(err?.message || 'Muse Code message acknowledgement failed.') });
     }
+  });
+
+  app.post('/api/sef/big5/antigravity/enroll', requireOperatorAuth, (req: AuthenticatedRequest, res) => {
+    try {
+      if (req.authPrincipal!.tenant !== DEFAULT_TENANT) {
+        return res.status(403).json({ ok: false, code: 'TENANT_NOT_SUPPORTED', error: 'Antigravity remote BIG5 is currently restricted to the default tenant.' });
+      }
+      ensureAntigravityRemoteIdentity(req.authPrincipal!.principalId);
+      for (const prior of listExternalAgentTokens().filter(token =>
+        token.label === ANTIGRAVITY_REMOTE_TOKEN_LABEL &&
+        token.createdBy === req.authPrincipal!.principalId &&
+        !token.revoked
+      )) {
+        revokeExternalAgentToken(prior.tokenId);
+      }
+      const issued = issueExternalAgentToken({
+        label: ANTIGRAVITY_REMOTE_TOKEN_LABEL,
+        capabilities: [...ANTIGRAVITY_REMOTE_SCOPES],
+        createdBy: req.authPrincipal!.principalId,
+        tenant: DEFAULT_TENANT,
+        ttlHours: 168
+      });
+      if (!issued.ok) return res.status(500).json({ ok: false, error: issued.error });
+
+      let serverUrl: string | null = null;
+      try {
+        const configured = new URL(String(process.env.APP_URL || '').trim());
+        if (configured.protocol === 'https:' && !configured.username && !configured.password) {
+          serverUrl = configured.origin.replace(/\/$/, '') + '/mcp/antigravity';
+        }
+      } catch {
+        serverUrl = null;
+      }
+      const mcpConfig = serverUrl ? {
+        mcpServers: {
+          'super-collective-big5': {
+            serverUrl,
+            headers: { Authorization: 'Bearer ' + issued.token },
+            timeoutSeconds: 180
+          }
+        }
+      } : null;
+      res.json({
+        ok: true,
+        agentId: ANTIGRAVITY_REMOTE_AGENT_ID,
+        tokenId: issued.record.tokenId,
+        token: issued.token,
+        expiresAt: new Date(issued.record.expiresAt).toISOString(),
+        scopes: issued.record.capabilities,
+        serverUrl,
+        mcpConfig,
+        warning: serverUrl ? null : 'The server has no valid public HTTPS APP_URL. Set APP_URL to the real deployed origin before configuring Antigravity Remote Agents. This token is shown once; keep it secret.',
+        message: 'The server stores the signing identity. Antigravity receives only this scoped, revocable MCP bearer token.'
+      });
+    } catch (error: any) {
+      res.status(409).json({ ok: false, error: sanitizeProviderError(error?.message || 'Antigravity BIG5 enrollment failed.') });
+    }
+  });
+
+  app.post('/api/sef/big5/antigravity/revoke-token', requireOperatorAuth, (req: AuthenticatedRequest, res) => {
+    const tokenId = String(req.body?.tokenId || '').trim();
+    const target = listExternalAgentTokens().find(token =>
+      token.tokenId === tokenId &&
+      token.label === ANTIGRAVITY_REMOTE_TOKEN_LABEL &&
+      token.createdBy === req.authPrincipal!.principalId
+    );
+    if (!target) return res.status(404).json({ ok: false, code: 'TOKEN_NOT_FOUND', error: 'An Antigravity Remote token owned by this operator was not found.' });
+    const revoked = revokeExternalAgentToken(tokenId);
+    if (!revoked.ok) return res.status(409).json({ ok: false, error: revoked.error });
+    res.json({ ok: true, tokenId, revoked: true });
+  });
+
+  app.post('/api/sef/big5/antigravity/tasks', requireOperatorAuth, (req: AuthenticatedRequest, res) => {
+    if (req.authPrincipal!.tenant !== DEFAULT_TENANT) {
+      return res.status(403).json({ ok: false, code: 'TENANT_NOT_SUPPORTED', error: 'Antigravity remote BIG5 is currently restricted to the default tenant.' });
+    }
+    const result = createAntigravityTask({
+      title: req.body?.title,
+      prompt: req.body?.prompt,
+      systemInstruction: req.body?.systemInstruction,
+      ttlSeconds: req.body?.ttlSeconds,
+      createdBy: req.authPrincipal!.principalId
+    });
+    if (!result.ok) return res.status(400).json(result);
+    res.status(202).json({ ...result, status: 'queued' });
+  });
+
+  app.get('/api/sef/big5/antigravity/tasks/:missionId', requireOperatorAuth, (req: AuthenticatedRequest, res) => {
+    if (req.authPrincipal!.tenant !== DEFAULT_TENANT) {
+      return res.status(403).json({ ok: false, code: 'TENANT_NOT_SUPPORTED', error: 'Antigravity remote BIG5 is currently restricted to the default tenant.' });
+    }
+    const result = getAntigravityTaskStatus(req.params.missionId);
+    if (!result.ok) return res.status(400).json(result);
+    res.json(result);
+  });
+
+  app.post('/mcp/antigravity', (req: any, res) => {
+    const principal = verifyOperatorBearerHeader(req.headers.authorization);
+    if (!principal || principal.role !== 'external-agent') {
+      res.setHeader('WWW-Authenticate', 'Bearer realm="super-collective-antigravity-big5"');
+      return res.status(401).json({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'A valid Antigravity BIG5 bearer token is required.' } });
+    }
+    if (principal.tenant !== DEFAULT_TENANT) {
+      return res.status(403).json({ jsonrpc: '2.0', id: null, error: { code: -32003, message: 'This Antigravity MCP token is outside the supported tenant.' } });
+    }
+    const capabilities = Array.isArray(principal.capabilities) ? principal.capabilities : [];
+    if (!capabilities.includes('antigravity:big5:read')) {
+      return res.status(403).json({ jsonrpc: '2.0', id: null, error: { code: -32003, message: 'The Antigravity MCP token lacks read capability.' } });
+    }
+    const contentType = String(req.headers['content-type'] || '').toLowerCase();
+    if (!contentType.includes('application/json')) {
+      return res.status(415).json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'MCP Streamable HTTP requests must use application/json.' } });
+    }
+    const accept = String(req.headers.accept || '');
+    if (accept && !accept.includes('application/json') && !accept.includes('text/event-stream') && !accept.includes('*/*')) {
+      return res.status(406).json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Accept must include application/json or text/event-stream.' } });
+    }
+    const bodySize = Buffer.byteLength(JSON.stringify(req.body || {}), 'utf8');
+    if (bodySize > 256 * 1024) {
+      return res.status(413).json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'MCP request exceeds the 256 KiB request limit.' } });
+    }
+
+    try {
+      const identity = ensureAntigravityRemoteIdentity(principal.principalId);
+      const response = handleAntigravityMcpRpc(req.body, {
+        tenant: principal.tenant,
+        capabilities,
+        principalId: principal.principalId
+      }, {
+        callTool(name, args, context) {
+          const requireScope = (scope: string) => {
+            if (!context.capabilities.includes(scope)) throw new Error('The Antigravity token lacks ' + scope + '.');
+          };
+          if (name === 'big5_get_task_inbox') {
+            requireScope('antigravity:big5:read');
+            return getAntigravityTaskInbox(args.limit);
+          }
+          if (name === 'big5_get_task_status') {
+            requireScope('antigravity:big5:read');
+            return getAntigravityTaskStatus(String(args.missionId || ''));
+          }
+          if (name === 'big5_accept_task') {
+            requireScope('antigravity:big5:accept');
+            return acceptAntigravityTask(String(args.messageId || ''));
+          }
+          if (name === 'big5_report_progress') {
+            requireScope('antigravity:big5:progress');
+            return reportAntigravityProgress({
+              taskId: String(args.taskId || ''),
+              missionId: String(args.missionId || ''),
+              leaseId: String(args.leaseId || ''),
+              fencingToken: Number(args.fencingToken),
+              progressPct: Number(args.progressPct),
+              note: String(args.note || '')
+            });
+          }
+          if (name === 'big5_submit_result') {
+            requireScope('antigravity:big5:result');
+            return submitAntigravityResult({
+              taskId: String(args.taskId || ''),
+              missionId: String(args.missionId || ''),
+              leaseId: String(args.leaseId || ''),
+              fencingToken: Number(args.fencingToken),
+              status: args.status === 'failed' ? 'failed' : 'completed',
+              resultText: String(args.resultText || ''),
+              summary: typeof args.summary === 'string' ? args.summary : undefined
+            });
+          }
+          throw new Error('Unknown Antigravity BIG5 tool.');
+        }
+      });
+      if (response === null) return res.status(202).end();
+      const protocolVersion = (response as any).result?.protocolVersion;
+      if (typeof protocolVersion === 'string') res.setHeader('Mcp-Protocol-Version', protocolVersion);
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.status(200).json(response);
+    } catch (error: any) {
+      res.status(500).json({
+        jsonrpc: '2.0',
+        id: req.body?.id ?? null,
+        error: { code: -32603, message: sanitizeProviderError(error?.message || 'Antigravity MCP request failed.') }
+      });
+    }
+  });
+  app.get('/mcp/antigravity', (_req, res) => {
+    res.setHeader('Allow', 'POST');
+    res.status(405).json({ error: 'Use Streamable HTTP POST for the Antigravity MCP endpoint.' });
   });
 
   // Authenticated Network Transport Receiver for independent enrolled runtimes (Ed25519 signed HTTP headers)

@@ -13,6 +13,7 @@ import { KnowledgePackage, ModelRegistryEntry } from './types.ts';
 import { canonicalizeJson, sha256Hex } from './big5.ts';
 import { redactSensitiveString, recordOtelEvent } from './observability.ts';
 import { recordClassifiedInterruption } from './filterIntelligence.ts';
+import { safeOutboundRequest } from './safeOutboundHttp.ts';
 
 const MODELS_FILE = 'model-registry.json';
 const SHARED_QUOTA_STORE_KEY = 'shared_gemini_provider_usage_v1';
@@ -564,7 +565,7 @@ export async function probeModelHealth(modelId: string): Promise<ModelRegistryEn
       return model;
     }
     try {
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
+      const result = await safeOutboundRequest('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -576,14 +577,17 @@ export async function probeModelHealth(modelId: string): Promise<ModelRegistryEn
           max_tokens: 16,
           messages: [{ role: 'user', content: 'Reply with OK.' }]
         }),
-        signal: AbortSignal.timeout(8000)
+        timeoutMs: 8000,
+        maxResponseBytes: 1024 * 1024
       });
-      if (res.ok) {
+      if (result.ok && result.response.status >= 200 && result.response.status < 300) {
         model.lifecycleState = 'operational';
         model.lastError = null;
       } else {
         model.lifecycleState = 'configured';
-        model.lastError = `Anthropic API probe returned HTTP ${res.status}`;
+        model.lastError = result.ok
+          ? `Anthropic API probe returned HTTP ${result.response.status}`
+          : `Anthropic API probe failed: ${result.error}`;
       }
     } catch (err: any) {
       model.lifecycleState = 'configured';
@@ -596,13 +600,19 @@ export async function probeModelHealth(modelId: string): Promise<ModelRegistryEn
   if (model.provider === 'openai-compatible-local') {
     const baseUrl = (model.endpointUrl || process.env.LOCAL_LLM_BASE_URL || process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434').replace(/\/+$/, '');
     try {
-      const res = await fetch(`${baseUrl}/v1/models`, { signal: AbortSignal.timeout(2500) });
-      if (res.ok) {
+      const result = await safeOutboundRequest(`${baseUrl}/v1/models`, {
+        timeoutMs: 2500,
+        maxResponseBytes: 1024 * 1024,
+        allowLoopbackOnly: true
+      });
+      if (result.ok && result.response.status >= 200 && result.response.status < 300) {
         model.lifecycleState = 'operational';
         model.lastError = null;
       } else {
         model.lifecycleState = 'configured';
-        model.lastError = `Endpoint ${baseUrl}/v1/models returned HTTP ${res.status}`;
+        model.lastError = result.ok
+          ? `Endpoint ${baseUrl}/v1/models returned HTTP ${result.response.status}`
+          : `Endpoint ${baseUrl}/v1/models failed: ${result.error}`;
       }
     } catch (err: any) {
       model.lifecycleState = 'configured';
@@ -662,17 +672,22 @@ export async function invokeAuthorizedProvider(params: {
   if (model.provider === 'openai-compatible-local') {
     const baseUrl = (model.endpointUrl || process.env.LOCAL_LLM_BASE_URL || 'http://127.0.0.1:11434').replace(/\/+$/, '');
     try {
-      const res = await fetch(`${baseUrl}/v1/chat/completions`, {
+      const result = await safeOutboundRequest(`${baseUrl}/v1/chat/completions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: model.modelId,
           messages: [{ role: 'user', content: params.prompt }]
         }),
-        signal: AbortSignal.timeout(15000)
+        timeoutMs: 15000,
+        maxResponseBytes: 4 * 1024 * 1024,
+        allowLoopbackOnly: true
       });
-      if (!res.ok) return { ok: false, error: `HTTP ${res.status} from ${baseUrl}` };
-      const data = await res.json();
+      if (!result.ok) return { ok: false, error: result.error };
+      if (result.response.status < 200 || result.response.status >= 300) {
+        return { ok: false, error: `HTTP ${result.response.status} from ${baseUrl}` };
+      }
+      const data = JSON.parse(result.response.body.toString('utf8'));
       return {
         ok: true,
         modelId: model.modelId,

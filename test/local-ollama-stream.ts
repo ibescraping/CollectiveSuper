@@ -71,7 +71,7 @@ async function main(): Promise<void> {
     console.log('[PASS] Ollama model discovery reports the models actually installed.');
     console.log('[PASS] Ollama streaming forwards incremental chunks and final usage metadata.');
 
-    process.env.OLLAMA_BASE_URL = 'http://example.com:11434';
+    process.env.OLLAMA_BASE_URL = 'https://example.com:11434';
     delete process.env.OLLAMA_ALLOW_REMOTE;
     const remoteHttp = await new LocalOllamaAdapter().probeHealth();
     assert.equal(remoteHttp.status, 'unreachable');
@@ -81,7 +81,7 @@ async function main(): Promise<void> {
     assert.equal(remoteWithOptIn.status, 'unreachable');
     assert.match(remoteWithOptIn.error || '', /restricted to literal loopback IP addresses/);
     process.env.OLLAMA_BASE_URL = 'http://127.0.0.1:11434';
-    console.log('[PASS] Non-loopback Ollama endpoints require explicit HTTPS opt-in.');
+    console.log('[PASS] The dedicated Ollama adapter remains loopback-only even when remote opt-in is set.');
 
     globalThis.fetch = (async (input: RequestInfo | URL) => {
       const url = String(input);

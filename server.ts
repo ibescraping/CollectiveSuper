@@ -204,6 +204,7 @@ import {
   handleMuseRealtimeConnection
 } from './src/server/sef/museRealtimeRelay.ts';
 import { createChiefEngineerRouter } from './src/server/chiefEngineerRouter.ts';
+import { providerRegistry } from './src/server/providerAdapters.ts';
 import { createApiV1Router } from './src/server/apiV1Router.ts';
 import { createCapabilityFactoryRouter } from './src/server/sef/capabilityFactoryRouter.ts';
 import { createCapabilityRouterRouter } from './src/server/sef/capabilityRouterRouter.ts';
@@ -636,6 +637,80 @@ async function startServer() {
   // API Route: Invoke Gemini Chief Engineer (Authenticated)
   app.get('/api/gemini/status', requireOperatorAuth, (_req, res) => {
     res.json(getGeminiAvailabilityStatus());
+  });
+
+  app.get('/api/sef/reasoning/local/status', requireOperatorAuth, async (_req, res) => {
+    const adapter = providerRegistry.getAdapter('local-ollama');
+    const health = await adapter.probeHealth();
+    res.status(health.status === 'operational' ? 200 : 503).json({
+      ...health,
+      models: adapter.listSupportedModels(),
+      billing: 'local-inference',
+      modelTokensCharged: false
+    });
+  });
+
+  app.post('/api/sef/reasoning/local/stream', requireOperatorAuth, async (req, res) => {
+    const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim() : '';
+    const systemInstruction = typeof req.body?.systemInstruction === 'string'
+      ? req.body.systemInstruction.slice(0, 12000)
+      : '';
+    const modelId = typeof req.body?.modelId === 'string' ? req.body.modelId.trim().slice(0, 120) : undefined;
+    const maxTokensRaw = Number(req.body?.maxTokens);
+    const temperatureRaw = Number(req.body?.temperature);
+    if (!prompt || prompt.length > 64000) {
+      return res.status(400).json({ error: 'prompt must contain between 1 and 64000 characters.' });
+    }
+    if (modelId && !/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$/.test(modelId)) {
+      return res.status(400).json({ error: 'modelId contains unsupported characters.' });
+    }
+
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+
+    const abortController = new AbortController();
+    res.on('close', () => {
+      if (!res.writableEnded) abortController.abort();
+    });
+    const sendEvent = (event: Record<string, unknown>) => {
+      if (!res.writableEnded) res.write(`data: ${JSON.stringify(event)}\n\n`);
+    };
+    const startedAt = Date.now();
+    sendEvent({ type: 'status', phase: 'connecting', provider: 'local-ollama' });
+
+    try {
+      const result = await providerRegistry.streamGenerate(
+        {
+          providerId: 'local-ollama',
+          modelId,
+          prompt,
+          systemInstruction,
+          maxTokens: Number.isFinite(maxTokensRaw) ? Math.max(16, Math.min(8192, Math.floor(maxTokensRaw))) : 2048,
+          temperature: Number.isFinite(temperatureRaw) ? Math.max(0, Math.min(2, temperatureRaw)) : 0.2
+        },
+        delta => sendEvent({ type: 'chunk', delta }),
+        abortController.signal
+      );
+      if (!result.ok) {
+        sendEvent({ type: 'error', code: 'LOCAL_MODEL_FAILED', error: result.error || 'Local model generation failed.' });
+      } else {
+        sendEvent({
+          type: 'done',
+          providerId: result.providerId,
+          modelId: result.modelId,
+          latencyMs: result.latencyMs,
+          elapsedMs: Date.now() - startedAt,
+          tokensUsed: result.tokensUsed || { prompt: 0, completion: 0, total: 0 },
+          modelTokensCharged: false
+        });
+      }
+    } catch (error: any) {
+      sendEvent({ type: 'error', code: 'LOCAL_MODEL_STREAM_FAILED', error: error?.message || 'Local model stream failed.' });
+    } finally {
+      if (!res.writableEnded) res.end();
+    }
   });
 
   app.get('/api/gemini/sessions', requireOperatorAuth, (_req, res) => {

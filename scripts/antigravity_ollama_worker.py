@@ -73,6 +73,11 @@ def ensure_config() -> None:
         raise RuntimeError("ANTIGRAVITY_BIG5_MCP_URL must end with /mcp/antigravity.")
     if not MCP_TOKEN and not USE_NETWORK_SECRET:
         raise RuntimeError("Set ANTIGRAVITY_BIG5_TOKEN, or set ANTIGRAVITY_BIG5_USE_NETWORK_SECRET=true and configure a host-scoped Antigravity Network Secret for the MCP hostname.")
+    ollama = urllib.parse.urlparse(OLLAMA_BASE_URL)
+    if (ollama.scheme != "http" or ollama.hostname not in {"127.0.0.1", "localhost", "::1"} or
+            ollama.username or ollama.password or ollama.query or ollama.fragment or
+            ollama.path not in {"", "/"}):
+        raise RuntimeError("OLLAMA_BASE_URL must be a loopback-only local HTTP endpoint without embedded credentials or extra paths.")
     if not MODEL_ID:
         raise RuntimeError("OLLAMA_MODEL_ID must be non-empty.")
 

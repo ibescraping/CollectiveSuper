@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   consumeTerminalWebSocketTicket,
   issueExternalAgentToken,
@@ -43,6 +45,15 @@ function runMiddleware(headers: Record<string, string>) {
 
 function main() {
   console.log('=== AUTH-01 / AUTH-02: proxy trust, token lifecycle, WebSocket tickets ===');
+
+  const serverSource = fs.readFileSync(path.resolve(process.cwd(), 'server.ts'), 'utf8');
+  const terminalSource = fs.readFileSync(path.resolve(process.cwd(), 'src/components/TerminalConsole.tsx'), 'utf8');
+  assert.ok(serverSource.includes("app.set('trust proxy', false)"), 'Express proxy trust must stay disabled until an explicit proxy chain is configured.');
+  assert.ok(serverSource.includes("consumeTerminalWebSocketTicket(url.searchParams.get('ticket'), sessionId)"));
+  assert.equal(serverSource.includes("url.searchParams.get('token')"), false, 'Long-lived bearer credentials must never be read from WebSocket URLs.');
+  assert.equal(terminalSource.includes('&token='), false, 'The browser must never place the operator bearer credential in a WebSocket URL.');
+  assert.ok(terminalSource.includes("fetch('/api/terminal/ws-ticket'"));
+  console.log('[PASS] Express proxy trust is explicit and browser terminal URLs carry only one-use tickets.');
 
   const operator = issueOperatorToken('operator:auth-regression');
   const operatorHeader = `Bearer ${operator.token}`;
@@ -90,6 +101,7 @@ function main() {
   assert.equal(verified?.audience, 'super-collective-control-plane');
   assert.equal(verified?.tenant, 'tenant-auth-regression');
   assert.deepEqual(verified?.capabilities, ['antigravity:big5:read', 'antigravity:big5:result']);
+  assert.equal(issueTerminalWebSocketTicket(verified!, 'session-external-agent').ok, false, 'External agents cannot mint operator terminal tickets.');
   assert.equal(
     verifyOperatorBearerHeader(externalHeader, { nowMs: issued.record.expiresAt }),
     null,

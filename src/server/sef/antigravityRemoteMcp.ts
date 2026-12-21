@@ -501,6 +501,82 @@ function rpcError(id: string | number | null | undefined, code: number, message:
   return { jsonrpc: '2.0', id: id ?? null, error: { code, message } };
 }
 
+type AntigravityToolFieldSchema = {
+  type?: 'string' | 'integer';
+  minLength?: number;
+  maxLength?: number;
+  minimum?: number;
+  maximum?: number;
+  enum?: readonly unknown[];
+};
+
+type AntigravityToolSchema = {
+  properties?: Record<string, AntigravityToolFieldSchema>;
+  required?: readonly string[];
+  additionalProperties?: boolean;
+};
+
+const ANTIGRAVITY_TOOL_REQUIRED_SCOPE: Record<string, AntigravityRemoteScope> = {
+  big5_get_task_inbox: 'antigravity:big5:read',
+  big5_get_task_status: 'antigravity:big5:read',
+  big5_accept_task: 'antigravity:big5:accept',
+  big5_report_progress: 'antigravity:big5:progress',
+  big5_submit_result: 'antigravity:big5:result'
+};
+
+function validateAntigravityToolArguments(toolName: string, args: Record<string, unknown>): string | null {
+  const tool = ANTIGRAVITY_MCP_TOOLS.find(item => item.name === toolName);
+  if (!tool) return 'Unknown Antigravity BIG5 tool.';
+
+  const schema = tool.inputSchema as unknown as AntigravityToolSchema;
+  const properties = schema.properties || {};
+
+  if (schema.additionalProperties === false) {
+    for (const key of Object.keys(args)) {
+      if (!Object.prototype.hasOwnProperty.call(properties, key)) {
+        return 'Tool arguments contain an undeclared field: ' + key + '.';
+      }
+    }
+  }
+
+  for (const required of schema.required || []) {
+    if (!Object.prototype.hasOwnProperty.call(args, required)) {
+      return 'Tool arguments are missing required field: ' + required + '.';
+    }
+  }
+
+  for (const [key, value] of Object.entries(args)) {
+    const field = properties[key];
+    if (!field) continue;
+
+    if (field.type === 'string') {
+      if (typeof value !== 'string') return 'Tool argument ' + key + ' must be a string.';
+      if (field.minLength !== undefined && value.length < field.minLength) {
+        return 'Tool argument ' + key + ' is shorter than its minimum length.';
+      }
+      if (field.maxLength !== undefined && value.length > field.maxLength) {
+        return 'Tool argument ' + key + ' exceeds its maximum length.';
+      }
+    } else if (field.type === 'integer') {
+      if (typeof value !== 'number' || !Number.isInteger(value)) {
+        return 'Tool argument ' + key + ' must be an integer.';
+      }
+      if (field.minimum !== undefined && value < field.minimum) {
+        return 'Tool argument ' + key + ' is below its minimum value.';
+      }
+      if (field.maximum !== undefined && value > field.maximum) {
+        return 'Tool argument ' + key + ' exceeds its maximum value.';
+      }
+    }
+
+    if (field.enum && !field.enum.some(allowed => allowed === value)) {
+      return 'Tool argument ' + key + ' has an unsupported value.';
+    }
+  }
+
+  return null;
+}
+
 export function handleAntigravityMcpRpc(
   input: unknown,
   principal: AntigravityMcpPrincipal,
@@ -538,10 +614,14 @@ export function handleAntigravityMcpRpc(
     };
   }
   if (message.method === 'tools/list') {
+    const capabilities = Array.isArray(principal.capabilities) ? principal.capabilities : [];
+    const tools = ANTIGRAVITY_MCP_TOOLS.filter(tool =>
+      capabilities.includes(ANTIGRAVITY_TOOL_REQUIRED_SCOPE[tool.name])
+    );
     return {
       jsonrpc: '2.0',
       id: id ?? null,
-      result: { tools: ANTIGRAVITY_MCP_TOOLS }
+      result: { tools }
     };
   }
   if (message.method === 'tools/call') {
@@ -549,11 +629,21 @@ export function handleAntigravityMcpRpc(
     const name = String(params.name || '');
     const args = params.arguments;
     if (id === undefined || id === null) return rpcError(null, -32600, 'tools/call requires a request id.');
-    if (!ANTIGRAVITY_MCP_TOOLS.some(tool => tool.name === name)) {
+    const tool = ANTIGRAVITY_MCP_TOOLS.find(item => item.name === name);
+    if (!tool) {
       return rpcError(id, -32602, 'Unknown Antigravity BIG5 tool.');
+    }
+    const capabilities = Array.isArray(principal.capabilities) ? principal.capabilities : [];
+    const requiredScope = ANTIGRAVITY_TOOL_REQUIRED_SCOPE[name];
+    if (!requiredScope || !capabilities.includes(requiredScope)) {
+      return rpcError(id, -32003, 'The Antigravity principal lacks the capability required by this tool.');
     }
     if (!args || typeof args !== 'object' || Array.isArray(args)) {
       return rpcError(id, -32602, 'Tool arguments must be an object.');
+    }
+    const validationError = validateAntigravityToolArguments(name, args as Record<string, unknown>);
+    if (validationError) {
+      return rpcError(id, -32602, validationError);
     }
     try {
       const value = services.callTool(name, args as Record<string, unknown>, principal);

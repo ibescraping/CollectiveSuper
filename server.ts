@@ -1642,22 +1642,33 @@ async function startServer() {
       const missionId = 'local-reason-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
       const taskId = 'local-task-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
       const taskExpiresAt = new Date(Date.now() + 8 * 60 * 1000).toISOString();
-      const workerResponse = await fetch(new URL('/task/execute', health.endpointUrl), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + workerToken },
-        body: JSON.stringify({
-          missionId,
-          taskId,
-          action: 'run-local-reasoning',
-          taskExpiresAt,
-          prompt,
-          systemInstruction,
-          modelId: modelId || undefined,
-          maxTokens,
-          temperature
-        }),
-        signal: AbortSignal.timeout(300000)
+      const workerAbort = new AbortController();
+      const workerTimeout = setTimeout(() => workerAbort.abort(), 300000);
+      workerTimeout.unref();
+      res.on('close', () => {
+        if (!res.writableEnded) workerAbort.abort();
       });
+      let workerResponse: Response;
+      try {
+        workerResponse = await fetch(new URL('/task/execute', health.endpointUrl), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + workerToken },
+          body: JSON.stringify({
+            missionId,
+            taskId,
+            action: 'run-local-reasoning',
+            taskExpiresAt,
+            prompt,
+            systemInstruction,
+            modelId: modelId || undefined,
+            maxTokens,
+            temperature
+          }),
+          signal: workerAbort.signal
+        });
+      } finally {
+        clearTimeout(workerTimeout);
+      }
       const workerBody = await workerResponse.json().catch(() => ({})) as Record<string, any>;
       if (!workerResponse.ok || workerBody.ok !== true) {
         return res.status(workerResponse.status >= 400 && workerResponse.status < 500 ? workerResponse.status : 502).json({

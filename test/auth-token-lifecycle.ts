@@ -5,6 +5,7 @@ import {
   assertOperatorAuthConfiguration,
   consumeTerminalWebSocketTicket,
   issueExternalAgentToken,
+  isInitialOperatorClaimEnabled,
   issueOperatorToken,
   issueTerminalWebSocketTicket,
   requireOperatorAuth,
@@ -58,6 +59,7 @@ function main() {
 
   const previousNodeEnv = process.env.NODE_ENV;
   const previousSessionSecret = process.env.SEF_SESSION_SECRET;
+  const previousOperatorPasscode = process.env.SEF_OPERATOR_PASSCODE;
   try {
     process.env.NODE_ENV = 'production';
     delete process.env.SEF_SESSION_SECRET;
@@ -72,6 +74,8 @@ function main() {
     else process.env.NODE_ENV = previousNodeEnv;
     if (previousSessionSecret === undefined) delete process.env.SEF_SESSION_SECRET;
     else process.env.SEF_SESSION_SECRET = previousSessionSecret;
+    if (previousOperatorPasscode === undefined) delete process.env.SEF_OPERATOR_PASSCODE;
+    else process.env.SEF_OPERATOR_PASSCODE = previousOperatorPasscode;
   }
   console.log('[PASS] Production startup requires a stable signing secret and a strong operator passcode.');
 

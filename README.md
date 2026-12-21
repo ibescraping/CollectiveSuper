@@ -132,3 +132,8 @@ Poppy endpoints, OAuth, and Session verification are not implemented yet. The de
 Project Blackout / Muse Hybrid now includes authenticated local Ollama streaming, a dedicated local BIG5 Ollama worker, and an Antigravity Remote Agent BIG5 integration. The Remote Agent worker runs Ollama in its own Google-managed Linux environment and exchanges task offers, leases, progress and signed results through five fixed MCP tools. Setup, credential, resource, and deployment gates are documented in [docs/ANTIGRAVITY-REMOTE-BIG5.md](docs/ANTIGRAVITY-REMOTE-BIG5.md). The local Ollama API and worker setup are documented in [docs/LOCAL-REASONING-ROUTER.md](docs/LOCAL-REASONING-ROUTER.md).
 
 The Antigravity Remote MCP requires a real deployed HTTPS `APP_URL` before enrollment can publish a reachable endpoint. The host `q` has not been deployed or tested from this branch while SentinelX/Desktop Commander report it offline. CI tests the code and fixtures; it does not provision an Antigravity Remote Agent environment or prove a live model pull.
+
+
+### Defensive Muse red-team plan
+
+Public Muse security research has been translated into controlled regression themes for our own BIG5/MCP application. See [docs/MUSE-DEFENSIVE-REDTEAM-PLAN.md](docs/MUSE-DEFENSIVE-REDTEAM-PLAN.md). The plan covers identity/proxy trust, scoped MCP authorization, replay/idempotency, prompt injection, credential isolation, egress validation, dependency/CVE triage, and usage-accounting integrity. It excludes quota evasion and unauthorized testing of Meta production systems.

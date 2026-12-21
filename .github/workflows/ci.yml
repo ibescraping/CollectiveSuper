@@ -80,6 +80,7 @@ jobs:
                 python3 --version
                 git --version
                 bash --version | head -n 1
+              '
               exit 0
             fi
 

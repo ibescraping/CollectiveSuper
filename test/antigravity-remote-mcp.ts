@@ -337,7 +337,7 @@ for (const scopeCase of exactScopeCases) {
   assert.deepEqual(exposedNames, scopeCase.visible);
 
   for (const toolName of allToolNames) {
-    const before = calls.length;
+    const callCountBefore: number = calls.length;
     const response = handleAntigravityMcpRpc({
       jsonrpc: '2.0',
       id: 'scope-call-' + scopeCase.scope + '-' + toolName,
@@ -346,11 +346,11 @@ for (const scopeCase of exactScopeCases) {
     }, scopedPrincipal, services);
     if ((scopeCase.visible as readonly string[]).includes(toolName)) {
       assert.equal((response?.result as Record<string, unknown>).isError, false);
-      assert.equal(calls.length, before + 1);
+      assert.equal(calls.length, callCountBefore + 1);
       assert.equal(calls[calls.length - 1].name, toolName);
     } else {
       assert.equal((response?.error as Record<string, unknown>).code, -32003);
-      assert.equal(calls.length, before);
+      assert.equal(calls.length, callCountBefore);
     }
   }
 }

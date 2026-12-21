@@ -43,6 +43,7 @@ gcloud beta run deploy "${SERVICE_NAME}" \
   --memory 4Gi \
   --concurrency 16 \
   --timeout 900 \
+  --set-secrets "GEMINI_API_KEY=gemini-api-key:latest,SEF_SESSION_SECRET=sef-session-secret:latest" \
   --port 3000 \
   --allow-unauthenticated
 

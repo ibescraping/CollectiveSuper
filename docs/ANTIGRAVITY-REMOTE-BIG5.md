@@ -95,3 +95,8 @@ curl --fail http://127.0.0.1:11434/api/tags
 Use the Antigravity Remote panel's **Revoke token** action to revoke the current one-time token. Re-enrollment rotates any prior active token issued by that operator. Revoking the token prevents further MCP calls from that credential. The Antigravity environment values should also be deleted from the Antigravity project settings.
 
 Remove the automatic Remote Agent bootstrap by removing `.agents/environment.json` and the two scripts if the integration is retired; leave BIG5 task records and audit evidence intact.
+
+
+## Local Ollama endpoint boundary
+
+The dedicated Ollama adapter in the main control plane accepts only literal loopback IP addresses. Remote inference from the main control plane must use the governed OpenAI-compatible provider adapter with DNS pinning and redirect refusal. The Antigravity workspace bootstrap separately binds Ollama to loopback inside that workspace; it does not expose an unauthenticated Ollama API across the network.

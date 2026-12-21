@@ -120,7 +120,26 @@ const missingRequired = handleAntigravityMcpRpc({
 }, principal, services);
 assert.equal((missingRequired?.error as Record<string, unknown>).code, -32602);
 assert.equal(calls.length, 1);
-console.log('[PASS] MCP dispatcher enforces required fields, types, bounds, and additionalProperties.');
+
+const invalidEnum = handleAntigravityMcpRpc({
+  jsonrpc: '2.0',
+  id: 'invalid-enum',
+  method: 'tools/call',
+  params: {
+    name: 'big5_submit_result',
+    arguments: {
+      taskId: 'task-1',
+      missionId: 'mission-1',
+      leaseId: 'lease-1',
+      fencingToken: 1,
+      status: 'paused',
+      resultText: 'test result'
+    }
+  }
+}, principal, services);
+assert.equal((invalidEnum?.error as Record<string, unknown>).code, -32602);
+assert.equal(calls.length, 1);
+console.log('[PASS] MCP dispatcher enforces required fields, types, bounds, enums, and additionalProperties.');
 
 const notification = handleAntigravityMcpRpc({
   jsonrpc: '2.0',

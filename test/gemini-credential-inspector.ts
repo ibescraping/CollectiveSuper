@@ -52,6 +52,11 @@ async function runTests(): Promise<void> {
   });
   assert.strictEqual(modelRestricted.state, 'MODEL_RESTRICTED');
 
+  const modelRestrictedFromGateway = classifyGeminiCredentialError(
+    '403 PERMISSION_DENIED: access denied for requested model'
+  );
+  assert.strictEqual(modelRestrictedFromGateway.state, 'MODEL_RESTRICTED');
+
   const freeTierQuota = classifyGeminiCredentialError({
     status: 429,
     message: 'RESOURCE_EXHAUSTED quotaMetric=generate_content_free_tier_requests'

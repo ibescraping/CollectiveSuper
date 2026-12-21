@@ -8,7 +8,7 @@ import {
   TerminalScrollbackEntry,
   TerminalStreamEvent
 } from '../server/sandboxTypes';
-import { getOperatorAuthHeaders, getOperatorToken } from '../utils/operatorSession';
+import { getOperatorAuthHeaders } from '../utils/operatorSession';
 import {
   Terminal,
   Copy,
@@ -94,14 +94,40 @@ export const TerminalConsole: React.FC<TerminalConsoleProps> = ({
     }
 
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const tok = getOperatorToken();
-    const wsUrl = `${protocol}//${window.location.host}/ws/terminal?sessionId=${encodeURIComponent(activeSession.sessionId)}${tok ? `&token=${encodeURIComponent(tok)}` : ''}`;
+    let cancelled = false;
+    let socket: WebSocket | null = null;
     setWsState('connecting');
 
-    const socket = new WebSocket(wsUrl);
-    wsRef.current = socket;
+    void (async () => {
+      try {
+        const ticketResponse = await fetch('/api/terminal/ws-ticket', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            ...getOperatorAuthHeaders(),
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ sessionId: activeSession.sessionId })
+        });
+        if (!ticketResponse.ok) {
+          const failure = await ticketResponse.json().catch(() => ({}));
+          throw new Error(typeof failure.error === 'string' ? failure.error : `WebSocket ticket request failed (${ticketResponse.status}).`);
+        }
+        const ticketPayload = await ticketResponse.json() as { ticket?: string };
+        if (typeof ticketPayload.ticket !== 'string' || !ticketPayload.ticket) {
+          throw new Error('The server returned an invalid WebSocket ticket.');
+        }
+        if (cancelled) return;
 
-    socket.onopen = () => {
+        const params = new URLSearchParams({
+          sessionId: activeSession.sessionId,
+          ticket: ticketPayload.ticket
+        });
+        const wsUrl = `${protocol}//${window.location.host}/ws/terminal?${params.toString()}`;
+        socket = new WebSocket(wsUrl);
+        wsRef.current = socket;
+
+        socket.onopen = () => {
       setWsState('connected');
       setWsError(null);
     };
@@ -154,12 +180,21 @@ export const TerminalConsole: React.FC<TerminalConsoleProps> = ({
       setWsError('WebSocket transport error connecting to /ws/terminal.');
     };
 
-    socket.onclose = () => {
-      setWsState('disconnected');
-    };
+        socket.onclose = () => {
+          setWsState('disconnected');
+        };
+      } catch (error) {
+        if (!cancelled) {
+          setWsState('error');
+          setWsError(error instanceof Error ? error.message : 'Unable to authenticate terminal WebSocket.');
+        }
+      }
+    })();
 
     return () => {
-      socket.close();
+      cancelled = true;
+      if (wsRef.current === socket) wsRef.current = null;
+      socket?.close();
     };
   }, [activeSession?.sessionId, activeSession?.shellActive, activeSession?.state, canExecute, reconnectNonce]);
 

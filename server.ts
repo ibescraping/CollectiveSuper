@@ -142,6 +142,7 @@ import {
   authenticateOperatorPasscode,
   claimOperatorPasscode,
   getOperatorAuthStatus,
+  isInitialOperatorClaimEnabled,
   issueExternalAgentToken,
   issueTerminalWebSocketTicket,
   consumeTerminalWebSocketTicket,
@@ -926,6 +927,13 @@ async function startServer() {
   });
 
   app.post('/api/sef/auth/claim', (req, res) => {
+    if (!isInitialOperatorClaimEnabled()) {
+      return res.status(403).json({
+        ok: false,
+        code: 'INITIAL_CLAIM_DISABLED',
+        error: 'Initial operator claim is available only during an unclaimed local development setup. Production must use SEF_OPERATOR_PASSCODE from the managed secret store.'
+      });
+    }
     const result = claimOperatorPasscode(req.body?.passcode || '');
     if (!result.ok) {
       const code = result.code === 'ALREADY_CLAIMED' || result.code === 'ENV_PASSCODE_ACTIVE' ? 403 : 400;

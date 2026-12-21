@@ -174,6 +174,7 @@ import {
   type ReconstructionMode
 } from './src/server/sef/hyperscaleCodebaseEngine.ts';
 import { verifyBig5TransportHeaders } from './src/server/sef/transport.ts';
+import { safeOutboundRequest } from './src/server/sef/safeOutboundHttp.ts';
 import {
   ANTIGRAVITY_REMOTE_AGENT_ID,
   ANTIGRAVITY_REMOTE_SCOPES,
@@ -1912,9 +1913,9 @@ async function startServer() {
       res.on('close', () => {
         if (!res.writableEnded) workerAbort.abort();
       });
-      let workerResponse: Response;
+      let workerResponse: Awaited<ReturnType<typeof safeOutboundRequest>>;
       try {
-        workerResponse = await fetch(new URL('/task/execute', health.endpointUrl), {
+        workerResponse = await safeOutboundRequest(new URL('/task/execute', health.endpointUrl).toString(), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + workerToken },
           body: JSON.stringify({
@@ -1928,17 +1929,30 @@ async function startServer() {
             maxTokens,
             temperature
           }),
+          timeoutMs: 300000,
+          maxResponseBytes: 1024 * 1024,
+          allowLoopbackOnly: true,
           signal: workerAbort.signal
         });
       } finally {
         clearTimeout(workerTimeout);
       }
-      const workerBody = await workerResponse.json().catch(() => ({})) as Record<string, any>;
-      if (!workerResponse.ok || workerBody.ok !== true) {
-        return res.status(workerResponse.status >= 400 && workerResponse.status < 500 ? workerResponse.status : 502).json({
+      let workerBody: Record<string, any> = {};
+      const workerStatus = workerResponse.ok ? workerResponse.response.status : 502;
+      if (workerResponse.ok) {
+        try {
+          workerBody = JSON.parse(workerResponse.response.body.toString('utf8')) as Record<string, any>;
+        } catch {
+          workerBody = {};
+        }
+      }
+      if (!workerResponse.ok || workerStatus < 200 || workerStatus >= 300 || workerBody.ok !== true) {
+        return res.status(workerStatus >= 400 && workerStatus < 500 ? workerStatus : 502).json({
           ok: false,
-          code: workerBody.code || 'WORKER_TASK_FAILED',
-          error: workerBody.error || 'The local reasoning worker did not complete the task.',
+          code: workerBody.code || (workerResponse.ok ? 'WORKER_TASK_FAILED' : workerResponse.code),
+          error: workerBody.error || (workerResponse.ok
+            ? 'The local reasoning worker did not complete the task.'
+            : workerResponse.error),
           agentId,
           missionId,
           taskId

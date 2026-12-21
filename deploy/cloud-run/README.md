@@ -27,7 +27,7 @@ This guide documents the authoritative deployment procedure to run Super Collect
    openssl rand -hex 32 | gcloud secrets create sef-session-secret --data-file=-
    OPERATOR_PASSCODE="$(openssl rand -hex 32)"
    printf '%s' "$OPERATOR_PASSCODE" | gcloud secrets create sef-operator-passcode --data-file=-
-   printf 'Store this operator passcode in your password manager: %s\\n' "$OPERATOR_PASSCODE"
+   printf 'Store this operator passcode in your password manager: %s\n' "$OPERATOR_PASSCODE"
    unset OPERATOR_PASSCODE
    echo -n "YOUR_GEMINI_API_KEY" | gcloud secrets create gemini-api-key --data-file=-
    gcloud secrets add-iam-policy-binding sef-session-secret \

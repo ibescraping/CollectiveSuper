@@ -16,6 +16,7 @@ import {
 import { verifyBig5TransportHeaders } from './transport.ts';
 import { SEF_ARTIFACTS_DIR } from './persistence.ts';
 import { LocalOllamaAdapter } from '../providerAdapters.ts';
+import { validateLocalReasoningTask, ValidatedLocalReasoningTask } from './localReasoningTask.ts';
 
 function constantTimeStrEqual(a: string, b: string): boolean {
   const bufA = Buffer.from(a, 'utf8');
@@ -240,28 +241,15 @@ async function main() {
         try {
           const reqData = JSON.parse(rawBody || '{}');
           const { missionId, taskId, action, targetRelPath, fileContent, commandArgs } = reqData;
+          let validatedReasoningTask: ValidatedLocalReasoningTask | null = null;
           if (action === 'run-local-reasoning') {
-            const taskExpiry = Date.parse(String(reqData.taskExpiresAt || ''));
-            const promptText = typeof reqData.prompt === 'string' ? reqData.prompt.trim() : '';
-            const systemText = typeof reqData.systemInstruction === 'string' ? reqData.systemInstruction : '';
-            const requestedModel = typeof reqData.modelId === 'string' ? reqData.modelId.trim() : '';
-            if (!Number.isFinite(taskExpiry)) {
-              res.writeHead(400);
-              res.end(JSON.stringify({ ok: false, code: 'TASK_EXPIRY_REQUIRED', error: 'Local reasoning tasks require a valid taskExpiresAt timestamp.' }));
+            const validation = validateLocalReasoningTask(reqData);
+            if (!validation.ok) {
+              res.writeHead(validation.status);
+              res.end(JSON.stringify({ ok: false, code: validation.code, error: validation.error }));
               return;
             }
-            if (taskExpiry <= Date.now()) {
-              res.writeHead(410);
-              res.end(JSON.stringify({ ok: false, code: 'TASK_EXPIRED', error: 'Local reasoning task expired before worker acceptance.' }));
-              return;
-            }
-            if (taskExpiry > Date.now() + 10 * 60 * 1000 || !promptText || promptText.length > 64000 ||
-                systemText.length > 12000 ||
-                (requestedModel && !/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$/.test(requestedModel))) {
-              res.writeHead(400);
-              res.end(JSON.stringify({ ok: false, code: 'INVALID_REASONING_TASK', error: 'Prompt, system instruction, model identifier, or expiry exceeded its allowed format or size.' }));
-              return;
-            }
+            validatedReasoningTask = validation.value;
           }
 
           const inbox = listBig5Messages('inbox', agentId, tenant).filter(m => !m.acknowledgedAt);
@@ -299,6 +287,11 @@ async function main() {
           const lease = leaseRes.lease;
           renewMissionLease(lease.leaseId, lease.fencingToken, leaseTtlSeconds, { phase: 'EXECUTING', pid: process.pid, incarnationId });
           const reasoningAbort = reasoningTask ? new AbortController() : null;
+          if (reasoningAbort) {
+            res.on('close', () => {
+              if (!res.writableEnded) reasoningAbort.abort();
+            });
+          }
           if (reasoningTask && reasoningAbort) {
             leaseRenewalTimer = setInterval(() => {
               const renewed = renewMissionLease(
@@ -404,20 +397,8 @@ async function main() {
             artifactSha256 = verifiedDigest;
             artifactPath = targetResolved;
             exitCode = hasEvalOrExecDanger ? 1 : 0;
-          } else if (action === 'run-local-reasoning' && reasoningAbort) {
-            const promptText = String(reqData.prompt).trim();
-            const systemText = typeof reqData.systemInstruction === 'string' ? reqData.systemInstruction : '';
-            const modelId = typeof reqData.modelId === 'string' && reqData.modelId.trim()
-              ? reqData.modelId.trim()
-              : undefined;
-            const maxTokensValue = Number(reqData.maxTokens);
-            const maxTokens = Number.isFinite(maxTokensValue)
-              ? Math.max(16, Math.min(4096, Math.floor(maxTokensValue)))
-              : 2048;
-            const temperatureValue = Number(reqData.temperature);
-            const temperature = Number.isFinite(temperatureValue)
-              ? Math.max(0, Math.min(2, temperatureValue))
-              : 0.2;
+          } else if (action === 'run-local-reasoning' && reasoningAbort && validatedReasoningTask) {
+            const { prompt: promptText, systemInstruction: systemText, modelId, maxTokens, temperature } = validatedReasoningTask;
             const adapter = new LocalOllamaAdapter();
             const providerHealth = await adapter.probeHealth();
             if (providerHealth.status !== 'operational' || providerHealth.modelsCount < 1) {
@@ -472,13 +453,6 @@ async function main() {
           }
 
           if (leaseRenewalTimer) clearInterval(leaseRenewalTimer);
-          updateMissionLeaseState({
-            leaseId: lease.leaseId,
-            fencingToken: lease.fencingToken,
-            action: 'COMPLETE',
-            checkpoint: { phase: 'COMPLETED', artifactSha256, incarnationId },
-            externalOutcome: 'COMMITTED'
-          });
 
           const resEnv = createSignedBig5Envelope({
             tenant,
@@ -508,6 +482,17 @@ async function main() {
             resultMessageId = resultDispatch.record.messageId;
           } else {
             throw new Error(`BIG5 result signing failed: ${resEnv.code} ${resEnv.error}`);
+          }
+
+          const completedLease = updateMissionLeaseState({
+            leaseId: lease.leaseId,
+            fencingToken: lease.fencingToken,
+            action: 'COMPLETE',
+            checkpoint: { phase: 'COMPLETED', artifactSha256, incarnationId, resultMessageId },
+            externalOutcome: 'COMMITTED'
+          });
+          if (!completedLease.ok) {
+            throw new Error(`BIG5 result was stored, but lease completion failed: ${completedLease.code} ${completedLease.error}`);
           }
 
           res.writeHead(200);

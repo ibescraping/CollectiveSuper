@@ -106,7 +106,7 @@ def rpc(method: str, params: dict[str, Any] | None = None, notification: bool = 
     status, response = http_json(
         MCP_URL,
         message,
-        headers={"Authorization": "Bearer " + MCP_TOKEN},
+        headers=({"Authorization": "Bearer " + MCP_TOKEN} if MCP_TOKEN else None),
         timeout=60
     )
     if notification:

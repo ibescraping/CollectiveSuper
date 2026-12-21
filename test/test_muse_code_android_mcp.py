@@ -69,6 +69,16 @@ class MuseCodeAndroidMCPTests(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.server.big5.acknowledge.assert_called_once_with("msg-corr-1")
 
+    def test_big5_reply_posts_to_fixed_correlated_reply_endpoint(self):
+        client=MODULE.Big5Client()
+        client.request=Mock(return_value={"ok":True,"status":"accepted"})
+        result=client.reply_to_message("msg-corr-1","accepted","Starting the requested review.")
+        self.assertTrue(result["ok"])
+        client.request.assert_called_once_with(
+            "POST","/api/sef/big5/muse-code/messages/msg-corr-1/reply",
+            {"status":"accepted","text":"Starting the requested review."}
+        )
+
     def test_big5_reply_rejects_invalid_status_before_request(self):
         client=MODULE.Big5Client()
         client.request=Mock()

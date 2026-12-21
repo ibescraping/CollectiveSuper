@@ -303,3 +303,40 @@ The source does not contain the actual public APP_URL/domain. The draft design u
 - Meta's November 2 security update reports 630+ bounty submissions, 64 valid findings, and approximately USD 1.2 million in payouts. Historical finding classes are captured at a high level in `plan/muse-architecture-review.md`.
 - The Muse Supplemental Terms of Service effective November 17, 2026 restrict reverse engineering, decompiling, and disassembling Muse (including outputs), subject to the applicable-law exception. This project uses public disclosures and supported Poppy interfaces and excludes private binary/app/VM reverse engineering.
 - The bug-bounty portal was not accessible to the research client, and the exact current Muse/AI Studio Preview target scope and permitted methods remain unverified. No Meta-target testing has been run.
+
+
+---
+
+## Antigravity Remote + BIG5 + Ollama integration addendum — 2026-12-21
+
+**Delivery branch:** `feat/muse-android-frida-hybrid`  
+**Review:** Draft PR #1  
+**Status:** Source implementation and CI checks delivered; public HTTPS deployment and live Antigravity Remote Agent execution remain pending.
+
+### Delivered on the branch
+
+- Local Ollama adapter now discovers installed models through `/api/tags` and supports genuine token streaming through `/api/chat`.
+- Authenticated direct local SSE endpoint and UI with model selector, conversation context, cancellation, status, usage and local avatar states.
+- Dedicated local BIG5 worker lifecycle: same-tenant agent enrollment, local process launch/health, bounded `run-local-reasoning` task, expiry checks, fenced lease renewal, artifact hash, signed `RESULT_SUBMIT`, signature/correlation verification, and acknowledgement.
+- Separate Antigravity Remote identity `agent:antigravity-remote` with scoped capabilities `antigravity:big5:read`, `accept`, `progress`, and `result`. Operator enrollment rotates the one-time seven-day token and the server retains the Ed25519 signing key.
+- HTTPS Streamable HTTP MCP endpoint `/mcp/antigravity` with five fixed tools: task inbox, task accept, progress, result submission, and task status. No shell, SSH, arbitrary path, filesystem, or machine-control tools are exposed.
+- Antigravity Remote Agent setup script with total/available RAM and disk checks, Ollama install, and local model pull. `.agents/environment.json` launches setup and the polling worker on a new Remote Agent conversation.
+- Python worker consumes BIG5 task offers, reads bounded non-secret repository context, runs local Ollama inference, renews the lease during generation, persists result state with restrictive permissions, and returns signed results through the remote MCP endpoint.
+- UI can enroll/revoke the remote token, copy the environment configuration, queue a Remote Agent task, and display verified BIG5 progress/results.
+
+### Cost and machine boundaries
+
+- BIG5 signing, persistence, queue transport, lease handling and acknowledgement are deterministic operations; these are not model inference calls and carry `llmTokensUsed: 0`.
+- Ollama inference executes locally inside the Antigravity Remote Agent workspace. The worker script itself does not call Gemini or Muse model APIs.
+- Antigravity's managed workspace, storage, bandwidth, platform quota and any separate hosted model interaction remain subject to its own account plan/limits; this does not provide unlimited hosted reasoning.
+- The Remote Agent workspace is distinct from the AI Studio Preview Android emulator and distinct from the user's Linux Mint machine.
+- The user laptop host `q` was offline through SentinelX/Desktop Commander during this work. Local installation and deployment on `q` are not claimed.
+
+### Remaining live gates
+
+1. Deploy Super Collective to a real publicly reachable HTTPS host and set its runtime `APP_URL`. The source repository currently provides only an illustrative Cloud Run URL and a placeholder `.env.example` value.
+2. In the Project Blackout / Muse Hybrid panel, enroll the Antigravity remote worker and add the returned environment values (or a host-scoped Antigravity Network Secret) to the Antigravity Project Settings.
+3. Attach this branch to the Antigravity project and start a new Remote Agent conversation. A fresh conversation can require repeating the Ollama/model install because environment persistence is not assumed.
+4. Capture one live task with a verified BIG5 result message ID before calling the remote integration operational.
+
+Verification: GitHub Actions run [50711502121](https://github.com/ibescraping/CollectiveSuper/actions/runs/50711502121) passed on commit `47e638658408efe6d62f5bda1f4146b5c1fb201f`, covering TypeScript, all project suites, local Ollama and Antigravity MCP tests, Python worker tests, shell/JS syntax and production build. Later lease-heartbeat and documentation commits require a fresh CI run against the final branch head before the final delivery claim.

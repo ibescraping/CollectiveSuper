@@ -57,6 +57,26 @@ Security testing should verify that our own accounting and authorization are cor
 - Existing BIG5 implementation includes signed envelopes, correlation IDs, replay checks, acknowledgements, leases, and task expiry.
 - The next hardening work is to add AUTH-01–03, LINK-01, DATA-01, EGRESS-01, and QUOTA-01–02 as automated regression tests against our own server and synthetic fixtures.
 
+
+## Repository-specific supply-chain snapshot (checked 2026-12-21)
+
+This section records what the repository lockfile and CI establish. It is not an SBOM of the deployed image.
+
+| Component | Resolved version / evidence | Advisory check | Disposition |
+|---|---|---|---|
+| Express | express@4.22.3; path-to-regexp@0.1.13 in bun.lock | Express 4.22.3 includes the path-to-regexp fix for CVE-2026-4867. https://github.com/expressjs/express/releases/tag/v4.22.3 | Lockfile is on the fixed dependency version. |
+| body-parser | body-parser@1.20.9 in bun.lock | CVE-2026-111181 affects versions before 1.20.9; the 1.20.9 1.x release is patched. https://github.com/advisories/GHSA-27R3-JXMH-P828 and https://expressjs.com/en/blog/2026-10-31-security-releases/ | Lockfile is on the fixed version. |
+| ws | ws@8.23.0 in bun.lock | GHSA-37g9-w4hg-h9qr affects 8.x versions before 8.23.0; 8.23.0 is patched. https://github.com/websockets/ws/security/advisories/GHSA-37g9-w4hg-h9qr | Lockfile is on the fixed version. |
+| Bun CI runtime | GitHub Actions log for run 50713838973 records Bun 1.5.0. | CVE-2026-111497 affects Bun versions before 1.4.4; Bun 1.4.4 includes the Brotli decoder fix. https://github.com/oven-sh/bun/security/advisories/GHSA-663w-cv8g-jj2p | CI runtime is beyond the patched threshold. |
+| Cloud Run runtime | deploy/cloud-run/service.yaml uses a placeholder image; package.json has no engines.node; the repository root has no Dockerfile. No deployed image digest or live runtime version is recorded. | CVE-2026-111497 has Node.js fixed releases 22.23.4, 24.22.1, and 26.12.1; end-of-life lines do not receive fixes. https://nodejs.org/en/blog/vulnerability/october-2026-security-releases/ | UNVERIFIED deployment gate. Pin a supported patched Node release in any Node-based image and record image digest plus runtime version before deployment sign-off. |
+| Chromium browser runtime | No Chromium, Playwright, or Puppeteer package appears in the application lockfile. | Earlier Chrome-only CVEs are not established as applicable to this repository. An external browser VM or Android image needs its own version inventory. | Do not classify Chrome CVEs as project findings without an external runtime SBOM. |
+
+### Runtime release gate
+
+- CI passing on Bun 1.5.0 proves only that the tested workflow used a patched Bun runtime. It does not prove the Cloud Run image uses the same runtime.
+- The Antigravity MCP endpoint authenticates before JSON parsing and has an endpoint-specific 256 KiB parser limit. Other routes retain their existing large-upload parser configuration.
+- Dependency patch level and parser memory limits are separate controls; retain both checks.
+- Release evidence must record the built image digest, runtime name/version, dependency SBOM, and a successful post-deploy backend status check.
 ## Authorization gate
 
 Before any test against Meta-controlled systems, verify the current program's target asset, accepted technique, rate limits, account requirements, data-handling rules, and disclosure process at https://bugbounty.meta.com/ . The page was not accessible to the research tool during this pass, so this plan makes no claim about current in-scope assets.

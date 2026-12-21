@@ -349,3 +349,32 @@ Added `docs/MUSE-DEFENSIVE-REDTEAM-PLAN.md` from current public Muse security re
 The plan explicitly excludes attempts to evade Muse usage limits, obtain unauthorized compute, or test Meta production assets outside the exact live bounty scope. The latest public NebuSec case study says its reported exploits had been patched by publication; it is not evidence of an active unlimited-usage path. The current Meta bounty scope page was inaccessible during research, so scope and allowed techniques must be confirmed manually before any Meta-targeted test.
 
 Local Ollama, BIG5 and Antigravity Remote remain the legitimate paths for reducing hosted-model usage. The plan is a defensive research document; its new documentation commit requires its own CI result.
+
+
+## Cloud Run container and persistence release gate — 2026-12-21
+
+**CONTAINER-01 — production image and runtime parity**
+- [x] Add a multi-stage Dockerfile with pinned Bun 1.5.0 and Node.js 22.24.0 runtime versions.
+- [x] Install the runtime tools required by the server and sandbox tasks: Bash, Git, Python 3, curl, unzip, and CA certificates.
+- [x] Exclude host state, local environment files, node_modules, and host build output from the image context.
+- [x] Pin the CI Bun version to the same version used by the image.
+- [x] Build and boot the production image in CI; validate HTTP readiness, SQLite compatibility, and runtime executables.
+- Status: implemented in source; final verification depends on the new branch-head CI run.
+
+**PERSIST-01 — durable shared control-plane state**
+- [ ] Replace instance-local SQLite WAL state with a shared transactional database and tested migration path.
+- [ ] Move artifacts and worktree outputs to durable object/storage services.
+- [ ] Move private-key wrapping and identity recovery to a stable managed key service.
+- [ ] Verify replay state, token revocation, task leases, and provider usage accounting across concurrent replicas.
+- [ ] Verify recovery after process restart, instance replacement, and revision rollback.
+- Status: BLOCKED for production. Current state is under `.data/sef` and is instance-local/ephemeral on Cloud Run.
+
+**DEPLOY-01 — safe disposable evaluation deployment**
+- [x] Select the dedicated service account that receives Secret Manager access grants.
+- [x] Tag images with the current Git commit rather than the mutable `latest` tag.
+- [x] Add an explicit deployment opt-in and force one Cloud Run instance for disposable evaluation.
+- [x] Support optional server-only `MODEL_API_KEY` and stable `SEF_KEY_ENCRYPTION_SECRET` Secret Manager references.
+- [ ] Confirm the actual GCP project, service account, secret IDs, region, and public staging URL.
+- Status: script and documentation hardened; no cloud deployment performed.
+
+**Release policy:** a successful Docker build proves packaging and boot compatibility. It does not prove durable state, live service readiness, remote agent connectivity, or production deployment safety. Keep PR #1 in draft until PERSIST-01 and post-deployment verification are complete.

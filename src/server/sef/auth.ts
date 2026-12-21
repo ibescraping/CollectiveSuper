@@ -388,7 +388,7 @@ export function verifyOperatorBearerHeader(
   options: { nowMs?: number } = {}
 ): AuthenticatedPrincipal | null {
   if (typeof authHeader !== 'string' || authHeader.length > 12_000) return null;
-  const match = /^Bearer ([A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+)$/i.exec(authHeader);
+  const match = /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/i.exec(authHeader);
   if (!match) return null;
 
   const token = match[1];

@@ -52,6 +52,7 @@ import {
   dispatchBig5Message,
   listBig5Messages,
   acknowledgeBig5Message,
+  verifyBig5Envelope,
   acquireMissionLease,
   renewMissionLease,
   updateMissionLeaseState,
@@ -111,6 +112,7 @@ import {
 import {
   SPECIALIST_ROLES,
   listSpecialistAgents,
+  getWorkerAuthToken,
   enrollSpecialistAgent,
   launchAgentWorkerProcess,
   checkAgentHealth,
@@ -1508,6 +1510,145 @@ async function startServer() {
     });
     if (!result.ok) return res.status(409).json(result);
     res.json(result);
+  });
+
+  app.post('/api/sef/workforce/agents/:id/reason-local', requireOperatorAuth, async (req: AuthenticatedRequest, res) => {
+    const agentId = String(req.params.id || '');
+    const tenant = req.authPrincipal!.tenant;
+    const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim() : '';
+    const systemInstruction = typeof req.body?.systemInstruction === 'string' ? req.body.systemInstruction.slice(0, 12000) : '';
+    const modelId = typeof req.body?.modelId === 'string' ? req.body.modelId.trim() : '';
+    const maxTokensValue = Number(req.body?.maxTokens);
+    const maxTokens = Number.isFinite(maxTokensValue) ? Math.max(16, Math.min(4096, Math.floor(maxTokensValue))) : 2048;
+    const temperatureValue = Number(req.body?.temperature);
+    const temperature = Number.isFinite(temperatureValue) ? Math.max(0, Math.min(2, temperatureValue)) : 0.2;
+
+    if (!prompt || prompt.length > 64000) {
+      return res.status(400).json({ ok: false, code: 'INVALID_PROMPT', error: 'Prompt must contain between 1 and 64000 characters.' });
+    }
+    if (modelId && !/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$/.test(modelId)) {
+      return res.status(400).json({ ok: false, code: 'INVALID_MODEL_ID', error: 'Model identifier contains unsupported characters.' });
+    }
+
+    try {
+      const agent = listSpecialistAgents().find(candidate => candidate.agentId === agentId);
+      if (!agent || agent.tenant !== tenant || agent.status === 'REVOKED' ||
+          !agent.capabilities.includes('TASK_EXECUTE')) {
+        return res.status(404).json({ ok: false, code: 'WORKER_NOT_AVAILABLE', error: 'A same-tenant active worker with TASK_EXECUTE capability is required.' });
+      }
+      const health = await checkAgentHealth(agentId);
+      if (health.status !== 'LIVE' || !health.endpointUrl) {
+        return res.status(409).json({ ok: false, code: 'WORKER_OFFLINE', error: health.healthCheckDetail });
+      }
+
+      const workerUrl = new URL(health.endpointUrl);
+      if (workerUrl.protocol !== 'http:' || !['127.0.0.1', 'localhost', '::1', '[::1]'].includes(workerUrl.hostname)) {
+        return res.status(403).json({ ok: false, code: 'WORKER_TARGET_NOT_LOCAL', error: 'Local BIG5 reasoning dispatch accepts loopback worker endpoints only.' });
+      }
+      const workerToken = getWorkerAuthToken(agentId);
+      if (!workerToken) {
+        return res.status(409).json({ ok: false, code: 'WORKER_CREDENTIAL_UNAVAILABLE', error: 'The worker credential is not present in this control-plane process. Relaunch the worker from this control plane.' });
+      }
+
+      const missionId = 'local-reason-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      const taskId = 'local-task-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      const taskExpiresAt = new Date(Date.now() + 8 * 60 * 1000).toISOString();
+      const workerResponse = await fetch(new URL('/task/execute', health.endpointUrl), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + workerToken },
+        body: JSON.stringify({
+          missionId,
+          taskId,
+          action: 'run-local-reasoning',
+          taskExpiresAt,
+          prompt,
+          systemInstruction,
+          modelId: modelId || undefined,
+          maxTokens,
+          temperature
+        }),
+        signal: AbortSignal.timeout(300000)
+      });
+      const workerBody = await workerResponse.json().catch(() => ({})) as Record<string, any>;
+      if (!workerResponse.ok || workerBody.ok !== true) {
+        return res.status(workerResponse.status >= 400 && workerResponse.status < 500 ? workerResponse.status : 502).json({
+          ok: false,
+          code: workerBody.code || 'WORKER_TASK_FAILED',
+          error: workerBody.error || 'The local reasoning worker did not complete the task.',
+          agentId,
+          missionId,
+          taskId
+        });
+      }
+
+      const resultRecord = listBig5Messages('inbox', 'machine:control-plane', tenant).find(record => {
+        const envelope = record.envelope;
+        const payload = envelope.payload as Record<string, unknown>;
+        return record.verified &&
+          envelope.senderId === agentId &&
+          envelope.recipientId === 'machine:control-plane' &&
+          envelope.correlationId === missionId &&
+          envelope.messageType === 'RESULT_SUBMIT' &&
+          payload?.taskId === taskId;
+      });
+      if (!resultRecord) {
+        return res.status(502).json({
+          ok: false,
+          code: 'SIGNED_BIG5_RESULT_MISSING',
+          error: 'Worker responded, but its correlated signed BIG5 RESULT_SUBMIT was not found in the control-plane inbox.',
+          agentId,
+          missionId,
+          taskId
+        });
+      }
+
+      const verification = verifyBig5Envelope(resultRecord.envelope, { checkReplay: false });
+      if (!verification.valid || verification.sender.id !== agentId ||
+          resultRecord.envelope.tenant !== tenant ||
+          resultRecord.envelope.correlationId !== missionId) {
+        return res.status(502).json({
+          ok: false,
+          code: 'BIG5_RESULT_VERIFICATION_FAILED',
+          error: verification.valid ? 'Signed result identity or correlation mismatch.' : verification.error,
+          agentId,
+          missionId,
+          taskId
+        });
+      }
+
+      const resultPayload = resultRecord.envelope.payload as Record<string, any>;
+      const related = listBig5Messages('inbox', 'machine:control-plane', tenant)
+        .filter(record => record.envelope.senderId === agentId && record.envelope.correlationId === missionId);
+      for (const record of related) acknowledgeBig5Message(record.messageId);
+
+      res.json({
+        ok: true,
+        agentId,
+        missionId,
+        taskId,
+        outputText: String(resultPayload.outputText || '').slice(0, 120000),
+        reasoning: resultPayload.reasoning || null,
+        artifact: {
+          filename: resultPayload.artifactFilename || null,
+          sha256: resultPayload.artifactSha256 || null
+        },
+        big5: {
+          messageId: resultRecord.messageId,
+          correlationId: resultRecord.envelope.correlationId,
+          verified: true,
+          acknowledged: true,
+          llmTokensUsed: 0
+        },
+        inference: 'local-ollama',
+        hostedModelTokensCharged: false
+      });
+    } catch (error: any) {
+      res.status(502).json({
+        ok: false,
+        code: 'LOCAL_BIG5_REASONING_FAILED',
+        error: sanitizeProviderError(error?.message || 'Local BIG5 reasoning failed.')
+      });
+    }
   });
 
   app.post('/api/sef/workforce/agents/:id/launch', requireOperatorAuth, async (req, res) => {

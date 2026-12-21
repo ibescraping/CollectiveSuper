@@ -52,6 +52,16 @@ async function main(): Promise<void> {
     if (!loopbackOnlyRebinding.ok) assert.equal(loopbackOnlyRebinding.code, 'OUTBOUND_LOOPBACK_EXCEPTION_INVALID');
     console.log('[PASS] Loopback-only provider mode cannot be applied to an arbitrary hostname.');
 
+    const loopbackOnlyRebinding = await safeOutboundRequest(`http://rebind.example:${port}/loopback-only`, {
+      allowLoopbackOnly: true,
+      resolveHost: async () => [{ address: '127.0.0.1', family: 4 }]
+    });
+    assert.equal(loopbackOnlyRebinding.ok, false);
+    if (!loopbackOnlyRebinding.ok) {
+      assert.equal(loopbackOnlyRebinding.code, 'OUTBOUND_LOOPBACK_EXCEPTION_INVALID');
+    }
+    console.log('[PASS] Loopback-only provider mode cannot be applied to an arbitrary DNS hostname.');
+
     const mixedAnswers = await safeOutboundRequest(`http://mixed.example:${port}/`, {
       resolveHost: async () => [
         { address: '1.1.1.1', family: 4 },

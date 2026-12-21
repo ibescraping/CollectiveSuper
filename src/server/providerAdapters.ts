@@ -659,6 +659,13 @@ export class LocalOllamaAdapter implements IModelProviderAdapter {
   async probeHealth(): Promise<ProviderHealthReport> {
     const now = new Date().toISOString();
     const t0 = Date.now();
+    const configuredEndpoint = process.env.LOCAL_LLM_BASE_URL || process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434';
+    let endpointOrigin = 'configured endpoint';
+    try {
+      endpointOrigin = new URL(configuredEndpoint).origin;
+    } catch {
+      endpointOrigin = 'invalid endpoint URL';
+    }
     try {
       const models = await this.discoverInstalledModels();
       return {
@@ -678,7 +685,7 @@ export class LocalOllamaAdapter implements IModelProviderAdapter {
         latencyMs: Date.now() - t0,
         modelsCount: 0,
         lastCheckedAt: now,
-        error: `Local Ollama endpoint ${this.getEndpoint()} unavailable: ${err?.message || 'connection failed'}`
+        error: `Local Ollama endpoint ${endpointOrigin} unavailable: ${err?.message || 'connection failed'}`
       };
     }
   }

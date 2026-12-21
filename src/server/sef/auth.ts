@@ -49,8 +49,16 @@ function hasConfiguredSessionSigningSecret(): boolean {
 }
 
 export function assertOperatorAuthConfiguration(): void {
-  if (process.env.NODE_ENV === 'production' && !hasConfiguredSessionSigningSecret()) {
-    throw new Error('SEF_SESSION_SECRET must be configured as a shared secret of at least 32 bytes in production.');
+  if (process.env.NODE_ENV !== 'production') return;
+  const missing: string[] = [];
+  if (!hasConfiguredSessionSigningSecret()) {
+    missing.push('SEF_SESSION_SECRET (at least 32 bytes)');
+  }
+  if (!hasConfiguredOperatorPasscode()) {
+    missing.push('SEF_OPERATOR_PASSCODE (at least 16 bytes)');
+  }
+  if (missing.length > 0) {
+    throw new Error('Production operator authentication is misconfigured. Set ' + missing.join(' and ') + ' using a managed secret store.');
   }
 }
 
@@ -67,6 +75,19 @@ function isPlaceholderEnvPasscode(raw: string | undefined): boolean {
   return !trimmed || trimmed === 'MY_SEF_OPERATOR_PASSCODE';
 }
 
+function hasConfiguredOperatorPasscode(): boolean {
+  const passcode = process.env.SEF_OPERATOR_PASSCODE?.trim();
+  return Boolean(passcode && !isPlaceholderEnvPasscode(passcode) && Buffer.byteLength(passcode, 'utf8') >= 16);
+}
+
+export function isInitialOperatorClaimEnabled(): boolean {
+  if (process.env.NODE_ENV === 'production' || !isPlaceholderEnvPasscode(process.env.SEF_OPERATOR_PASSCODE)) {
+    return false;
+  }
+  const claim = readJsonStore<OperatorClaimRecord | null>(CLAIM_STORE_KEY, null);
+  return !claim?.hash;
+}
+
 function hashPasscodeScrypt(passcode: string, saltHex: string): string {
   return crypto.scryptSync(passcode, Buffer.from(saltHex, 'hex'), 64).toString('hex');
 }
@@ -81,16 +102,19 @@ function constantTimeStrEqual(a: string, b: string): boolean {
 export function getOperatorAuthStatus(): {
   envPasscodeConfigured: boolean;
   sessionSigningSecretConfigured: boolean;
+  claimEnabled: boolean;
   claimed: boolean;
   claimRequired: boolean;
 } {
-  const envPasscodeConfigured = !isPlaceholderEnvPasscode(process.env.SEF_OPERATOR_PASSCODE);
+  const envPasscodeConfigured = hasConfiguredOperatorPasscode();
   const sessionSigningSecretConfigured = hasConfiguredSessionSigningSecret();
+  const claimEnabled = isInitialOperatorClaimEnabled();
   const claim = readJsonStore<OperatorClaimRecord | null>(CLAIM_STORE_KEY, null);
   const claimed = Boolean(claim?.hash);
   return {
     envPasscodeConfigured,
     sessionSigningSecretConfigured,
+    claimEnabled,
     claimed,
     claimRequired: !envPasscodeConfigured && !claimed
   };

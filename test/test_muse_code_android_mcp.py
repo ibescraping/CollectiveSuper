@@ -27,12 +27,13 @@ class MuseCodeAndroidMCPTests(unittest.TestCase):
     def test_only_fixed_tools_exposed(self):
         self.server.initialized=True
         names={x["name"] for x in self.server.handle({"jsonrpc":"2.0","id":2,"method":"tools/list"})["result"]["tools"]}
-        self.assertEqual(len(names),11)
+        self.assertEqual(len(names),12)
         self.assertIn("android_start_frida_observer",names)
         self.assertIn("android_get_frida_session_log",names)
         self.assertIn("big5_list_agents",names)
         self.assertIn("big5_get_inbox",names)
         self.assertIn("big5_send_message",names)
+        self.assertIn("big5_reply_to_message",names)
         self.assertIn("big5_ack_message",names)
         self.assertNotIn("run_shell_command",names)
     def test_session_log_uses_fixed_local_api(self):
@@ -50,12 +51,37 @@ class MuseCodeAndroidMCPTests(unittest.TestCase):
         self.server.big5.send_message.assert_called_once_with(
             "agent:researcher","Please review the latest test result."
         )
+    def test_big5_reply_uses_fixed_message_api(self):
+        self.server.big5 = Mock()
+        self.server.big5.reply_to_message.return_value={"ok":True,"status":"completed","llmTokensUsed":0}
+        result=self.server.call_tool("big5_reply_to_message",{
+            "message_id":"msg-corr-1","status":"completed","text":"Verified result attached."
+        })
+        self.assertTrue(result["ok"])
+        self.server.big5.reply_to_message.assert_called_once_with(
+            "msg-corr-1","completed","Verified result attached."
+        )
+
     def test_big5_ack_uses_fixed_message_api(self):
         self.server.big5 = Mock()
         self.server.big5.acknowledge.return_value={"ok":True,"llmTokensUsed":0}
         result=self.server.call_tool("big5_ack_message",{"message_id":"msg-corr-1"})
         self.assertTrue(result["ok"])
         self.server.big5.acknowledge.assert_called_once_with("msg-corr-1")
+
+    def test_big5_reply_rejects_invalid_status_before_request(self):
+        client=MODULE.Big5Client()
+        client.request=Mock()
+        with self.assertRaises(MODULE.BridgeError):
+            client.reply_to_message("msg-corr-1","execute","run this")
+        client.request.assert_not_called()
+
+    def test_big5_reply_rejects_invalid_message_id_before_request(self):
+        client=MODULE.Big5Client()
+        client.request=Mock()
+        with self.assertRaises(MODULE.BridgeError):
+            client.reply_to_message("../other","accepted","ack")
+        client.request.assert_not_called()
     def test_control_plane_client_rejects_remote_origin(self):
         with self.assertRaises(MODULE.BridgeError):
             MODULE.Big5Client("https://example.com")

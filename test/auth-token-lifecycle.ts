@@ -46,6 +46,7 @@ function main() {
 
   const operator = issueOperatorToken('operator:auth-regression');
   const operatorHeader = `Bearer ${operator.token}`;
+  assert.equal(operator.principal.audience, 'super-collective-control-plane');
   assert.ok(verifyOperatorBearerHeader(operatorHeader));
   assert.equal(verifyOperatorBearerHeader(operatorHeader, { nowMs: operator.principal.expiresAt }), null);
   assert.ok(verifyOperatorBearerHeader('bearer ' + operator.token), 'HTTP authentication schemes are case-insensitive');
@@ -87,6 +88,7 @@ function main() {
   const verified = verifyOperatorBearerHeader(externalHeader);
   assert.ok(verified);
   assert.equal(verified?.role, 'external-agent');
+  assert.equal(verified?.audience, 'super-collective-control-plane');
   assert.equal(verified?.tenant, 'tenant-auth-regression');
   assert.deepEqual(verified?.capabilities, ['antigravity:big5:read', 'antigravity:big5:result']);
   assert.equal(

@@ -40,24 +40,33 @@ export function sanitizeProviderError(message: string): string {
   return redactSensitiveString(safe).sanitized;
 }
 
-export function getServerGeminiClient(): GoogleGenAI | null {
+export function getServerGeminiClient(options?: {
+  timeoutMs?: number;
+  retryAttempts?: number;
+}): GoogleGenAI | null {
   const apiKey = getConfiguredServerGeminiKey();
   if (!apiKey) return null;
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build'
-      }
+  const httpOptions: Record<string, any> = {
+    headers: {
+      'User-Agent': 'aistudio-build'
     }
-  });
+  };
+  if (options?.timeoutMs !== undefined) {
+    httpOptions.timeout = Math.max(1000, Math.min(60000, options.timeoutMs));
+  }
+  if (options?.retryAttempts !== undefined) {
+    httpOptions.retryOptions = {
+      attempts: Math.max(1, Math.min(3, options.retryAttempts))
+    };
+  }
+  return new GoogleGenAI({ apiKey, httpOptions });
 }
 
 export function normalizeGeminiModelId(id?: string | null): string {
   if (!id) return 'gemini-2.5-flash';
   let m = id.trim();
   if (m.startsWith('models/')) m = m.replace('models/', '');
-  if (m === 'gemini-argon') return 'gemini-4-argon';
+  if (m === 'gemini-argon' || m === 'gemini-4-argon') return 'gemini-4-carbon';
   if (m === 'gemini-carbon') return 'gemini-4-carbon';
   if (m === 'gemini-neon') return 'gemini-4-neon';
   if (m === 'gemini-hydrogen') return 'gemini-4-hydrogen';
@@ -70,7 +79,6 @@ export function normalizeGeminiModelId(id?: string | null): string {
 const GEMINI_4_MODELS = new Set([
   'gemini-4-hydrogen',
   'gemini-4-neon',
-  'gemini-4-argon',
   'gemini-4-carbon'
 ]);
 

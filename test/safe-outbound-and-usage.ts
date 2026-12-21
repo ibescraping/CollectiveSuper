@@ -73,6 +73,22 @@ async function main(): Promise<void> {
     assert.equal(requests.length, 0, 'A mixed public/private DNS response must fail closed.');
     console.log('[PASS] Mixed public/private DNS answers fail closed.');
 
+    const poisonedLocalhost = await safeOutboundRequest(`http://localhost:${port}/poisoned-localhost`, {
+      allowLoopbackOnly: true,
+      resolveHost: async () => [{ address: '1.1.1.1', family: 4 }]
+    });
+    assert.equal(poisonedLocalhost.ok, false);
+    if (!poisonedLocalhost.ok) assert.equal(poisonedLocalhost.code, 'OUTBOUND_LOOPBACK_ANSWER_NOT_LOOPBACK');
+    console.log('[PASS] Localhost DNS answers outside loopback are rejected.');
+
+    const stalledDns = await safeOutboundRequest('https://dns-timeout.example/', {
+      timeoutMs: 100,
+      resolveHost: () => new Promise(() => undefined)
+    });
+    assert.equal(stalledDns.ok, false);
+    if (!stalledDns.ok) assert.equal(stalledDns.code, 'OUTBOUND_DNS_FAILED');
+    console.log('[PASS] DNS resolution is bounded by the outbound request timeout.');
+
     const pinned = await safeOutboundRequest(`http://trusted.example:${port}/pinned`, {
       allowLoopbackInDev: true,
       resolveHost: async () => [{ address: '127.0.0.1', family: 4 }]

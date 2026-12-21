@@ -395,7 +395,7 @@ export function consumeGeminiCredentialInspectorBudget(
   window.inspect = window.inspect.filter(timestamp => now - timestamp < REQUEST_WINDOW_MS);
   window.paidProbe = window.paidProbe.filter(timestamp => now - timestamp < REQUEST_WINDOW_MS);
 
-  const events = window[operation];
+  const events = operation === 'inspect' ? window.inspect : window.paidProbe;
   const limit = operation === 'inspect' ? 5 : 2;
   if (events.length >= limit) {
     const retryAfterMs = Math.max(1000, REQUEST_WINDOW_MS - (now - events[0]));

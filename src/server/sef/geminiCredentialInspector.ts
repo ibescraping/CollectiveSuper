@@ -541,6 +541,7 @@ export async function runGeminiCarbonPaidProbe(params: {
       throw new Error('BILLABLE_CONFIRMATION_REQUIRED');
     }
 
+    const resultId = `carbon-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}`;
     const systemKey = getConfiguredServerGeminiKey();
     const credential = params.source === 'system'
       ? systemKey
@@ -566,8 +567,6 @@ export async function runGeminiCarbonPaidProbe(params: {
       };
     }
     const fingerprint = credential ? fingerprintGeminiCredential(credential) : null;
-    const resultId = `carbon-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}`;
-
     if (!credential) {
       return {
         id: resultId,

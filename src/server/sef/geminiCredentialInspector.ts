@@ -277,11 +277,11 @@ export function evaluateCarbonProbeResponse(response: any): {
   };
 }
 
-function createTransientGeminiClient(credential: string): GoogleGenAI {
+function createTransientGeminiClient(credential: string, timeoutMs: number = INSPECT_TIMEOUT_MS): GoogleGenAI {
   return new GoogleGenAI({
     apiKey: credential,
     httpOptions: {
-      timeout: INSPECT_TIMEOUT_MS,
+      timeout: timeoutMs,
       retryOptions: { attempts: 1 },
       headers: { 'User-Agent': 'aistudio-build' }
     }
@@ -310,15 +310,7 @@ async function inspectOneCredential(params: {
   const checkedAt = new Date().toISOString();
   const ai = params.client || createTransientGeminiClient(params.credential);
   try {
-    const model = await ai.models.get({
-      model: GEMINI_CARBON_MODEL_ID,
-      config: {
-        httpOptions: {
-          timeout: INSPECT_TIMEOUT_MS,
-          retryOptions: { attempts: 1 }
-        }
-      }
-    });
+    const model = await ai.models.get({ model: GEMINI_CARBON_MODEL_ID });
     const metadata = modelMetadata(model);
     if (metadata.supportsGenerateContent === false) {
       return {
@@ -597,7 +589,7 @@ export async function runGeminiCarbonPaidProbe(params: {
 
     const ai = params.source === 'system'
       ? getServerGeminiClient()
-      : createTransientGeminiClient(credential);
+      : createTransientGeminiClient(credential, PAID_PROBE_TIMEOUT_MS);
     if (!ai) {
       return {
         id: resultId,
@@ -623,12 +615,7 @@ export async function runGeminiCarbonPaidProbe(params: {
         contents: 'Return exactly CARBON_READY and nothing else.',
         config: {
           candidateCount: 1,
-          maxOutputTokens: 8,
-          automaticContinuation: false,
-          httpOptions: {
-            timeout: PAID_PROBE_TIMEOUT_MS,
-            retryOptions: { attempts: 1 }
-          }
+          maxOutputTokens: 8
         }
       });
       const verification = evaluateCarbonProbeResponse(response);
@@ -650,11 +637,6 @@ export async function runGeminiCarbonPaidProbe(params: {
       };
     } catch (error: any) {
       const failure = classifyGeminiCredentialError(error);
-      const rawMessage = String(error?.message || 'Provider error');
-      const candidateRedacted = credential.length >= 6
-        ? rawMessage.split(credential).join('[REDACTED_CREDENTIAL]')
-        : rawMessage;
-      const safeMessage = sanitizeProviderError(candidateRedacted);
       return {
         id: resultId,
         source: params.source,

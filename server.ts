@@ -171,7 +171,6 @@ import {
 } from './src/server/sef/hyperscaleCodebaseEngine.ts';
 import { verifyBig5TransportHeaders } from './src/server/sef/transport.ts';
 import {
-  ANTIGRAVITY_MCP_TOOLS,
   ANTIGRAVITY_REMOTE_AGENT_ID,
   ANTIGRAVITY_REMOTE_SCOPES,
   ANTIGRAVITY_REMOTE_TOKEN_LABEL,
@@ -1538,7 +1537,7 @@ async function startServer() {
     }
 
     try {
-      const identity = ensureAntigravityRemoteIdentity(principal.principalId);
+      ensureAntigravityRemoteIdentity(principal.principalId);
       const response = handleAntigravityMcpRpc(req.body, {
         tenant: principal.tenant,
         capabilities,

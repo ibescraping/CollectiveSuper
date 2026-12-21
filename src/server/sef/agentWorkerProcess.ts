@@ -236,6 +236,7 @@ async function main() {
           return;
         }
 
+        let leaseRenewalTimer: NodeJS.Timeout | null = null;
         try {
           const reqData = JSON.parse(rawBody || '{}');
           const { missionId, taskId, action, targetRelPath, fileContent, commandArgs } = reqData;
@@ -297,7 +298,6 @@ async function main() {
 
           const lease = leaseRes.lease;
           renewMissionLease(lease.leaseId, lease.fencingToken, leaseTtlSeconds, { phase: 'EXECUTING', pid: process.pid, incarnationId });
-          let leaseRenewalTimer: NodeJS.Timeout | null = null;
           const reasoningAbort = reasoningTask ? new AbortController() : null;
           if (reasoningTask && reasoningAbort) {
             leaseRenewalTimer = setInterval(() => {

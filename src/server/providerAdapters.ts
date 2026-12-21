@@ -4,6 +4,7 @@
  * Local Models (Ollama/llama.cpp/vLLM), and Browser/Deterministic Tools.
  */
 
+import { safeOutboundRequest } from './sef/safeOutboundHttp.ts';
 import {
   getConfiguredServerGeminiKey,
   invokeSharedGeminiGenerate,
@@ -54,6 +55,16 @@ export interface UniversalGenerateResult {
   latencyMs: number;
   tokensUsed?: { prompt: number; completion: number; total: number };
   error?: string;
+}
+
+function parseProviderResponseBody(body: Buffer): any {
+  const text = body.toString('utf8');
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { error: text.slice(0, 2048) };
+  }
 }
 
 export interface IModelProviderAdapter {
@@ -306,11 +317,13 @@ export class OpenAiCompatibleAdapter implements IModelProviderAdapter {
 
     const t0 = Date.now();
     try {
-      const res = await fetch(`${this.getBaseUrl()}/models`, {
-        headers: { Authorization: `Bearer ${key}` }
+      const result = await safeOutboundRequest(`${this.getBaseUrl().replace(/\\/+$/, '')}/models`, {
+        headers: { Authorization: `Bearer ${key}` },
+        timeoutMs: 8000,
+        maxResponseBytes: 1024 * 1024
       });
       const latencyMs = Date.now() - t0;
-      if (res.ok) {
+      if (result.ok && result.response.status >= 200 && result.response.status < 300) {
         return {
           providerId: this.providerId,
           displayName: this.displayName,
@@ -324,11 +337,11 @@ export class OpenAiCompatibleAdapter implements IModelProviderAdapter {
       return {
         providerId: this.providerId,
         displayName: this.displayName,
-        status: 'configured',
+        status: result.ok ? 'configured' : 'unreachable',
         latencyMs,
         modelsCount: this.listSupportedModels().length,
         lastCheckedAt: now,
-        error: `HTTP ${res.status}: ${res.statusText}`
+        error: result.ok ? `HTTP ${result.response.status}: ${result.response.statusText}` : result.error
       };
     } catch (err: any) {
       return {
@@ -365,7 +378,7 @@ export class OpenAiCompatibleAdapter implements IModelProviderAdapter {
       }
       messages.push({ role: 'user', content: params.prompt });
 
-      const res = await fetch(`${this.getBaseUrl()}/chat/completions`, {
+      const result = await safeOutboundRequest(`${this.getBaseUrl().replace(/\\/+$/, '')}/chat/completions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -376,23 +389,35 @@ export class OpenAiCompatibleAdapter implements IModelProviderAdapter {
           messages,
           ...(params.maxTokens ? { max_tokens: params.maxTokens } : {}),
           ...(params.temperature !== undefined ? { temperature: params.temperature } : {})
-        })
+        }),
+        timeoutMs: 120_000,
+        maxResponseBytes: 4 * 1024 * 1024
       });
 
       const latencyMs = Date.now() - t0;
-      if (!res.ok) {
-        const text = await res.text();
+      if (!result.ok) {
         return {
           ok: false,
           providerId: this.providerId,
           modelId: model,
           text: '',
           latencyMs,
-          error: `HTTP ${res.status}: ${text}`
+          error: result.error
+        };
+      }
+      if (result.response.status < 200 || result.response.status >= 300) {
+        const body = parseProviderResponseBody(result.response.body);
+        return {
+          ok: false,
+          providerId: this.providerId,
+          modelId: model,
+          text: '',
+          latencyMs,
+          error: `HTTP ${result.response.status}: ${body.error || result.response.statusText}`
         };
       }
 
-      const data = await res.json();
+      const data = parseProviderResponseBody(result.response.body);
       const content = data.choices?.[0]?.message?.content || '';
       return {
         ok: true,
@@ -481,18 +506,24 @@ export class GrokProviderAdapter implements IModelProviderAdapter {
 
     const t0 = Date.now();
     try {
-      const res = await fetch('https://api.x.ai/v1/models', {
-        headers: { Authorization: `Bearer ${key}` }
+      const result = await safeOutboundRequest('https://api.x.ai/v1/models', {
+        headers: { Authorization: `Bearer ${key}` },
+        timeoutMs: 8000,
+        maxResponseBytes: 1024 * 1024
       });
       const latencyMs = Date.now() - t0;
       return {
         providerId: this.providerId,
         displayName: this.displayName,
-        status: res.ok ? 'operational' : 'configured',
+        status: result.ok
+          ? result.response.status >= 200 && result.response.status < 300 ? 'operational' : 'configured'
+          : 'unreachable',
         latencyMs,
         modelsCount: this.listSupportedModels().length,
         lastCheckedAt: now,
-        error: res.ok ? null : `HTTP ${res.status}: ${res.statusText}`
+        error: result.ok
+          ? result.response.status >= 200 && result.response.status < 300 ? null : `HTTP ${result.response.status}: ${result.response.statusText}`
+          : result.error
       };
     } catch (err: any) {
       return {
@@ -529,7 +560,7 @@ export class GrokProviderAdapter implements IModelProviderAdapter {
       }
       messages.push({ role: 'user', content: params.prompt });
 
-      const res = await fetch('https://api.x.ai/v1/chat/completions', {
+      const result = await safeOutboundRequest('https://api.x.ai/v1/chat/completions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -540,23 +571,35 @@ export class GrokProviderAdapter implements IModelProviderAdapter {
           messages,
           ...(params.maxTokens ? { max_tokens: params.maxTokens } : {}),
           ...(params.temperature !== undefined ? { temperature: params.temperature } : {})
-        })
+        }),
+        timeoutMs: 120_000,
+        maxResponseBytes: 4 * 1024 * 1024
       });
 
       const latencyMs = Date.now() - t0;
-      if (!res.ok) {
-        const text = await res.text();
+      if (!result.ok) {
         return {
           ok: false,
           providerId: this.providerId,
           modelId: model,
           text: '',
           latencyMs,
-          error: `HTTP ${res.status}: ${text}`
+          error: result.error
+        };
+      }
+      if (result.response.status < 200 || result.response.status >= 300) {
+        const body = parseProviderResponseBody(result.response.body);
+        return {
+          ok: false,
+          providerId: this.providerId,
+          modelId: model,
+          text: '',
+          latencyMs,
+          error: `HTTP ${result.response.status}: ${body.error || result.response.statusText}`
         };
       }
 
-      const data = await res.json();
+      const data = parseProviderResponseBody(result.response.body);
       return {
         ok: true,
         providerId: this.providerId,

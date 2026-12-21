@@ -114,6 +114,14 @@ async function main(): Promise<void> {
     assert.deepEqual(requests, ['/pinned', '/redirect'], 'Redirects must never trigger a second outbound request.');
     console.log('[PASS] Redirect responses are rejected and never followed.');
 
+    assert.throws(() => recordSharedProviderUsage({
+      agentId: 'chief-engineer',
+      correlationId: 'usage-invalid-total-' + Date.now(),
+      ok: true,
+      promptTokens: 10,
+      candidatesTokens: 2,
+      totalTokens: 11
+    }), /totalTokens must be at least/);
     const before = getSharedProviderIntelligence().perAgentUsage['chief-engineer'];
     const correlationId = `usage-idempotency-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     recordSharedProviderUsage({

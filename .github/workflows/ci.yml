@@ -19,10 +19,78 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: 1.5.0
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Validate Android Frida sidecar and fixed observer
+        run: |
+          python3 -m py_compile tools/muse_android_bridge.py tools/muse_code_android_mcp.py scripts/configure-muse-code-mcp.py scripts/antigravity_ollama_worker.py test/test_muse_android_bridge.py test/test_muse_code_android_mcp.py test/test_configure_muse_code_mcp.py test/test_antigravity_ollama_worker.py
+          python3 -m unittest discover -s test -p "test_*.py" -v
+          python3 -m json.tool .agents/environment.json >/dev/null
+          node --check tools/frida/muse_runtime_observer.js
+          bash -n scripts/muse-android-preflight.sh scripts/run-muse-android-bridge.sh scripts/store-muse-code-big5-token.sh scripts/configure-muse-code-mcp.sh scripts/antigravity-ollama-setup.sh scripts/deploy-cloud-run-sandbox.sh
+
+      - name: Verify Cloud Run deployment is blocked by default
+        run: |
+          if env -u ALLOW_EPHEMERAL_CLOUD_RUN_STATE bash scripts/deploy-cloud-run-sandbox.sh > /tmp/cloud-run-deploy-guard.log 2>&1; then
+            cat /tmp/cloud-run-deploy-guard.log
+            echo "Expected the disposable-state deployment guard to block by default."
+            exit 1
+          fi
+          grep -F "ALLOW_EPHEMERAL_CLOUD_RUN_STATE=true" /tmp/cloud-run-deploy-guard.log
+
       - name: Run validation suite
         run: bun run check
+
+      - name: Build production container image
+        run: docker build --pull --tag "super-collective-ci:${GITHUB_SHA}" .
+
+      - name: Smoke-test production container
+        run: |
+          set -euo pipefail
+          container_name="super-collective-ci"
+          image="super-collective-ci:${GITHUB_SHA}"
+
+          cleanup() {
+            docker logs "$container_name" || true
+            docker rm -f "$container_name" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          docker run --detach \
+            --name "$container_name" \
+            --publish 127.0.0.1:3000:3000 \
+            --env NODE_ENV=production \
+            --env PORT=3000 \
+            --env SEF_OPERATOR_PASSCODE=ci-only-operator-passcode-0123456789 \
+            --env SEF_SESSION_SECRET=ci-only-session-secret-0123456789abcdef0123456789abcdef \
+            --env SEF_KEY_ENCRYPTION_SECRET=ci-only-key-encryption-secret-0123456789abcdef \
+            "$image"
+
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3000/ >/dev/null; then
+              docker exec "$container_name" sh -lc 'set -eu
+                test "$(node --version)" = "v22.24.0"
+                test "$(bun --version)" = "1.5.0"
+                node --version
+                bun --version
+                npm --version
+                python3 --version
+                git --version
+                bash --version | head -n 1
+              '
+              exit 0
+            fi
+
+            if [ "$(docker inspect --format='{{.State.Running}}' "$container_name")" != "true" ]; then
+              docker logs "$container_name"
+              exit 1
+            fi
+            sleep 2
+          done
+
+          docker logs "$container_name"
+          echo "Production container did not serve the application on port 3000."
+          exit 1

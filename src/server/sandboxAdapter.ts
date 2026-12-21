@@ -17,6 +17,8 @@ import {
 } from './sandboxTypes.ts';
 import { loadSessionsFromDisk, saveSessionsToDisk } from './sessionStore.ts';
 import { generateProjectManifest } from './workspaceManifest.ts';
+import { sanitizeEnvironmentVariables } from './sef/childProcessEnvironment.ts';
+export { sanitizeEnvironmentVariables } from './sef/childProcessEnvironment.ts';
 
 const DOCUMENTED_SANDBOX_BIN = '/usr/local/gcp/bin/sandbox';
 const MAX_OUTPUT_BYTES = 512 * 1024;
@@ -555,45 +557,6 @@ export async function getBackendStatus(): Promise<BackendStatusResponse> {
     message: `BACKEND_UNAVAILABLE: Cloud Run Sandbox executable (${DOCUMENTED_SANDBOX_BIN}) is not available in the ${recon.executionTargetLabel}. Host shell execution is disabled to preserve security isolation.`,
     reconnaissance: recon
   };
-}
-
-/**
- * Filter host environment variables to prevent secret leakage into the sandbox.
- */
-export function sanitizeEnvironmentVariables(baseEnv: NodeJS.ProcessEnv): Record<string, string> {
-  const cleanEnv: Record<string, string> = {
-    PATH: '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin',
-    LANG: 'C.UTF-8',
-    HOME: '/workspace',
-    TERM: 'xterm-256color'
-  };
-
-  const sensitiveKeywords = [
-    'KEY',
-    'SECRET',
-    'TOKEN',
-    'AUTH',
-    'PASSWORD',
-    'PASS',
-    'CREDENTIAL',
-    'COOKIE',
-    'GEMINI',
-    'FIREBASE',
-    'SERVICE_ACCOUNT',
-    'GOOGLE_APPLICATION',
-    'PRIVATE'
-  ];
-
-  for (const [k, v] of Object.entries(baseEnv)) {
-    if (!v) continue;
-    const upperKey = k.toUpperCase();
-    const isSensitive = sensitiveKeywords.some(kw => upperKey.includes(kw));
-    if (!isSensitive) {
-      cleanEnv[k] = v;
-    }
-  }
-
-  return cleanEnv;
 }
 
 function appendScrollback(runtime: LiveShellRuntime, stream: 'stdout' | 'stderr' | 'system', data: string) {

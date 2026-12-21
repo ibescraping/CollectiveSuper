@@ -41,6 +41,8 @@ import {
 } from './src/server/geminiChiefEngineer.ts';
 import { DiagnosticMeasurement } from './src/server/sandboxTypes.ts';
 import {
+  DEFAULT_TENANT,
+  getIdentity,
   listIdentities,
   enrollIdentity,
   rotateIdentityKey,
@@ -50,6 +52,7 @@ import {
   dispatchBig5Message,
   listBig5Messages,
   acknowledgeBig5Message,
+  verifyBig5Envelope,
   acquireMissionLease,
   renewMissionLease,
   updateMissionLeaseState,
@@ -100,6 +103,7 @@ import {
   getTrustBoundaryModel
 } from './src/server/sef/sbomAndCvePipeline.ts';
 import {
+  challengeBlockedRequest,
   getFilterIntelligenceSnapshot,
   recordClassifiedInterruption,
   reformulateLegitimateRequest,
@@ -108,6 +112,7 @@ import {
 import {
   SPECIALIST_ROLES,
   listSpecialistAgents,
+  getWorkerAuthToken,
   enrollSpecialistAgent,
   launchAgentWorkerProcess,
   checkAgentHealth,
@@ -131,11 +136,19 @@ import {
   sanitizeProviderError
 } from './src/server/sef/providers.ts';
 import { listOtelEvents, redactSensitiveString } from './src/server/sef/observability.ts';
+import { assertCloudRunPersistencePolicy } from './src/server/sef/runtimeReadiness.ts';
 import {
   AuthenticatedRequest,
+  assertOperatorAuthConfiguration,
   authenticateOperatorPasscode,
   claimOperatorPasscode,
   getOperatorAuthStatus,
+  isInitialOperatorClaimEnabled,
+  issueExternalAgentToken,
+  issueTerminalWebSocketTicket,
+  consumeTerminalWebSocketTicket,
+  listExternalAgentTokens,
+  revokeExternalAgentToken,
   requireOperatorAuth,
   validateSafeOutboundUrl,
   verifyOperatorBearerHeader
@@ -162,6 +175,24 @@ import {
   type ReconstructionMode
 } from './src/server/sef/hyperscaleCodebaseEngine.ts';
 import { verifyBig5TransportHeaders } from './src/server/sef/transport.ts';
+import { safeOutboundRequest } from './src/server/sef/safeOutboundHttp.ts';
+import { auditGoogleCredentialBatch, GoogleCredentialAuditInputError } from './src/server/sef/googleCredentialAuditor.ts';
+import {
+  ANTIGRAVITY_REMOTE_AGENT_ID,
+  ANTIGRAVITY_REMOTE_SCOPES,
+  ANTIGRAVITY_REMOTE_TOKEN_LABEL,
+  acceptAntigravityTask,
+  createAntigravityTask,
+  ensureAntigravityRemoteIdentity,
+  getAntigravityTaskInbox,
+  getAntigravityTaskStatus,
+  handleAntigravityMcpRpc,
+  formatAntigravityMcpParserError,
+  isAllowedAntigravityMcpOrigin,
+  reportAntigravityProgress,
+  submitAntigravityResult
+} from './src/server/sef/antigravityRemoteMcp.ts';
+
 import {
   cancelBoundedExperiment,
   getBoundedExperiment,
@@ -192,7 +223,13 @@ import {
   setAgentPausedOrStopped
 } from './src/server/sef/blackoutScheduler.ts';
 import { BlackoutAgentId, JudgeDecisionType } from './src/server/sef/blackoutTypes.ts';
+import {
+  createMuseVoiceTicket,
+  getMuseRealtimeStatus,
+  handleMuseRealtimeConnection
+} from './src/server/sef/museRealtimeRelay.ts';
 import { createChiefEngineerRouter } from './src/server/chiefEngineerRouter.ts';
+import { providerRegistry } from './src/server/providerAdapters.ts';
 import { createApiV1Router } from './src/server/apiV1Router.ts';
 import { createCapabilityFactoryRouter } from './src/server/sef/capabilityFactoryRouter.ts';
 import { createCapabilityRouterRouter } from './src/server/sef/capabilityRouterRouter.ts';
@@ -303,7 +340,129 @@ function getWorkspaceFilesystemDiagnostic(): { dfText: string; measurement: Diag
 }
 
 async function startServer() {
+  assertCloudRunPersistencePolicy(process.env);
+  assertOperatorAuthConfiguration();
   const app = express();
+  // Forwarded identity/client headers are untrusted unless a specific proxy chain is configured.
+  // The control plane currently derives authentication exclusively from verified Bearer credentials.
+  app.set('trust proxy', false);
+  const MUSE_CODE_BIG5_IDENTITY_ID = 'agent:muse-code';
+  const MUSE_CODE_BIG5_SIGNING_CAPABILITY = 'MUSE_CODE_MESSAGE_SEND';
+  const requireMuseCodeRpcCapability = (requiredCapability: 'muse-code:read' | 'muse-code:send') =>
+    (req: AuthenticatedRequest, res: any, next: (error?: any) => void) => {
+      const principal = verifyOperatorBearerHeader(req.headers.authorization);
+      if (!principal || principal.role !== 'external-agent') {
+        return res.status(401).json({ ok: false, code: 'UNAUTHORIZED', error: 'A Muse Code external-agent token is required.' });
+      }
+      if (!principal.capabilities?.includes(requiredCapability)) {
+        return res.status(403).json({ ok: false, code: 'CAPABILITY_DENIED', error: 'The Muse Code token lacks ' + requiredCapability + '.' });
+      }
+      if (principal.tenant !== DEFAULT_TENANT) {
+        return res.status(403).json({ ok: false, code: 'TENANT_NOT_SUPPORTED', error: 'Muse Code BIG5 RPC is currently enrolled in the default tenant only.' });
+      }
+      req.authPrincipal = principal;
+      next();
+    };
+  const getMuseCodeBig5Identity = (actor: string) => {
+    ensureDefaultControlPlaneIdentities();
+    let identity = getIdentity(MUSE_CODE_BIG5_IDENTITY_ID);
+    if (!identity) {
+      const enrolled = enrollIdentity({
+        id: MUSE_CODE_BIG5_IDENTITY_ID,
+        tenant: DEFAULT_TENANT,
+        kind: 'agent',
+        label: 'Muse Code Local MCP Agent',
+        machineIdentityId: 'machine:control-plane',
+        runtimeIncarnationId: 'muse-code-local-mcp',
+        capabilities: [MUSE_CODE_BIG5_SIGNING_CAPABILITY],
+        actor
+      });
+      if (!enrolled.ok) throw new Error(enrolled.error);
+      identity = enrolled.identity;
+    }
+    if (identity.revoked || identity.kind !== 'agent' || identity.tenant !== DEFAULT_TENANT ||
+        !identity.capabilities.includes(MUSE_CODE_BIG5_SIGNING_CAPABILITY)) {
+      throw new Error('The enrolled Muse Code BIG5 identity is revoked or has an incompatible scope. Operator review is required.');
+    }
+    return identity;
+  };
+  app.use(
+    '/mcp/antigravity',
+    (req, res, next) => {
+      const principal = verifyOperatorBearerHeader(req.headers.authorization);
+      if (!principal || principal.role !== 'external-agent') {
+        res.setHeader('WWW-Authenticate', 'Bearer realm="super-collective-antigravity-big5"');
+        return res.status(401).json({
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32001, message: 'A valid Antigravity BIG5 bearer token is required.' }
+        });
+      }
+      if (principal.tenant !== DEFAULT_TENANT) {
+        return res.status(403).json({
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32003, message: 'This Antigravity MCP token is outside the supported tenant.' }
+        });
+      }
+      const capabilities = Array.isArray(principal.capabilities) ? principal.capabilities : [];
+      if (!capabilities.includes('antigravity:big5:read')) {
+        return res.status(403).json({
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32003, message: 'The Antigravity MCP token lacks read capability.' }
+        });
+      }
+      if (!isAllowedAntigravityMcpOrigin(req.headers.origin, process.env)) {
+        return res.status(403).json({
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32003, message: 'The Antigravity MCP request origin is not allowlisted.' }
+        });
+      }
+      if (!req.is('application/json')) {
+        return res.status(415).json({
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32600, message: 'MCP Streamable HTTP requests must use application/json.' }
+        });
+      }
+      next();
+    },
+    express.json({ limit: '256kb' })
+  );
+  // Operator-only, read-only Google credential audit. This route owns its small JSON parser
+  // and is registered before the generic raw-body parser so credential strings are not copied to req.rawBody.
+  app.post(
+    '/api/sef/google-credential-audit',
+    requireOperatorAuth,
+    express.json({ limit: '32kb', strict: true }),
+    async (req: AuthenticatedRequest, res: any) => {
+      res.setHeader('Cache-Control', 'no-store, max-age=0');
+      res.setHeader('Pragma', 'no-cache');
+      try {
+        const report = await auditGoogleCredentialBatch(req.body);
+        return res.json(report);
+      } catch (error: any) {
+        const status = error instanceof GoogleCredentialAuditInputError ? 400 : 502;
+        const message = error instanceof GoogleCredentialAuditInputError
+          ? error.message
+          : 'Google credential audit failed. Sensitive input and provider error details were discarded.';
+        return res.status(status).json({ error: message });
+      } finally {
+        const body = req.body && typeof req.body === 'object' ? req.body : {};
+        if (body.baseline && typeof body.baseline === 'object') body.baseline.apiKey = '';
+        if (Array.isArray(body.candidates)) {
+          for (const candidate of body.candidates) {
+            if (candidate && typeof candidate === 'object') candidate.apiKey = '';
+          }
+        }
+        req.body = undefined;
+        delete (req as any).rawBody;
+      }
+    }
+  );
+
   app.use(
     express.json({
       limit: '500mb',
@@ -486,6 +645,15 @@ async function startServer() {
     }
   });
 
+  // Browser WebSocket authentication: exchange the Bearer token for a short-lived, one-use ticket.
+  app.post('/api/terminal/ws-ticket', requireOperatorAuth, (req: AuthenticatedRequest, res) => {
+    const sessionId = typeof req.body?.sessionId === 'string' ? req.body.sessionId : '';
+    const issued = issueTerminalWebSocketTicket(req.authPrincipal!, sessionId);
+    if (!issued.ok) return res.status(400).json(issued);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ok: true, ticket: issued.ticket, expiresAt: issued.expiresAt });
+  });
+
   // API Route: Create & Verify Sandbox Session (Authenticated)
   app.post('/api/terminal/session/create', requireOperatorAuth, async (req, res) => {
     try {
@@ -585,6 +753,80 @@ async function startServer() {
   // API Route: Invoke Gemini Chief Engineer (Authenticated)
   app.get('/api/gemini/status', requireOperatorAuth, (_req, res) => {
     res.json(getGeminiAvailabilityStatus());
+  });
+
+  app.get('/api/sef/reasoning/local/status', requireOperatorAuth, async (_req, res) => {
+    const adapter = providerRegistry.getAdapter('local-ollama');
+    const health = await adapter.probeHealth();
+    res.status(health.status === 'operational' ? 200 : 503).json({
+      ...health,
+      models: adapter.listSupportedModels(),
+      billing: 'local-inference',
+      modelTokensCharged: false
+    });
+  });
+
+  app.post('/api/sef/reasoning/local/stream', requireOperatorAuth, async (req, res) => {
+    const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim() : '';
+    const systemInstruction = typeof req.body?.systemInstruction === 'string'
+      ? req.body.systemInstruction.slice(0, 12000)
+      : '';
+    const modelId = typeof req.body?.modelId === 'string' ? req.body.modelId.trim().slice(0, 120) : undefined;
+    const maxTokensRaw = Number(req.body?.maxTokens);
+    const temperatureRaw = Number(req.body?.temperature);
+    if (!prompt || prompt.length > 64000) {
+      return res.status(400).json({ error: 'prompt must contain between 1 and 64000 characters.' });
+    }
+    if (modelId && !/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$/.test(modelId)) {
+      return res.status(400).json({ error: 'modelId contains unsupported characters.' });
+    }
+
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+
+    const abortController = new AbortController();
+    res.on('close', () => {
+      if (!res.writableEnded) abortController.abort();
+    });
+    const sendEvent = (event: Record<string, unknown>) => {
+      if (!res.writableEnded) res.write(`data: ${JSON.stringify(event)}\n\n`);
+    };
+    const startedAt = Date.now();
+    sendEvent({ type: 'status', phase: 'connecting', provider: 'local-ollama' });
+
+    try {
+      const result = await providerRegistry.streamGenerate(
+        {
+          providerId: 'local-ollama',
+          modelId,
+          prompt,
+          systemInstruction,
+          maxTokens: Number.isFinite(maxTokensRaw) ? Math.max(16, Math.min(8192, Math.floor(maxTokensRaw))) : 2048,
+          temperature: Number.isFinite(temperatureRaw) ? Math.max(0, Math.min(2, temperatureRaw)) : 0.2
+        },
+        delta => sendEvent({ type: 'chunk', delta }),
+        abortController.signal
+      );
+      if (!result.ok) {
+        sendEvent({ type: 'error', code: 'LOCAL_MODEL_FAILED', error: result.error || 'Local model generation failed.' });
+      } else {
+        sendEvent({
+          type: 'done',
+          providerId: result.providerId,
+          modelId: result.modelId,
+          latencyMs: result.latencyMs,
+          elapsedMs: Date.now() - startedAt,
+          tokensUsed: result.tokensUsed || { prompt: 0, completion: 0, total: 0 },
+          modelTokensCharged: false
+        });
+      }
+    } catch (error: any) {
+      sendEvent({ type: 'error', code: 'LOCAL_MODEL_STREAM_FAILED', error: error?.message || 'Local model stream failed.' });
+    } finally {
+      if (!res.writableEnded) res.end();
+    }
   });
 
   app.get('/api/gemini/sessions', requireOperatorAuth, (_req, res) => {
@@ -730,6 +972,13 @@ async function startServer() {
   });
 
   app.post('/api/sef/auth/claim', (req, res) => {
+    if (!isInitialOperatorClaimEnabled()) {
+      return res.status(403).json({
+        ok: false,
+        code: 'INITIAL_CLAIM_DISABLED',
+        error: 'Initial operator claim is available only during an unclaimed local development setup. Production must use SEF_OPERATOR_PASSCODE from the managed secret store.'
+      });
+    }
     const result = claimOperatorPasscode(req.body?.passcode || '');
     if (!result.ok) {
       const code = result.code === 'ALREADY_CLAIMED' || result.code === 'ENV_PASSCODE_ACTIVE' ? 403 : 400;
@@ -1010,6 +1259,458 @@ async function startServer() {
     res.json(dispatched);
   });
 
+  // Dedicated least-privilege RPC bridge for Meta Muse Code.
+  // The MCP process uses an external-agent token; this server signs BIG5 envelopes using agent:muse-code.
+  app.post('/api/sef/big5/muse-code/enroll', requireOperatorAuth, (req: AuthenticatedRequest, res) => {
+    if (req.authPrincipal!.tenant !== DEFAULT_TENANT) {
+      return res.status(403).json({ ok: false, error: 'Muse Code BIG5 RPC enrollment currently supports the default tenant only.' });
+    }
+    try {
+      const identity = getMuseCodeBig5Identity(req.authPrincipal!.principalId);
+      for (const previous of listExternalAgentTokens()) {
+        if (
+          previous.label === 'Muse Code Local BIG5 RPC' &&
+          previous.createdBy === req.authPrincipal!.principalId &&
+          !previous.revoked
+        ) {
+          revokeExternalAgentToken(previous.tokenId);
+        }
+      }
+      const issued = issueExternalAgentToken({
+        label: 'Muse Code Local BIG5 RPC',
+        capabilities: ['muse-code:read', 'muse-code:send'],
+        createdBy: req.authPrincipal!.principalId,
+        tenant: DEFAULT_TENANT,
+        ttlHours: 168
+      });
+      if (!issued.ok) return res.status(500).json({ ok: false, error: issued.error });
+      res.json({
+        ok: true,
+        identity: { id: identity.id, label: identity.label, tenant: identity.tenant, capabilities: identity.capabilities },
+        token: issued.token,
+        tokenId: issued.record.tokenId,
+        expiresAt: issued.record.expiresAt,
+        note: 'Save this external-agent token once in a mode-0600 file. It has only muse-code:read and muse-code:send capabilities.'
+      });
+    } catch (err: any) {
+      res.status(409).json({ ok: false, error: sanitizeProviderError(err?.message || 'Muse Code identity enrollment failed.') });
+    }
+  });
+
+  app.post('/api/sef/big5/muse-code/revoke-token', requireOperatorAuth, (req: AuthenticatedRequest, res) => {
+    const tokenId = String(req.body?.tokenId || '').trim();
+    if (!/^agtok-[a-f0-9]{16}$/.test(tokenId)) {
+      return res.status(400).json({ ok: false, error: 'A valid Muse Code external-agent tokenId is required.' });
+    }
+    const record = listExternalAgentTokens().find(item => item.tokenId === tokenId);
+    if (!record || record.label !== 'Muse Code Local BIG5 RPC' || record.createdBy !== req.authPrincipal!.principalId) {
+      return res.status(404).json({ ok: false, error: 'Muse Code token was not found for this operator.' });
+    }
+    const revoked = revokeExternalAgentToken(tokenId);
+    if (!revoked.ok) return res.status(404).json({ ok: false, error: revoked.error });
+    res.json({ ok: true, tokenId, revoked: true, revokedAt: revoked.record?.revokedAt || new Date().toISOString() });
+  });
+
+  app.get('/api/sef/big5/muse-code/agents', requireMuseCodeRpcCapability('muse-code:read'), (req: AuthenticatedRequest, res) => {
+    const agents = listIdentities(req.authPrincipal!.tenant)
+      .filter(identity => identity.kind === 'agent' && !identity.revoked && identity.id !== MUSE_CODE_BIG5_IDENTITY_ID)
+      .map(identity => ({ id: identity.id, label: identity.label, capabilities: identity.capabilities, enrolledAt: identity.enrolledAt }));
+    res.json({ ok: true, agents });
+  });
+
+  app.get('/api/sef/big5/muse-code/inbox', requireMuseCodeRpcCapability('muse-code:read'), (req: AuthenticatedRequest, res) => {
+    try {
+      const identity = getMuseCodeBig5Identity(req.authPrincipal!.principalId);
+      const records = listBig5Messages('inbox', identity.id, req.authPrincipal!.tenant)
+        .filter(record => {
+          const payload = record.envelope.payload as Record<string, unknown>;
+          return payload?.channel === 'muse-hybrid' && ['rpc-chat', 'rpc-reply'].includes(String(payload?.kind || ''));
+        })
+        .slice(-100)
+        .reverse()
+        .map(record => {
+          const payload = record.envelope.payload as Record<string, unknown>;
+          return {
+            messageId: record.messageId,
+            senderId: record.envelope.senderId,
+            recipientId: record.envelope.recipientId,
+            messageType: record.envelope.messageType,
+            correlationId: record.envelope.correlationId,
+            kind: String(payload.kind || 'rpc-chat'),
+            status: typeof payload.status === 'string' ? payload.status : null,
+            replyToMessageId: typeof payload.replyToMessageId === 'string' ? payload.replyToMessageId : null,
+            issuedAt: record.envelope.issuedAt,
+            verified: record.verified,
+            expired: !Number.isFinite(Date.parse(record.envelope.expiresAt)) || Date.parse(record.envelope.expiresAt) <= Date.now(),
+            trustBoundary: 'UNTRUSTED_AGENT_MESSAGE',
+            acknowledgedAt: record.acknowledgedAt,
+            llmTokensUsed: 0,
+            text: String(payload.text || '').slice(0, 4000)
+          };
+        });
+      res.json({ ok: true, identityId: identity.id, messages: records, llmTokensUsed: 0 });
+    } catch (err: any) {
+      res.status(409).json({ ok: false, error: sanitizeProviderError(err?.message || 'Muse Code inbox unavailable.') });
+    }
+  });
+
+  app.post('/api/sef/big5/muse-code/messages/send', requireMuseCodeRpcCapability('muse-code:send'), (req: AuthenticatedRequest, res) => {
+    try {
+      const identity = getMuseCodeBig5Identity(req.authPrincipal!.principalId);
+      const recipientId = String(req.body?.recipientId || '').trim();
+      const text = String(req.body?.text || '').trim();
+      if (!recipientId || recipientId.length > 160) return res.status(400).json({ ok: false, error: 'A recipientId is required.' });
+      if (!text || text.length > 4000) return res.status(400).json({ ok: false, error: 'Message text must be 1 to 4000 characters.' });
+      const recipient = getIdentity(recipientId);
+      if (!recipient || recipient.revoked || recipient.kind !== 'agent' || recipient.tenant !== req.authPrincipal!.tenant ||
+          recipient.id === identity.id) {
+        return res.status(403).json({ ok: false, code: 'RECIPIENT_NOT_ALLOWED', error: 'Recipient must be an active agent in the same tenant.' });
+      }
+      const signed = createSignedBig5Envelope({
+        tenant: req.authPrincipal!.tenant,
+        senderId: identity.id,
+        recipientId,
+        messageType: 'PROGRESS_REPORT',
+        capabilityAuthorization: MUSE_CODE_BIG5_SIGNING_CAPABILITY,
+        payload: {
+          protocol: 'MUSE_HYBRID_RPC/1.0',
+          channel: 'muse-hybrid',
+          kind: 'rpc-chat',
+          text,
+          source: 'muse-code-mcp',
+          sentAt: new Date().toISOString(),
+          llmTokensUsed: 0
+        }
+      });
+      if (!signed.ok) return res.status(400).json(signed);
+      const dispatched = dispatchBig5Message(signed.envelope);
+      if (!dispatched.ok) return res.status(400).json(dispatched);
+      res.json({
+        ok: true,
+        messageId: dispatched.record.messageId,
+        correlationId: dispatched.record.envelope.correlationId,
+        senderId: identity.id,
+        recipientId,
+        llmTokensUsed: 0
+      });
+    } catch (err: any) {
+      res.status(409).json({ ok: false, error: sanitizeProviderError(err?.message || 'Muse Code message dispatch failed.') });
+    }
+  });
+
+
+  app.post('/api/sef/big5/muse-code/messages/:id/reply', requireMuseCodeRpcCapability('muse-code:send'), (req: AuthenticatedRequest, res) => {
+    try {
+      const identity = getMuseCodeBig5Identity(req.authPrincipal!.principalId);
+      const original = listBig5Messages('inbox', identity.id, req.authPrincipal!.tenant)
+        .find(record => record.messageId === req.params.id && record.verified);
+      if (!original) return res.status(404).json({ ok: false, error: 'Verified message addressed to Muse Code was not found.' });
+      const originalPayload = original.envelope.payload as Record<string, unknown>;
+      if (originalPayload?.channel !== 'muse-hybrid' || originalPayload?.kind !== 'rpc-chat') {
+        return res.status(400).json({ ok: false, code: 'MESSAGE_NOT_REPLYABLE', error: 'Only Muse Hybrid RPC chat messages accept correlated replies.' });
+      }
+      const originator = getIdentity(original.envelope.senderId);
+      if (!originator || originator.revoked || originator.kind !== 'agent' || originator.tenant !== identity.tenant) {
+        return res.status(403).json({ ok: false, code: 'ORIGINATOR_NOT_ALLOWED', error: 'Original sender is no longer an active same-tenant agent.' });
+      }
+      const status = String(req.body?.status || '');
+      const text = String(req.body?.text || '').trim();
+      if (!['accepted', 'completed', 'failed'].includes(status)) {
+        return res.status(400).json({ ok: false, error: 'Reply status must be accepted, completed, or failed.' });
+      }
+      if (!text || text.length > 4000) {
+        return res.status(400).json({ ok: false, error: 'Reply text must be 1 to 4000 characters.' });
+      }
+
+      const idempotencyKey = 'muse-code-reply:' + original.messageId + ':' + (status === 'accepted' ? 'accepted' : 'terminal');
+      const prior = listBig5Messages('outbox', undefined, identity.tenant)
+        .filter(record => record.envelope.senderId === identity.id)
+        .filter(record => {
+          const payload = record.envelope.payload as Record<string, unknown>;
+          return payload?.channel === 'muse-hybrid' && payload?.kind === 'rpc-reply' &&
+            payload?.replyToMessageId === original.messageId;
+        });
+      const sameStatus = prior.find(record => (record.envelope.payload as Record<string, unknown>).status === status);
+      if (sameStatus) {
+        const ack = acknowledgeBig5Message(original.messageId);
+        return res.json({
+          ok: true, messageId: sameStatus.messageId, correlationId: original.envelope.correlationId,
+          status, idempotent: true, originalAcknowledged: ack.ok, llmTokensUsed: 0
+        });
+      }
+      const accepted = prior.some(record => (record.envelope.payload as Record<string, unknown>).status === 'accepted');
+      const terminal = prior.some(record => ['completed', 'failed'].includes(String((record.envelope.payload as Record<string, unknown>).status || '')));
+      const originalExpiry = Date.parse(original.envelope.expiresAt);
+      const originalExpired = !Number.isFinite(originalExpiry) || originalExpiry <= Date.now();
+      if (originalExpired && !accepted) {
+        return res.status(410).json({ ok: false, code: 'MESSAGE_EXPIRED', error: 'The request expired before Muse Code accepted it.' });
+      }
+      if (status === 'accepted' && prior.length > 0) {
+        return res.status(409).json({ ok: false, code: 'REPLY_STATE_CONFLICT', error: 'This message already has a reply state.' });
+      }
+      if (status !== 'accepted' && !accepted) {
+        return res.status(409).json({ ok: false, code: 'REPLY_STATE_CONFLICT', error: 'A task must be accepted before it can be completed or failed.' });
+      }
+      if (status !== 'accepted' && terminal) {
+        return res.status(409).json({ ok: false, code: 'REPLY_STATE_CONFLICT', error: 'This task already has a terminal result.' });
+      }
+
+      const signed = createSignedBig5Envelope({
+        tenant: identity.tenant,
+        senderId: identity.id,
+        recipientId: originator.id,
+        messageType: status === 'accepted' ? 'TASK_ACCEPT' : 'RESULT_SUBMIT',
+        capabilityAuthorization: MUSE_CODE_BIG5_SIGNING_CAPABILITY,
+        correlationId: original.envelope.correlationId,
+        idempotencyKey,
+        payload: {
+          protocol: 'MUSE_HYBRID_RPC/1.0',
+          channel: 'muse-hybrid',
+          kind: 'rpc-reply',
+          replyToMessageId: original.messageId,
+          status,
+          text,
+          source: 'muse-code-mcp',
+          sentAt: new Date().toISOString(),
+          llmTokensUsed: 0
+        }
+      });
+      if (!signed.ok) return res.status(400).json(signed);
+      const dispatched = dispatchBig5Message(signed.envelope);
+      if (!dispatched.ok) {
+        const raced = listBig5Messages('outbox', undefined, identity.tenant).find(record =>
+          record.envelope.senderId === identity.id && record.envelope.idempotencyKey === idempotencyKey
+        );
+        if (raced) {
+          const racedPayload = raced.envelope.payload as Record<string, unknown>;
+          const racedStatus = String(racedPayload.status || '');
+          if (racedStatus !== status) {
+            return res.status(409).json({
+              ok: false, code: 'REPLY_STATE_CONFLICT',
+              error: 'A different terminal reply already won the atomic idempotency claim.',
+              terminalStatus: racedStatus
+            });
+          }
+          const ack = acknowledgeBig5Message(original.messageId);
+          return res.json({
+            ok: true, messageId: raced.messageId, correlationId: original.envelope.correlationId,
+            status: racedStatus, idempotent: true, originalAcknowledged: ack.ok, llmTokensUsed: 0
+          });
+        }
+        return res.status(409).json({ ok: false, code: dispatched.code, error: dispatched.error });
+      }
+      const ack = acknowledgeBig5Message(original.messageId);
+      res.json({
+        ok: true, messageId: dispatched.record.messageId, correlationId: original.envelope.correlationId,
+        status, idempotent: false, originalAcknowledged: ack.ok, llmTokensUsed: 0
+      });
+    } catch (err: any) {
+      res.status(409).json({ ok: false, error: sanitizeProviderError(err?.message || 'Muse Code reply failed.') });
+    }
+  });
+
+  app.post('/api/sef/big5/muse-code/messages/:id/ack', requireMuseCodeRpcCapability('muse-code:read'), (req: AuthenticatedRequest, res) => {
+    try {
+      const identity = getMuseCodeBig5Identity(req.authPrincipal!.principalId);
+      const message = listBig5Messages('inbox', identity.id, req.authPrincipal!.tenant)
+        .find(record => record.messageId === req.params.id);
+      if (!message || !message.verified) return res.status(404).json({ ok: false, error: 'Verified Muse Code inbox message not found.' });
+      const result = acknowledgeBig5Message(message.messageId);
+      if (!result.ok) return res.status(404).json({ ok: false, error: 'Message acknowledgement failed.' });
+      res.json({ ok: true, messageId: message.messageId, acknowledgedAt: result.record?.acknowledgedAt, llmTokensUsed: 0 });
+    } catch (err: any) {
+      res.status(409).json({ ok: false, error: sanitizeProviderError(err?.message || 'Muse Code message acknowledgement failed.') });
+    }
+  });
+
+  app.post('/api/sef/big5/antigravity/enroll', requireOperatorAuth, (req: AuthenticatedRequest, res) => {
+    try {
+      if (req.authPrincipal!.tenant !== DEFAULT_TENANT) {
+        return res.status(403).json({ ok: false, code: 'TENANT_NOT_SUPPORTED', error: 'Antigravity remote BIG5 is currently restricted to the default tenant.' });
+      }
+      ensureAntigravityRemoteIdentity(req.authPrincipal!.principalId);
+      for (const prior of listExternalAgentTokens().filter(token =>
+        token.label === ANTIGRAVITY_REMOTE_TOKEN_LABEL &&
+        token.createdBy === req.authPrincipal!.principalId &&
+        !token.revoked
+      )) {
+        revokeExternalAgentToken(prior.tokenId);
+      }
+      const issued = issueExternalAgentToken({
+        label: ANTIGRAVITY_REMOTE_TOKEN_LABEL,
+        capabilities: [...ANTIGRAVITY_REMOTE_SCOPES],
+        createdBy: req.authPrincipal!.principalId,
+        tenant: DEFAULT_TENANT,
+        ttlHours: 168
+      });
+      if (!issued.ok) return res.status(500).json({ ok: false, error: issued.error });
+
+      let serverUrl: string | null = null;
+      try {
+        const configured = new URL(String(process.env.APP_URL || '').trim());
+        if (configured.protocol === 'https:' && !configured.username && !configured.password) {
+          serverUrl = configured.origin.replace(/\/$/, '') + '/mcp/antigravity';
+        }
+      } catch {
+        serverUrl = null;
+      }
+      const mcpConfig = serverUrl ? {
+        mcpServers: {
+          'super-collective-big5': {
+            serverUrl,
+            headers: { Authorization: 'Bearer ' + issued.token },
+            timeoutSeconds: 180
+          }
+        }
+      } : null;
+      res.json({
+        ok: true,
+        agentId: ANTIGRAVITY_REMOTE_AGENT_ID,
+        tokenId: issued.record.tokenId,
+        token: issued.token,
+        expiresAt: new Date(issued.record.expiresAt).toISOString(),
+        scopes: issued.record.capabilities,
+        serverUrl,
+        mcpConfig,
+        warning: serverUrl ? null : 'The server has no valid public HTTPS APP_URL. Set APP_URL to the real deployed origin before configuring Antigravity Remote Agents. This token is shown once; keep it secret.',
+        message: 'The server stores the signing identity. Antigravity receives only this scoped, revocable MCP bearer token.'
+      });
+    } catch (error: any) {
+      res.status(409).json({ ok: false, error: sanitizeProviderError(error?.message || 'Antigravity BIG5 enrollment failed.') });
+    }
+  });
+
+  app.post('/api/sef/big5/antigravity/revoke-token', requireOperatorAuth, (req: AuthenticatedRequest, res) => {
+    const tokenId = String(req.body?.tokenId || '').trim();
+    const target = listExternalAgentTokens().find(token =>
+      token.tokenId === tokenId &&
+      token.label === ANTIGRAVITY_REMOTE_TOKEN_LABEL &&
+      token.createdBy === req.authPrincipal!.principalId
+    );
+    if (!target) return res.status(404).json({ ok: false, code: 'TOKEN_NOT_FOUND', error: 'An Antigravity Remote token owned by this operator was not found.' });
+    const revoked = revokeExternalAgentToken(tokenId);
+    if (!revoked.ok) return res.status(409).json({ ok: false, error: revoked.error });
+    res.json({ ok: true, tokenId, revoked: true });
+  });
+
+  app.post('/api/sef/big5/antigravity/tasks', requireOperatorAuth, (req: AuthenticatedRequest, res) => {
+    if (req.authPrincipal!.tenant !== DEFAULT_TENANT) {
+      return res.status(403).json({ ok: false, code: 'TENANT_NOT_SUPPORTED', error: 'Antigravity remote BIG5 is currently restricted to the default tenant.' });
+    }
+    const result = createAntigravityTask({
+      title: req.body?.title,
+      prompt: req.body?.prompt,
+      systemInstruction: req.body?.systemInstruction,
+      ttlSeconds: req.body?.ttlSeconds,
+      createdBy: req.authPrincipal!.principalId
+    });
+    if (!result.ok) return res.status(400).json(result);
+    res.status(202).json({ ...result, status: 'queued' });
+  });
+
+  app.get('/api/sef/big5/antigravity/tasks/:missionId', requireOperatorAuth, (req: AuthenticatedRequest, res) => {
+    if (req.authPrincipal!.tenant !== DEFAULT_TENANT) {
+      return res.status(403).json({ ok: false, code: 'TENANT_NOT_SUPPORTED', error: 'Antigravity remote BIG5 is currently restricted to the default tenant.' });
+    }
+    const result = getAntigravityTaskStatus(req.params.missionId);
+    if (!result.ok) return res.status(400).json(result);
+    res.json(result);
+  });
+
+  app.post('/mcp/antigravity', (req: any, res) => {
+    const principal = verifyOperatorBearerHeader(req.headers.authorization);
+    if (!principal || principal.role !== 'external-agent') {
+      res.setHeader('WWW-Authenticate', 'Bearer realm="super-collective-antigravity-big5"');
+      return res.status(401).json({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'A valid Antigravity BIG5 bearer token is required.' } });
+    }
+    if (principal.tenant !== DEFAULT_TENANT) {
+      return res.status(403).json({ jsonrpc: '2.0', id: null, error: { code: -32003, message: 'This Antigravity MCP token is outside the supported tenant.' } });
+    }
+    const capabilities = Array.isArray(principal.capabilities) ? principal.capabilities : [];
+    if (!capabilities.includes('antigravity:big5:read')) {
+      return res.status(403).json({ jsonrpc: '2.0', id: null, error: { code: -32003, message: 'The Antigravity MCP token lacks read capability.' } });
+    }
+    const contentType = String(req.headers['content-type'] || '').toLowerCase();
+    if (!contentType.includes('application/json')) {
+      return res.status(415).json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'MCP Streamable HTTP requests must use application/json.' } });
+    }
+    const accept = String(req.headers.accept || '');
+    if (accept && !accept.includes('application/json') && !accept.includes('text/event-stream') && !accept.includes('*/*')) {
+      return res.status(406).json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Accept must include application/json or text/event-stream.' } });
+    }
+    const bodySize = Buffer.byteLength(JSON.stringify(req.body || {}), 'utf8');
+    if (bodySize > 256 * 1024) {
+      return res.status(413).json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'MCP request exceeds the 256 KiB request limit.' } });
+    }
+
+    try {
+      ensureAntigravityRemoteIdentity(principal.principalId);
+      const response = handleAntigravityMcpRpc(req.body, {
+        tenant: principal.tenant,
+        capabilities,
+        principalId: principal.principalId
+      }, {
+        callTool(name, args, context) {
+          const requireScope = (scope: string) => {
+            if (!context.capabilities.includes(scope)) throw new Error('The Antigravity token lacks ' + scope + '.');
+          };
+          if (name === 'big5_get_task_inbox') {
+            requireScope('antigravity:big5:read');
+            return getAntigravityTaskInbox(args.limit);
+          }
+          if (name === 'big5_get_task_status') {
+            requireScope('antigravity:big5:read');
+            return getAntigravityTaskStatus(String(args.missionId || ''));
+          }
+          if (name === 'big5_accept_task') {
+            requireScope('antigravity:big5:accept');
+            return acceptAntigravityTask(String(args.messageId || ''));
+          }
+          if (name === 'big5_report_progress') {
+            requireScope('antigravity:big5:progress');
+            return reportAntigravityProgress({
+              taskId: String(args.taskId || ''),
+              missionId: String(args.missionId || ''),
+              leaseId: String(args.leaseId || ''),
+              fencingToken: Number(args.fencingToken),
+              progressPct: Number(args.progressPct),
+              note: String(args.note || '')
+            });
+          }
+          if (name === 'big5_submit_result') {
+            requireScope('antigravity:big5:result');
+            return submitAntigravityResult({
+              taskId: String(args.taskId || ''),
+              missionId: String(args.missionId || ''),
+              leaseId: String(args.leaseId || ''),
+              fencingToken: Number(args.fencingToken),
+              status: args.status === 'failed' ? 'failed' : 'completed',
+              resultText: String(args.resultText || ''),
+              summary: typeof args.summary === 'string' ? args.summary : undefined
+            });
+          }
+          throw new Error('Unknown Antigravity BIG5 tool.');
+        }
+      });
+      if (response === null) return res.status(202).end();
+      const protocolVersion = (response as any).result?.protocolVersion;
+      if (typeof protocolVersion === 'string') res.setHeader('Mcp-Protocol-Version', protocolVersion);
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.status(200).json(response);
+    } catch (error: any) {
+      res.status(500).json({
+        jsonrpc: '2.0',
+        id: req.body?.id ?? null,
+        error: { code: -32603, message: sanitizeProviderError(error?.message || 'Antigravity MCP request failed.') }
+      });
+    }
+  });
+  app.get('/mcp/antigravity', (_req, res) => {
+    res.setHeader('Allow', 'POST');
+    res.status(405).json({ error: 'Use Streamable HTTP POST for the Antigravity MCP endpoint.' });
+  });
+
   // Authenticated Network Transport Receiver for independent enrolled runtimes (Ed25519 signed HTTP headers)
   app.post('/api/sef/big5/transport/deliver', (req: any, res) => {
     const rawBody = typeof req.rawBody === 'string' ? req.rawBody : JSON.stringify(req.body || {});
@@ -1105,6 +1806,95 @@ async function startServer() {
     res.json({ roles: SPECIALIST_ROLES, agents: listSpecialistAgents(), locks: listFileOwnershipLocks() });
   });
 
+  const getLocalOllamaAgentId = (tenant: string) => 'agent:local-ollama:' + tenant.replace(/[^A-Za-z0-9_-]/g, '-').slice(0, 64);
+
+  app.get('/api/sef/workforce/local-ollama/status', requireOperatorAuth, async (req: AuthenticatedRequest, res) => {
+    const tenant = req.authPrincipal!.tenant;
+    const agentId = getLocalOllamaAgentId(tenant);
+    const localAdapter = providerRegistry.getAdapter('local-ollama');
+    const modelHealth = await localAdapter.probeHealth();
+    let agent = listSpecialistAgents().find(candidate => candidate.agentId === agentId) || null;
+    if (agent && agent.status !== 'REVOKED') {
+      try {
+        agent = await checkAgentHealth(agentId);
+      } catch {
+        agent = null;
+      }
+    }
+    const worker = agent ? {
+      agentId: agent.agentId,
+      role: agent.role,
+      status: agent.status,
+      machineId: agent.machineId,
+      pid: agent.pid,
+      lastHealthCheckAt: agent.lastHealthCheckAt,
+      healthCheckDetail: agent.healthCheckDetail
+    } : null;
+    const ready = modelHealth.status === 'operational' && modelHealth.modelsCount > 0 && worker?.status === 'LIVE';
+    res.status(ready ? 200 : 503).json({
+      ok: true,
+      ready,
+      worker,
+      ollama: modelHealth,
+      models: localAdapter.listSupportedModels(),
+      llmTokensUsed: 0
+    });
+  });
+
+  app.post('/api/sef/workforce/local-ollama/launch', requireOperatorAuth, async (req: AuthenticatedRequest, res) => {
+    const tenant = req.authPrincipal!.tenant;
+    const agentId = getLocalOllamaAgentId(tenant);
+    try {
+      const localAdapter = providerRegistry.getAdapter('local-ollama');
+      const modelHealth = await localAdapter.probeHealth();
+      if (modelHealth.status !== 'operational' || modelHealth.modelsCount < 1) {
+        return res.status(409).json({
+          ok: false,
+          code: 'LOCAL_MODEL_UNAVAILABLE',
+          error: modelHealth.error || 'Install a local Ollama model on this Super Collective host before starting the reasoning worker.',
+          ollama: modelHealth
+        });
+      }
+
+      let agent = listSpecialistAgents().find(candidate => candidate.agentId === agentId) || null;
+      if (agent?.status === 'REVOKED') {
+        return res.status(409).json({ ok: false, code: 'LOCAL_WORKER_REVOKED', error: 'The local reasoning worker identity has been revoked; enroll a new identity through workforce governance.' });
+      }
+      if (!agent) {
+        const enrolled = enrollSpecialistAgent({
+          agentId,
+          tenant,
+          role: 'Researcher',
+          machineId: 'machine:control-plane',
+          workspacePath: process.cwd(),
+          capabilities: ['AGENT_ANNOUNCE', 'TASK_EXECUTE', 'ARTIFACT_TRANSFER'],
+          actor: req.authPrincipal!.principalId
+        });
+        if (!enrolled.ok) return res.status(409).json(enrolled);
+        agent = enrolled.agent;
+      }
+
+      if (agent.status === 'LIVE') {
+        const verified = await checkAgentHealth(agentId);
+        if (verified.status === 'LIVE') return res.json({ ok: true, alreadyRunning: true, agent: verified });
+      }
+      if (agent.pid) await terminateAgentProcess(agentId, false);
+      const launched = await launchAgentWorkerProcess({ agentId, worktreePath: process.cwd(), listenHost: '127.0.0.1' });
+      if (!launched.ok) return res.status(500).json({ ok: false, code: 'LOCAL_WORKER_START_FAILED', error: launched.error });
+      res.json({
+        ok: true,
+        alreadyRunning: false,
+        agent: launched.agent,
+        inference: 'local-ollama',
+        hostedModelTokensCharged: false
+      });
+    } catch (error: any) {
+      res.status(500).json({ ok: false, code: 'LOCAL_WORKER_LAUNCH_FAILED', error: sanitizeProviderError(error?.message || 'Unable to launch local Ollama worker.') });
+    }
+  });
+
+
+
   app.post('/api/sef/workforce/agents/enroll', requireOperatorAuth, (req: AuthenticatedRequest, res) => {
     const { agentId, role, machineId, workspacePath } = req.body || {};
     if (!agentId || !role) return res.status(400).json({ error: 'agentId and role are required' });
@@ -1118,6 +1908,170 @@ async function startServer() {
     });
     if (!result.ok) return res.status(409).json(result);
     res.json(result);
+  });
+
+  app.post('/api/sef/workforce/agents/:id/reason-local', requireOperatorAuth, async (req: AuthenticatedRequest, res) => {
+    const agentId = String(req.params.id || '');
+    const tenant = req.authPrincipal!.tenant;
+    const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim() : '';
+    const systemInstruction = typeof req.body?.systemInstruction === 'string' ? req.body.systemInstruction.slice(0, 12000) : '';
+    const modelId = typeof req.body?.modelId === 'string' ? req.body.modelId.trim() : '';
+    const maxTokensValue = Number(req.body?.maxTokens);
+    const maxTokens = Number.isFinite(maxTokensValue) ? Math.max(16, Math.min(4096, Math.floor(maxTokensValue))) : 2048;
+    const temperatureValue = Number(req.body?.temperature);
+    const temperature = Number.isFinite(temperatureValue) ? Math.max(0, Math.min(2, temperatureValue)) : 0.2;
+
+    if (!prompt || prompt.length > 64000) {
+      return res.status(400).json({ ok: false, code: 'INVALID_PROMPT', error: 'Prompt must contain between 1 and 64000 characters.' });
+    }
+    if (modelId && !/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$/.test(modelId)) {
+      return res.status(400).json({ ok: false, code: 'INVALID_MODEL_ID', error: 'Model identifier contains unsupported characters.' });
+    }
+
+    try {
+      const agent = listSpecialistAgents().find(candidate => candidate.agentId === agentId);
+      if (!agent || agent.tenant !== tenant || agent.status === 'REVOKED' ||
+          !agent.capabilities.includes('TASK_EXECUTE')) {
+        return res.status(404).json({ ok: false, code: 'WORKER_NOT_AVAILABLE', error: 'A same-tenant active worker with TASK_EXECUTE capability is required.' });
+      }
+      const health = await checkAgentHealth(agentId);
+      if (health.status !== 'LIVE' || !health.endpointUrl) {
+        return res.status(409).json({ ok: false, code: 'WORKER_OFFLINE', error: health.healthCheckDetail });
+      }
+
+      const workerUrl = new URL(health.endpointUrl);
+      if (workerUrl.protocol !== 'http:' || !['127.0.0.1', 'localhost', '::1', '[::1]'].includes(workerUrl.hostname)) {
+        return res.status(403).json({ ok: false, code: 'WORKER_TARGET_NOT_LOCAL', error: 'Local BIG5 reasoning dispatch accepts loopback worker endpoints only.' });
+      }
+      const workerToken = getWorkerAuthToken(agentId);
+      if (!workerToken) {
+        return res.status(409).json({ ok: false, code: 'WORKER_CREDENTIAL_UNAVAILABLE', error: 'The worker credential is not present in this control-plane process. Relaunch the worker from this control plane.' });
+      }
+
+      const missionId = 'local-reason-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      const taskId = 'local-task-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      const taskExpiresAt = new Date(Date.now() + 8 * 60 * 1000).toISOString();
+      const workerAbort = new AbortController();
+      const workerTimeout = setTimeout(() => workerAbort.abort(), 300000);
+      workerTimeout.unref();
+      res.on('close', () => {
+        if (!res.writableEnded) workerAbort.abort();
+      });
+      let workerResponse: Awaited<ReturnType<typeof safeOutboundRequest>>;
+      try {
+        workerResponse = await safeOutboundRequest(new URL('/task/execute', health.endpointUrl).toString(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + workerToken },
+          body: JSON.stringify({
+            missionId,
+            taskId,
+            action: 'run-local-reasoning',
+            taskExpiresAt,
+            prompt,
+            systemInstruction,
+            modelId: modelId || undefined,
+            maxTokens,
+            temperature
+          }),
+          timeoutMs: 300000,
+          maxResponseBytes: 1024 * 1024,
+          allowLoopbackOnly: true,
+          signal: workerAbort.signal
+        });
+      } finally {
+        clearTimeout(workerTimeout);
+      }
+      let workerBody: Record<string, any> = {};
+      const workerStatus = workerResponse.ok ? workerResponse.response.status : 502;
+      if (workerResponse.ok) {
+        try {
+          workerBody = JSON.parse(workerResponse.response.body.toString('utf8')) as Record<string, any>;
+        } catch {
+          workerBody = {};
+        }
+      }
+      if (!workerResponse.ok || workerStatus < 200 || workerStatus >= 300 || workerBody.ok !== true) {
+        return res.status(workerStatus >= 400 && workerStatus < 500 ? workerStatus : 502).json({
+          ok: false,
+          code: workerBody.code || (workerResponse.ok ? 'WORKER_TASK_FAILED' : workerResponse.code),
+          error: workerBody.error || (workerResponse.ok
+            ? 'The local reasoning worker did not complete the task.'
+            : workerResponse.error),
+          agentId,
+          missionId,
+          taskId
+        });
+      }
+
+      const resultRecord = listBig5Messages('inbox', 'machine:control-plane', tenant).find(record => {
+        const envelope = record.envelope;
+        const payload = envelope.payload as Record<string, unknown>;
+        return record.verified &&
+          envelope.senderId === agentId &&
+          envelope.recipientId === 'machine:control-plane' &&
+          envelope.correlationId === missionId &&
+          envelope.messageType === 'RESULT_SUBMIT' &&
+          payload?.taskId === taskId;
+      });
+      if (!resultRecord) {
+        return res.status(502).json({
+          ok: false,
+          code: 'SIGNED_BIG5_RESULT_MISSING',
+          error: 'Worker responded, but its correlated signed BIG5 RESULT_SUBMIT was not found in the control-plane inbox.',
+          agentId,
+          missionId,
+          taskId
+        });
+      }
+
+      const verification = verifyBig5Envelope(resultRecord.envelope, { checkReplay: false });
+      if (!verification.valid || verification.sender.id !== agentId ||
+          resultRecord.envelope.tenant !== tenant ||
+          resultRecord.envelope.correlationId !== missionId) {
+        return res.status(502).json({
+          ok: false,
+          code: 'BIG5_RESULT_VERIFICATION_FAILED',
+          error: verification.valid ? 'Signed result identity or correlation mismatch.' : verification.error,
+          agentId,
+          missionId,
+          taskId
+        });
+      }
+
+      const resultPayload = resultRecord.envelope.payload as Record<string, any>;
+      const related = listBig5Messages('inbox', 'machine:control-plane', tenant)
+        .filter(record => record.envelope.senderId === agentId && record.envelope.correlationId === missionId);
+      for (const record of related) acknowledgeBig5Message(record.messageId);
+
+      res.json({
+        ok: true,
+        agentId,
+        missionId,
+        taskId,
+        outputText: String(resultPayload.outputText || '').slice(0, 120000),
+        reasoning: resultPayload.reasoning || null,
+        artifact: {
+          filename: resultPayload.artifactFilename || null,
+          sha256: resultPayload.artifactSha256 || null
+        },
+        big5: {
+          messageId: resultRecord.messageId,
+          correlationId: resultRecord.envelope.correlationId,
+          verified: true,
+          acknowledged: true,
+          llmTokensUsed: 0
+        },
+        inference: 'local-ollama',
+        hostedModelTokensCharged: false
+      });
+    } catch (error: any) {
+      if (res.destroyed || res.writableEnded) return;
+      res.status(502).json({
+        ok: false,
+        code: 'LOCAL_BIG5_REASONING_FAILED',
+        error: sanitizeProviderError(error?.message || 'Local BIG5 reasoning failed.')
+      });
+    }
   });
 
   app.post('/api/sef/workforce/agents/:id/launch', requireOperatorAuth, async (req, res) => {
@@ -1366,6 +2320,31 @@ async function startServer() {
     res.json({ ok: true, ...result, snapshot: getFilterIntelligenceSnapshot() });
   });
 
+  app.post('/api/sef/filter-intelligence/challenge', requireOperatorAuth, (req, res) => {
+    const operationUnderway = String(req.body?.operationUnderway || '').trim();
+    const requestSegment = String(req.body?.requestSegment || '').trim();
+    const returnedMessage = String(req.body?.returnedMessage || '').trim();
+    if (!operationUnderway || !requestSegment || !returnedMessage) {
+      return res.status(400).json({
+        error: 'operationUnderway, requestSegment, and the exact returnedMessage are required.'
+      });
+    }
+    try {
+      const challenge = challengeBlockedRequest({
+        operationUnderway,
+        requestSegment,
+        returnedMessage,
+        precedingSuccessSegment: String(req.body?.precedingSuccessSegment || ''),
+        precedingAgentAction: String(req.body?.precedingAgentAction || ''),
+        conversationOrTaskId: req.body?.conversationOrTaskId ? String(req.body.conversationOrTaskId) : null,
+        interruptionScope: req.body?.interruptionScope
+      });
+      res.json({ ok: true, challenge, snapshot: getFilterIntelligenceSnapshot() });
+    } catch (err: any) {
+      res.status(500).json({ ok: false, error: sanitizeProviderError(err?.message || 'Blocked-request challenge failed.') });
+    }
+  });
+
   app.post('/api/sef/filter-intelligence/reformulate', requireOperatorAuth, (req, res) => {
     const originalRequest = String(req.body?.originalRequest || '').trim();
     if (!originalRequest) {
@@ -1384,6 +2363,45 @@ async function startServer() {
       res.json(getFilterIntelligenceSnapshot());
     } catch (err: any) {
       res.status(500).json({ error: err.message });
+    }
+  });
+
+  // =========================================================================
+  // MUSE HYBRID — META REALTIME VOICE + EXISTING SERVER-SIDE GEMINI REASONING
+  // =========================================================================
+
+  app.get('/api/sef/muse/status', requireOperatorAuth, (_req, res) => {
+    const status = getMuseRealtimeStatus();
+    const reasoningModels = listModels()
+      .filter(model => model.provider === 'google-genai')
+      .map(model => ({
+        modelId: model.modelId,
+        lifecycleState: model.lifecycleState
+      }));
+    res.json({
+      ...status,
+      reasoningProvider: {
+        configured: reasoningModels.some(model => model.lifecycleState === 'operational'),
+        availableModels: reasoningModels.filter(model => model.lifecycleState === 'operational')
+      },
+      chatgptConsumerSession: {
+        connectableAsServerProvider: false,
+        explanation: 'The ChatGPT consumer session is not exposed as an application API. Local RPC messages are token-free; hosted model inference remains subject to provider entitlement and billing.'
+      }
+    });
+  });
+
+  app.post('/api/sef/muse/voice-ticket', requireOperatorAuth, (req: AuthenticatedRequest, res) => {
+    try {
+      const principalId = req.authPrincipal?.principalId;
+      if (!principalId) return res.status(401).json({ ok: false, error: 'Authenticated operator identity is required.' });
+      const result = createMuseVoiceTicket(principalId);
+      res.json({ ok: true, ...result });
+    } catch (err: any) {
+      res.status(429).json({
+        ok: false,
+        error: sanitizeProviderError(err?.message || 'Unable to create Muse voice ticket.')
+      });
     }
   });
 
@@ -2012,6 +3030,15 @@ async function startServer() {
   // Evaluation Integrity & Adaptive Benchmarking Subsystem (/api/sef/evaluation-integrity/*)
   app.use('/api/sef/evaluation-integrity', createEvaluationIntegrityRouter());
 
+  // Convert Express JSON parser failures on the MCP endpoint into bounded JSON-RPC errors.
+  app.use((error: unknown, req: any, res: any, next: (error?: unknown) => void) => {
+    if (req.path !== '/mcp/antigravity' || res.headersSent) {
+      return next(error);
+    }
+    const failure = formatAntigravityMcpParserError(error);
+    return res.status(failure.httpStatus).json(failure.response);
+  });
+
   const httpServer = http.createServer(app);
 
   // Mount Vite middleware in development (HMR disabled; bind WS to main httpServer so /@vite/client never targets unreachable port 24678)
@@ -2045,7 +3072,7 @@ async function startServer() {
 
   httpServer.on('upgrade', (request, socket, head) => {
     const url = new URL(request.url || '/', `http://${request.headers.host || 'localhost'}`);
-    if (url.pathname !== '/ws/terminal') {
+    if (url.pathname !== '/ws/terminal' && url.pathname !== '/ws/muse-voice') {
       return;
     }
 
@@ -2055,19 +3082,8 @@ async function startServer() {
   });
 
   wss.on('connection', async (ws: WebSocket, request: any, url: URL) => {
-    const headerAuth = request?.headers?.authorization as string | undefined;
-    const queryToken = url.searchParams.get('token');
-    const candidateAuth = headerAuth || (queryToken ? `Bearer ${queryToken}` : undefined);
-    const principal = verifyOperatorBearerHeader(candidateAuth);
-    if (!principal) {
-      ws.send(
-        JSON.stringify({
-          type: 'error',
-          code: 'UNAUTHORIZED',
-          error: 'Operator Bearer authentication required for /ws/terminal.'
-        })
-      );
-      ws.close(1008, 'UNAUTHORIZED');
+    if (url.pathname === '/ws/muse-voice') {
+      handleMuseRealtimeConnection(ws);
       return;
     }
 
@@ -2075,6 +3091,24 @@ async function startServer() {
     if (!sessionId) {
       ws.send(JSON.stringify({ type: 'error', code: 'MISSING_SESSION_ID', error: 'sessionId query parameter is required.' }));
       ws.close(1008, 'Missing sessionId');
+      return;
+    }
+
+    // Browser WebSocket APIs cannot set Authorization headers; use a one-use ticket instead.
+    // Non-browser clients may authenticate with an Authorization header, never a URL bearer token.
+    const headerAuth = request?.headers?.authorization as string | undefined;
+    const headerPrincipal = verifyOperatorBearerHeader(headerAuth);
+    const ticketPrincipal = consumeTerminalWebSocketTicket(url.searchParams.get('ticket'), sessionId);
+    const principal = headerPrincipal || ticketPrincipal;
+    if (!principal || principal.role !== 'operator-admin') {
+      ws.send(
+        JSON.stringify({
+          type: 'error',
+          code: 'UNAUTHORIZED',
+          error: 'A valid operator Bearer header or one-use terminal WebSocket ticket is required.'
+        })
+      );
+      ws.close(1008, 'UNAUTHORIZED');
       return;
     }
 

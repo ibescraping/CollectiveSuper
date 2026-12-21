@@ -6,6 +6,7 @@ import { readJsonStore, withTransaction, writeJsonStore } from './persistence.ts
 const CLAIM_STORE_KEY = 'operator_auth_claim_v1';
 const AGENT_TOKENS_STORE_KEY = 'external_agent_tokens_v1';
 const IN_MEMORY_SESSION_FALLBACK = crypto.randomBytes(32).toString('hex');
+const SESSION_TOKEN_AUDIENCE = 'super-collective-control-plane';
 
 interface OperatorClaimRecord {
   salt: string;
@@ -19,6 +20,7 @@ export interface ExternalAgentTokenRecord {
   label: string;
   principalId: string;
   capabilities: string[];
+  tenant?: string;
   createdBy: string;
   createdAt: string;
   expiresAt: number;
@@ -27,6 +29,7 @@ export interface ExternalAgentTokenRecord {
 }
 
 export interface AuthenticatedPrincipal {
+  audience: string;
   principalId: string;
   role: 'operator-admin' | 'external-agent';
   capabilities?: string[];
@@ -40,15 +43,49 @@ export interface AuthenticatedRequest extends Request {
   authPrincipal?: AuthenticatedPrincipal;
 }
 
+function hasConfiguredSessionSigningSecret(): boolean {
+  const configured = process.env.SEF_SESSION_SECRET?.trim();
+  return Boolean(configured && Buffer.byteLength(configured, 'utf8') >= 32);
+}
+
+export function assertOperatorAuthConfiguration(): void {
+  if (process.env.NODE_ENV !== 'production') return;
+  const missing: string[] = [];
+  if (!hasConfiguredSessionSigningSecret()) {
+    missing.push('SEF_SESSION_SECRET (at least 32 bytes)');
+  }
+  if (!hasConfiguredOperatorPasscode()) {
+    missing.push('SEF_OPERATOR_PASSCODE (at least 16 bytes)');
+  }
+  if (missing.length > 0) {
+    throw new Error('Production operator authentication is misconfigured. Set ' + missing.join(' and ') + ' using a managed secret store.');
+  }
+}
+
 function getSessionSigningSecret(): string {
   const configured = process.env.SEF_SESSION_SECRET?.trim();
-  return configured && configured.length >= 16 ? configured : IN_MEMORY_SESSION_FALLBACK;
+  if (configured && Buffer.byteLength(configured, 'utf8') >= 32) return configured;
+  assertOperatorAuthConfiguration();
+  return IN_MEMORY_SESSION_FALLBACK;
 }
 
 function isPlaceholderEnvPasscode(raw: string | undefined): boolean {
   if (!raw) return true;
   const trimmed = raw.trim();
   return !trimmed || trimmed === 'MY_SEF_OPERATOR_PASSCODE';
+}
+
+function hasConfiguredOperatorPasscode(): boolean {
+  const passcode = process.env.SEF_OPERATOR_PASSCODE?.trim();
+  return Boolean(passcode && !isPlaceholderEnvPasscode(passcode) && Buffer.byteLength(passcode, 'utf8') >= 16);
+}
+
+export function isInitialOperatorClaimEnabled(): boolean {
+  if (process.env.NODE_ENV === 'production' || !isPlaceholderEnvPasscode(process.env.SEF_OPERATOR_PASSCODE)) {
+    return false;
+  }
+  const claim = readJsonStore<OperatorClaimRecord | null>(CLAIM_STORE_KEY, null);
+  return !claim?.hash;
 }
 
 function hashPasscodeScrypt(passcode: string, saltHex: string): string {
@@ -64,14 +101,20 @@ function constantTimeStrEqual(a: string, b: string): boolean {
 
 export function getOperatorAuthStatus(): {
   envPasscodeConfigured: boolean;
+  sessionSigningSecretConfigured: boolean;
+  claimEnabled: boolean;
   claimed: boolean;
   claimRequired: boolean;
 } {
-  const envPasscodeConfigured = !isPlaceholderEnvPasscode(process.env.SEF_OPERATOR_PASSCODE);
+  const envPasscodeConfigured = hasConfiguredOperatorPasscode();
+  const sessionSigningSecretConfigured = hasConfiguredSessionSigningSecret();
+  const claimEnabled = isInitialOperatorClaimEnabled();
   const claim = readJsonStore<OperatorClaimRecord | null>(CLAIM_STORE_KEY, null);
   const claimed = Boolean(claim?.hash);
   return {
     envPasscodeConfigured,
+    sessionSigningSecretConfigured,
+    claimEnabled,
     claimed,
     claimRequired: !envPasscodeConfigured && !claimed
   };
@@ -168,6 +211,7 @@ export function issueOperatorToken(
 ): { token: string; principal: AuthenticatedPrincipal } {
   const now = Date.now();
   const principal: AuthenticatedPrincipal = {
+    audience: SESSION_TOKEN_AUDIENCE,
     principalId,
     role: 'operator-admin',
     capabilities: ['*'],
@@ -194,13 +238,28 @@ export function issueExternalAgentToken(params: {
   if (!label || label.length > 80) {
     return { ok: false, error: 'label must be 1 to 80 characters.' };
   }
-  const capabilities = Array.isArray(params.capabilities)
-    ? Array.from(new Set(params.capabilities.map(c => String(c).trim()).filter(Boolean)))
-    : [];
-  if (capabilities.length === 0) {
-    return { ok: false, error: 'At least one capability scope is required.' };
+  const rawCapabilities = Array.isArray(params.capabilities) ? params.capabilities : [];
+  if (rawCapabilities.length === 0 || rawCapabilities.length > 32 ||
+      rawCapabilities.some(scope =>
+        typeof scope !== 'string' ||
+        scope.length > 96 ||
+        !/^[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*){1,3}$/.test(scope)
+      )) {
+    return { ok: false, error: 'Capabilities must contain 1 to 32 explicit, valid named scopes.' };
   }
-  const ttlHours = Math.min(720, Math.max(1, Number(params.ttlHours) || 24));
+  const capabilities = Array.from(new Set(rawCapabilities));
+  const createdBy = typeof params.createdBy === 'string' ? params.createdBy.trim() : '';
+  const tenant = typeof params.tenant === 'string' && params.tenant.trim()
+    ? params.tenant.trim()
+    : 'super-collective-default';
+  if (!createdBy || createdBy.length > 160 || tenant.length > 128) {
+    return { ok: false, error: 'createdBy and tenant must be valid bounded identifiers.' };
+  }
+  const requestedTtl = params.ttlHours === undefined ? 24 : Number(params.ttlHours);
+  if (!Number.isFinite(requestedTtl)) {
+    return { ok: false, error: 'ttlHours must be a finite number between 1 and 720.' };
+  }
+  const ttlHours = Math.min(720, Math.max(1, requestedTtl));
   const now = Date.now();
   const expiresAt = now + ttlHours * 60 * 60 * 1000;
   const tokenId = `agtok-${crypto.randomBytes(8).toString('hex')}`;
@@ -211,7 +270,8 @@ export function issueExternalAgentToken(params: {
     label,
     principalId,
     capabilities,
-    createdBy: params.createdBy,
+    tenant,
+    createdBy,
     createdAt: new Date(now).toISOString(),
     expiresAt,
     revoked: false
@@ -224,11 +284,12 @@ export function issueExternalAgentToken(params: {
   });
 
   const principal: AuthenticatedPrincipal = {
+    audience: SESSION_TOKEN_AUDIENCE,
     principalId,
     role: 'external-agent',
     capabilities,
     tokenId,
-    tenant: params.tenant || 'super-collective-default',
+    tenant,
     issuedAt: now,
     expiresAt
   };
@@ -260,6 +321,89 @@ export function revokeExternalAgentToken(tokenId: string): { ok: boolean; record
   return { ok: true, record: updated };
 }
 
+
+const TERMINAL_WS_TICKET_TTL_MS = 30_000;
+const TERMINAL_WS_TICKET_MAX_ENTRIES = 4096;
+
+interface TerminalWebSocketTicketRecord {
+  principal: AuthenticatedPrincipal;
+  sessionId: string;
+  expiresAt: number;
+}
+
+const terminalWebSocketTickets = new Map<string, TerminalWebSocketTicketRecord>();
+
+function hashTerminalWebSocketTicket(ticket: string): string {
+  return crypto.createHash('sha256').update(ticket, 'utf8').digest('hex');
+}
+
+function pruneTerminalWebSocketTickets(now: number): void {
+  for (const [hash, record] of terminalWebSocketTickets) {
+    if (record.expiresAt <= now || record.principal.expiresAt <= now) {
+      terminalWebSocketTickets.delete(hash);
+    }
+  }
+  while (terminalWebSocketTickets.size >= TERMINAL_WS_TICKET_MAX_ENTRIES) {
+    const oldest = terminalWebSocketTickets.keys().next();
+    if (oldest.done) break;
+    terminalWebSocketTickets.delete(oldest.value);
+  }
+}
+
+/**
+ * Mint a short-lived, one-use browser WebSocket ticket. Long-lived bearer credentials
+ * stay in the Authorization header and are never placed in the WebSocket URL.
+ */
+export function issueTerminalWebSocketTicket(
+  principal: AuthenticatedPrincipal,
+  sessionId: string,
+  now: number = Date.now()
+): { ok: true; ticket: string; expiresAt: number } | { ok: false; code: string; error: string } {
+  const cleanSessionId = typeof sessionId === 'string' ? sessionId.trim() : '';
+  if (principal.role !== 'operator-admin' || !principal.principalId ||
+      !Number.isFinite(principal.expiresAt) || principal.expiresAt <= now) {
+    return { ok: false, code: 'OPERATOR_AUTH_REQUIRED', error: 'A valid operator-admin principal is required.' };
+  }
+  if (!cleanSessionId || cleanSessionId.length > 160) {
+    return { ok: false, code: 'INVALID_SESSION_ID', error: 'A sessionId between 1 and 160 characters is required.' };
+  }
+
+  pruneTerminalWebSocketTickets(now);
+  const ticket = crypto.randomBytes(32).toString('base64url');
+  const expiresAt = Math.min(now + TERMINAL_WS_TICKET_TTL_MS, principal.expiresAt);
+  terminalWebSocketTickets.set(hashTerminalWebSocketTicket(ticket), {
+    principal: { ...principal },
+    sessionId: cleanSessionId,
+    expiresAt
+  });
+  return { ok: true, ticket, expiresAt };
+}
+
+/**
+ * Consume a WebSocket ticket exactly once. A mismatch consumes the ticket too,
+ * preventing an attacker from probing a ticket against several session IDs.
+ */
+export function consumeTerminalWebSocketTicket(
+  ticket: string | null | undefined,
+  sessionId: string,
+  now: number = Date.now()
+): AuthenticatedPrincipal | null {
+  if (typeof ticket !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(ticket) ||
+      typeof sessionId !== 'string' || !sessionId) return null;
+
+  const hash = hashTerminalWebSocketTicket(ticket);
+  const record = terminalWebSocketTickets.get(hash);
+  if (!record) return null;
+  terminalWebSocketTickets.delete(hash);
+
+  if (record.expiresAt <= now ||
+      record.principal.expiresAt <= now ||
+      record.sessionId !== sessionId) {
+    return null;
+  }
+  return { ...record.principal };
+}
+
 export function getPrincipalCapabilities(principal: AuthenticatedPrincipal | null | undefined): string[] {
   if (!principal) return ['public:discovery'];
   if (principal.role === 'operator-admin') return ['*'];
@@ -283,37 +427,77 @@ export function hasPrincipalCapabilities(
   });
 }
 
-export function verifyOperatorBearerHeader(authHeader: string | undefined): AuthenticatedPrincipal | null {
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
-  const token = authHeader.slice('Bearer '.length).trim();
-  const parts = token.split('.');
-  if (parts.length !== 2) return null;
-  const [payloadB64, sigB64] = parts;
-  if (!payloadB64 || !sigB64) return null;
+export function verifyOperatorBearerHeader(
+  authHeader: string | undefined,
+  options: { nowMs?: number } = {}
+): AuthenticatedPrincipal | null {
+  if (typeof authHeader !== 'string' || authHeader.length > 12_000) return null;
+  const match = /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/i.exec(authHeader);
+  if (!match) return null;
 
-  const expectedSig = crypto
-    .createHmac('sha256', getSessionSigningSecret())
-    .update(payloadB64)
-    .digest('base64url');
-
-  if (!constantTimeStrEqual(sigB64, expectedSig)) return null;
+  const token = match[1];
+  const [payloadB64, sigB64] = token.split('.');
+  if (!payloadB64 || !sigB64 || payloadB64.length > 10_000 || sigB64.length > 128) return null;
 
   try {
-    const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as AuthenticatedPrincipal;
+    const expectedSig = crypto
+      .createHmac('sha256', getSessionSigningSecret())
+      .update(payloadB64)
+      .digest('base64url');
+    if (!constantTimeStrEqual(sigB64, expectedSig)) return null;
+
+    const decoded = Buffer.from(payloadB64, 'base64url').toString('utf8');
+    const parsed = JSON.parse(decoded) as AuthenticatedPrincipal;
+    const now = Number.isFinite(options.nowMs) ? Number(options.nowMs) : Date.now();
+
     if (
-      !parsed.principalId ||
+      !parsed ||
+      typeof parsed !== 'object' ||
+      parsed.audience !== SESSION_TOKEN_AUDIENCE ||
+      typeof parsed.principalId !== 'string' ||
+      !parsed.principalId.trim() ||
+      parsed.principalId.length > 160 ||
       (parsed.role !== 'operator-admin' && parsed.role !== 'external-agent') ||
-      typeof parsed.expiresAt !== 'number'
+      typeof parsed.tenant !== 'string' ||
+      !parsed.tenant.trim() ||
+      parsed.tenant.length > 128 ||
+      !Number.isFinite(parsed.issuedAt) ||
+      !Number.isFinite(parsed.expiresAt) ||
+      parsed.expiresAt <= parsed.issuedAt ||
+      parsed.issuedAt > now + 60_000 ||
+      parsed.expiresAt <= now
     ) {
       return null;
     }
-    if (Date.now() > parsed.expiresAt) return null;
+
     if (parsed.role === 'external-agent') {
-      if (!parsed.tokenId) return null;
+      if (
+        typeof parsed.tokenId !== 'string' ||
+        !/^agtok-[a-f0-9]{16}$/.test(parsed.tokenId) ||
+        !Array.isArray(parsed.capabilities) ||
+        parsed.capabilities.length === 0 ||
+        parsed.capabilities.some(scope => typeof scope !== 'string')
+      ) return null;
+
       const list = readJsonStore<ExternalAgentTokenRecord[]>(AGENT_TOKENS_STORE_KEY, []);
-      const rec = list.find(t => t.tokenId === parsed.tokenId);
-      if (!rec || rec.revoked) return null;
+      const record = list.find(item => item.tokenId === parsed.tokenId);
+      if (
+        !record ||
+        record.revoked ||
+        record.expiresAt <= now ||
+        record.principalId !== parsed.principalId ||
+        record.expiresAt !== parsed.expiresAt ||
+        (record.tenant !== undefined && record.tenant !== parsed.tenant) ||
+        Date.parse(record.createdAt) !== parsed.issuedAt
+      ) return null;
+
+      const storedCapabilities = Array.isArray(record.capabilities) ? [...record.capabilities].sort() : [];
+      const tokenCapabilities = [...parsed.capabilities].sort();
+      if (JSON.stringify(storedCapabilities) !== JSON.stringify(tokenCapabilities)) return null;
+
+      if (parsed.expiresAt - parsed.issuedAt > 720 * 60 * 60 * 1000) return null;
     }
+
     return parsed;
   } catch {
     return null;
@@ -356,7 +540,8 @@ function classifyIpv4(octets: [number, number, number, number]): 'metadata' | 'l
     (a === 192 && b === 168) ||
     (a === 100 && b >= 64 && b <= 127) ||
     (a === 198 && (b === 18 || b === 19)) ||
-    (a === 192 && b === 0 && octets[2] === 2) ||
+    (a === 192 && b === 0) ||
+    (a === 192 && b === 88 && octets[2] === 99) ||
     (a === 198 && b === 51 && octets[2] === 100) ||
     (a === 203 && b === 0 && octets[2] === 113) ||
     a >= 224
@@ -429,12 +614,13 @@ function classifyIpv6(ip: string): 'metadata' | 'loopback' | 'private' | 'public
     return classifyIpv4(v4);
   }
 
-  // Link-local unicast fe80::/10 (fe80..febf)
-  if ((words[0] & 0xffc0) === 0xfe80) return 'metadata';
-  // Unique local addresses fc00::/7 (includes fd00:ec2::254 AWS IPv6 IMDS)
-  if ((words[0] & 0xfe00) === 0xfc00) return 'private';
-  // Multicast ff00::/8
-  if ((words[0] & 0xff00) === 0xff00) return 'private';
+  // Only global-unicast 2000::/3 addresses are accepted for external requests.
+  if ((words[0] & 0xe000) !== 0x2000) return 'private';
+  // IANA special-purpose / transition / documentation ranges.
+  if (words[0] === 0x2001 && words[1] <= 0x01ff) return 'private'; // 2001::/23
+  if (words[0] === 0x2001 && words[1] === 0x0db8) return 'private'; // 2001:db8::/32
+  if (words[0] === 0x2002) return 'private'; // 6to4 transition
+  if (words[0] === 0x3fff && (words[1] & 0xf000) === 0) return 'private'; // 3fff::/20
 
   return 'public';
 }
@@ -445,14 +631,22 @@ function classifyIpv6(ip: string): 'metadata' | 'loopback' | 'private' | 'public
  */
 export function validateSafeOutboundUrl(
   rawUrl: string,
-  options?: { allowLoopbackInDev?: boolean }
+  options?: { allowLoopbackInDev?: boolean; allowLoopbackOnly?: boolean }
 ): { ok: true; url: URL } | { ok: false; error: string } {
+  if (typeof rawUrl !== 'string' || rawUrl.length === 0 || rawUrl.length > 8192 ||
+      /[\\\\\u0000-\u001f\u007f]/.test(rawUrl)) {
+    return { ok: false, error: 'Outbound URL is empty, oversized, or contains prohibited control characters.' };
+  }
+
   let parsed: URL;
   try {
     parsed = new URL(rawUrl);
   } catch {
     return { ok: false, error: 'Invalid URL syntax.' };
   }
+
+  const allowLoopbackInDev = options?.allowLoopbackInDev === true && process.env.NODE_ENV !== 'production';
+  const allowLoopbackOnly = options?.allowLoopbackOnly === true;
 
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
     return { ok: false, error: `Unsupported URL protocol: ${parsed.protocol}` };
@@ -486,7 +680,7 @@ export function validateSafeOutboundUrl(
     if (cls === 'private') {
       return { ok: false, error: 'Private or reserved IPv4 addresses are blocked for external URLs.' };
     }
-    if (cls === 'loopback' && !options?.allowLoopbackInDev) {
+    if (cls === 'loopback' && !allowLoopbackInDev && !allowLoopbackOnly) {
       return { ok: false, error: 'Loopback target blocked.' };
     }
     return { ok: true, url: parsed };
@@ -503,7 +697,7 @@ export function validateSafeOutboundUrl(
     if (cls === 'private') {
       return { ok: false, error: 'Private or reserved IPv6 addresses are blocked for external URLs.' };
     }
-    if (cls === 'loopback' && !options?.allowLoopbackInDev) {
+    if (cls === 'loopback' && !allowLoopbackInDev && !allowLoopbackOnly) {
       return { ok: false, error: 'IPv6 loopback target blocked.' };
     }
     return { ok: true, url: parsed };
@@ -511,7 +705,7 @@ export function validateSafeOutboundUrl(
 
   if (
     (bareHost === 'localhost' || bareHost.endsWith('.localhost')) &&
-    !options?.allowLoopbackInDev
+    !allowLoopbackInDev && !allowLoopbackOnly
   ) {
     return { ok: false, error: 'Loopback hostname blocked.' };
   }

@@ -14,7 +14,11 @@ import {
   verifyBig5Envelope
 } from './big5.ts';
 import { verifyBig5TransportHeaders } from './transport.ts';
+import { sanitizeEnvironmentVariables } from './childProcessEnvironment.ts';
 import { SEF_ARTIFACTS_DIR } from './persistence.ts';
+import { LocalOllamaAdapter } from '../providerAdapters.ts';
+import { validateLocalReasoningTask } from './localReasoningTask.ts';
+import type { ValidatedLocalReasoningTask } from './localReasoningTask.ts';
 
 function constantTimeStrEqual(a: string, b: string): boolean {
   const bufA = Buffer.from(a, 'utf8');
@@ -154,7 +158,7 @@ async function main() {
 
     const chunks: Buffer[] = [];
     req.on('data', chunk => chunks.push(chunk));
-    req.on('end', () => {
+    req.on('end', async () => {
       const rawBody = Buffer.concat(chunks).toString('utf8');
 
       // Authenticated Network BIG5 Envelope Receiver
@@ -235,9 +239,20 @@ async function main() {
           return;
         }
 
+        let leaseRenewalTimer: NodeJS.Timeout | null = null;
         try {
           const reqData = JSON.parse(rawBody || '{}');
           const { missionId, taskId, action, targetRelPath, fileContent, commandArgs } = reqData;
+          let validatedReasoningTask: ValidatedLocalReasoningTask | null = null;
+          if (action === 'run-local-reasoning') {
+            const validation = validateLocalReasoningTask(reqData);
+            if (!validation.ok) {
+              res.writeHead(validation.status);
+              res.end(JSON.stringify({ ok: false, code: validation.code, error: validation.error }));
+              return;
+            }
+            validatedReasoningTask = validation.value;
+          }
 
           const inbox = listBig5Messages('inbox', agentId, tenant).filter(m => !m.acknowledgedAt);
           for (const msg of inbox) {
@@ -255,12 +270,14 @@ async function main() {
           });
           if (acceptEnv.ok) dispatchBig5Message(acceptEnv.envelope);
 
+          const reasoningTask = action === 'run-local-reasoning';
+          const leaseTtlSeconds = reasoningTask ? 300 : 60;
           const leaseRes = acquireMissionLease({
             taskId,
             missionId,
             tenant,
             holderAgentId: agentId,
-            ttlSeconds: 60
+            ttlSeconds: leaseTtlSeconds
           });
 
           if (!leaseRes.ok) {
@@ -270,7 +287,25 @@ async function main() {
           }
 
           const lease = leaseRes.lease;
-          renewMissionLease(lease.leaseId, lease.fencingToken, 60, { phase: 'EXECUTING', pid: process.pid, incarnationId });
+          renewMissionLease(lease.leaseId, lease.fencingToken, leaseTtlSeconds, { phase: 'EXECUTING', pid: process.pid, incarnationId });
+          const reasoningAbort = reasoningTask ? new AbortController() : null;
+          if (reasoningAbort) {
+            res.on('close', () => {
+              if (!res.writableEnded) reasoningAbort.abort();
+            });
+          }
+          if (reasoningTask && reasoningAbort) {
+            leaseRenewalTimer = setInterval(() => {
+              const renewed = renewMissionLease(
+                lease.leaseId,
+                lease.fencingToken,
+                leaseTtlSeconds,
+                { phase: 'LOCAL_REASONING', pid: process.pid, incarnationId }
+              );
+              if (!renewed.ok) reasoningAbort.abort();
+            }, 20000);
+            leaseRenewalTimer.unref();
+          }
           const progEnv = createSignedBig5Envelope({
             tenant,
             senderId: agentId,
@@ -287,6 +322,7 @@ async function main() {
           let artifactSha256 = '';
           let artifactPath = '';
           let artifactFilename = '';
+          let reasoningMetadata: Record<string, unknown> | null = null;
 
           if (action === 'implement-file' && targetRelPath && typeof fileContent === 'string') {
             const baseResolved = path.resolve(worktreePath);
@@ -308,6 +344,7 @@ async function main() {
               const out = execFileSync('node', commandArgs, {
                 cwd: worktreePath,
                 encoding: 'utf8',
+                env: sanitizeEnvironmentVariables(process.env),
                 timeout: 15000
               });
               outputText = out;
@@ -331,6 +368,7 @@ async function main() {
               const out = execFileSync(process.execPath, args, {
                 cwd: worktreePath,
                 encoding: 'utf8',
+                env: sanitizeEnvironmentVariables(process.env),
                 timeout: 45000
               });
               outputText = out || 'TypeScript type-check (tsc --noEmit) passed with 0 errors.';
@@ -363,6 +401,39 @@ async function main() {
             artifactSha256 = verifiedDigest;
             artifactPath = targetResolved;
             exitCode = hasEvalOrExecDanger ? 1 : 0;
+          } else if (action === 'run-local-reasoning' && reasoningAbort && validatedReasoningTask) {
+            const { prompt: promptText, systemInstruction: systemText, modelId, maxTokens, temperature } = validatedReasoningTask;
+            const adapter = new LocalOllamaAdapter();
+            const providerHealth = await adapter.probeHealth();
+            if (providerHealth.status !== 'operational' || providerHealth.modelsCount < 1) {
+              throw new Error(providerHealth.error || 'This worker has no reachable local Ollama model installed.');
+            }
+            if (modelId && !adapter.listSupportedModels().some(model => model.modelId === modelId)) {
+              throw new Error(`Requested Ollama model '${modelId}' is not installed on this worker.`);
+            }
+            const generation = await adapter.streamText({
+              providerId: 'local-ollama',
+              modelId,
+              prompt: promptText,
+              systemInstruction: systemText,
+              maxTokens,
+              temperature
+            }, () => undefined, reasoningAbort.signal);
+            if (!generation.ok) throw new Error(generation.error || 'Local Ollama reasoning failed.');
+            outputText = generation.text;
+            reasoningMetadata = {
+              providerId: generation.providerId,
+              modelId: generation.modelId,
+              latencyMs: generation.latencyMs,
+              tokensUsed: generation.tokensUsed || { prompt: 0, completion: 0, total: 0 },
+              inferenceMode: 'local-ollama',
+              hostedModelTokensCharged: false
+            };
+            const artifactBytes = Buffer.from(outputText, 'utf8');
+            artifactSha256 = crypto.createHash('sha256').update(artifactBytes).digest('hex');
+            artifactFilename = `${taskId}-local-reasoning.txt`;
+            artifactPath = path.join(SEF_ARTIFACTS_DIR, artifactFilename);
+            fs.writeFileSync(artifactPath, artifactBytes);
           } else {
             outputText = `Executed bounded task ${taskId} on pid=${process.pid} (machine=${machineId}, inc=${incarnationId})`;
             const artifactBytes = Buffer.from(outputText, 'utf8');
@@ -385,13 +456,7 @@ async function main() {
             if (artEnv.ok) dispatchBig5Message(artEnv.envelope);
           }
 
-          updateMissionLeaseState({
-            leaseId: lease.leaseId,
-            fencingToken: lease.fencingToken,
-            action: 'COMPLETE',
-            checkpoint: { phase: 'COMPLETED', artifactSha256, incarnationId },
-            externalOutcome: 'COMMITTED'
-          });
+          if (leaseRenewalTimer) clearInterval(leaseRenewalTimer);
 
           const resEnv = createSignedBig5Envelope({
             tenant,
@@ -409,10 +474,30 @@ async function main() {
               artifactFilename,
               pid: process.pid,
               machineId,
-              incarnationId
+              incarnationId,
+              reasoning: reasoningMetadata,
+              llmTokensUsed: 0
             }
           });
-          if (resEnv.ok) dispatchBig5Message(resEnv.envelope);
+          let resultMessageId: string | null = null;
+          if (resEnv.ok) {
+            const resultDispatch = dispatchBig5Message(resEnv.envelope);
+            if (!resultDispatch.ok) throw new Error(`BIG5 result dispatch failed: ${resultDispatch.code} ${resultDispatch.error}`);
+            resultMessageId = resultDispatch.record.messageId;
+          } else {
+            throw new Error(`BIG5 result signing failed: ${resEnv.code} ${resEnv.error}`);
+          }
+
+          const completedLease = updateMissionLeaseState({
+            leaseId: lease.leaseId,
+            fencingToken: lease.fencingToken,
+            action: 'COMPLETE',
+            checkpoint: { phase: 'COMPLETED', artifactSha256, incarnationId, resultMessageId },
+            externalOutcome: 'COMMITTED'
+          });
+          if (!completedLease.ok) {
+            throw new Error(`BIG5 result was stored, but lease completion failed: ${completedLease.code} ${completedLease.error}`);
+          }
 
           res.writeHead(200);
           res.end(
@@ -430,10 +515,14 @@ async function main() {
               outputText,
               artifactSha256,
               artifactFilename,
-              artifactPath
+              artifactPath,
+              resultMessageId,
+              reasoning: reasoningMetadata,
+              llmTokensUsed: 0
             })
           );
         } catch (err: any) {
+          if (leaseRenewalTimer) clearInterval(leaseRenewalTimer);
           res.writeHead(500);
           res.end(JSON.stringify({ ok: false, error: err.message }));
         }

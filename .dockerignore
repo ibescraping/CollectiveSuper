@@ -1,0 +1,15 @@
+.git
+.data
+node_modules
+dist
+coverage
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.bash_history
+.idea
+.vscode
+__noop__.txt
+temp.txt

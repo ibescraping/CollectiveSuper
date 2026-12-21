@@ -1048,6 +1048,31 @@ function applyMigrations(db: InstanceType<typeof DatabaseSync>) {
       'Evaluation Integrity and Adaptive Benchmarking subsystem: benchmarks, frozen baselines, evaluation runs, negative controls, and adaptive proposals'
     );
   }
+
+  if (currentVersion < 12) {
+    const nowV12 = new Date().toISOString();
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS provider_usage_events (
+        provider TEXT NOT NULL,
+        agent_id TEXT NOT NULL,
+        correlation_id TEXT NOT NULL,
+        outcome TEXT NOT NULL CHECK (outcome IN ('success', 'failure')),
+        prompt_tokens INTEGER NOT NULL DEFAULT 0 CHECK (prompt_tokens >= 0),
+        candidates_tokens INTEGER NOT NULL DEFAULT 0 CHECK (candidates_tokens >= 0),
+        total_tokens INTEGER NOT NULL DEFAULT 0 CHECK (total_tokens >= 0),
+        error_code TEXT,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (provider, agent_id, correlation_id)
+      );
+      CREATE INDEX IF NOT EXISTS idx_provider_usage_events_created
+        ON provider_usage_events(created_at DESC);
+    `);
+    db.prepare('INSERT INTO schema_migrations(version, applied_at, description) VALUES (?, ?, ?)').run(
+      12,
+      nowV12,
+      'Idempotent, append-only provider usage ledger keyed by provider, agent, and correlation ID'
+    );
+  }
 }
 
 function migrateLegacyJsonIfPresent(db: InstanceType<typeof DatabaseSync>) {

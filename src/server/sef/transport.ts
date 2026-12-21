@@ -2,6 +2,8 @@ import crypto from 'crypto';
 import { Big5Envelope, CryptoIdentity } from './types.ts';
 import { getIdentity, sha256Hex } from './big5.ts';
 import { loadPrivateKeyPem } from './persistence.ts';
+import { safeOutboundRequest } from './safeOutboundHttp.ts';
+import { validateSafeOutboundUrl } from './auth.ts';
 
 const MAX_TRANSPORT_CLOCK_SKEW_MS = 120_000;
 
@@ -119,6 +121,53 @@ export function verifyBig5TransportHeaders(params: {
   return { valid: true, sender: identity };
 }
 
+function buildSafePeerUrl(
+  targetBaseUrl: string,
+  routePath: string
+): { ok: true; url: string } | { ok: false; code: string; error: string } {
+  const hasControl = Array.from(routePath || '').some(character => {
+    const code = character.charCodeAt(0);
+    return code < 32 || code === 127;
+  });
+  if (
+    typeof routePath !== 'string' ||
+    !routePath.startsWith('/') ||
+    routePath.startsWith('//') ||
+    routePath.includes(String.fromCharCode(92)) ||
+    routePath.includes('?') ||
+    routePath.includes('#') ||
+    hasControl ||
+    routePath.length > 2048
+  ) {
+    return { ok: false, code: 'INVALID_TRANSPORT_PATH', error: 'Transport route path must be a bounded absolute path without authority, query, or fragment syntax.' };
+  }
+
+  const checked = validateSafeOutboundUrl(targetBaseUrl);
+  if (!checked.ok) return { ok: false, code: 'UNSAFE_TRANSPORT_TARGET', error: checked.error };
+  if (checked.url.search || checked.url.hash) {
+    return { ok: false, code: 'INVALID_TRANSPORT_BASE_URL', error: 'Transport base URL cannot contain a query or fragment.' };
+  }
+
+  let basePath = checked.url.pathname;
+  while (basePath.endsWith('/')) basePath = basePath.slice(0, -1);
+  const combined = checked.url.origin + basePath + routePath;
+  const finalCheck = validateSafeOutboundUrl(combined);
+  if (!finalCheck.ok || finalCheck.url.origin !== checked.url.origin) {
+    return { ok: false, code: 'UNSAFE_TRANSPORT_TARGET', error: finalCheck.ok ? 'Transport route changed the target origin.' : finalCheck.error };
+  }
+  return { ok: true, url: finalCheck.url.toString() };
+}
+
+function parseTransportJson(bytes: Buffer): any {
+  const text = bytes.toString('utf8');
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { raw: text.slice(0, 2048) };
+  }
+}
+
 /**
  * Send an authenticated signed BIG5 envelope over HTTP network transport to a remote runtime.
  */
@@ -130,6 +179,9 @@ export async function deliverSignedEnvelopeOverNetwork(params: {
   timeoutMs?: number;
 }): Promise<{ ok: true; status: number; response: any } | { ok: false; code: string; error: string }> {
   const routePath = params.routePath || '/big5/deliver';
+  const target = buildSafePeerUrl(params.targetBaseUrl, routePath);
+  if (!target.ok) return target;
+
   const rawBody = JSON.stringify({ envelope: params.envelope });
   const hdrs = createBig5TransportHeaders({
     senderId: params.senderId,
@@ -139,39 +191,27 @@ export async function deliverSignedEnvelopeOverNetwork(params: {
   });
   if (!hdrs.ok) return hdrs;
 
-  const targetUrl = `${params.targetBaseUrl.replace(/\/+$/, '')}${routePath}`;
-  try {
-    const res = await fetch(targetUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...hdrs.headers
-      },
-      body: rawBody,
-      signal: AbortSignal.timeout(params.timeoutMs || 5000)
-    });
-    const text = await res.text();
-    let parsed: any = {};
-    try {
-      parsed = JSON.parse(text);
-    } catch {
-      parsed = { raw: text };
-    }
-    if (!res.ok) {
-      return {
-        ok: false,
-        code: parsed?.code || `HTTP_${res.status}`,
-        error: parsed?.error || `Transport endpoint returned HTTP ${res.status}`
-      };
-    }
-    return { ok: true, status: res.status, response: parsed };
-  } catch (err: any) {
+  const result = await safeOutboundRequest(target.url, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      ...hdrs.headers
+    },
+    body: rawBody,
+    timeoutMs: params.timeoutMs || 5000,
+    maxResponseBytes: 1024 * 1024
+  });
+  if (!result.ok) return result;
+
+  const parsed = parseTransportJson(result.response.body);
+  if (result.response.status < 200 || result.response.status >= 300) {
     return {
       ok: false,
-      code: 'TRANSPORT_UNREACHABLE',
-      error: `Failed to reach peer BIG5 runtime at ${targetUrl}: ${err.message}`
+      code: parsed?.code || `HTTP_${result.response.status}`,
+      error: parsed?.error || `Transport endpoint returned HTTP ${result.response.status}`
     };
   }
+  return { ok: true, status: result.response.status, response: parsed };
 }
 
 /**
@@ -183,7 +223,17 @@ export async function fetchVerifiedArtifactOverNetwork(params: {
   expectedSha256: string;
   requesterId: string;
 }): Promise<{ ok: true; bytes: Buffer; sha256: string } | { ok: false; code: string; error: string }> {
+  if (typeof params.artifactPath !== 'string' || !params.artifactPath.trim() || params.artifactPath.length > 1024) {
+    return { ok: false, code: 'INVALID_ARTIFACT_PATH', error: 'A bounded artifact path is required.' };
+  }
+  if (!/^[a-f0-9]{64}$/i.test(params.expectedSha256)) {
+    return { ok: false, code: 'INVALID_ARTIFACT_DIGEST', error: 'Expected SHA-256 must be exactly 64 hexadecimal characters.' };
+  }
+
   const routePath = `/artifacts/${encodeURIComponent(params.artifactPath)}`;
+  const target = buildSafePeerUrl(params.targetBaseUrl, routePath);
+  if (!target.ok) return target;
+
   const hdrs = createBig5TransportHeaders({
     senderId: params.requesterId,
     method: 'GET',
@@ -192,28 +242,29 @@ export async function fetchVerifiedArtifactOverNetwork(params: {
   });
   if (!hdrs.ok) return hdrs;
 
-  const url = `${params.targetBaseUrl.replace(/\/+$/, '')}${routePath}`;
-  try {
-    const res = await fetch(url, {
-      method: 'GET',
-      headers: { ...hdrs.headers },
-      signal: AbortSignal.timeout(5000)
-    });
-    if (!res.ok) {
-      return { ok: false, code: `HTTP_${res.status}`, error: `Artifact fetch returned HTTP ${res.status}` };
-    }
-    const arrayBuf = await res.arrayBuffer();
-    const bytes = Buffer.from(arrayBuf);
-    const actualSha256 = sha256Hex(bytes);
-    if (actualSha256 !== params.expectedSha256) {
-      return {
-        ok: false,
-        code: 'ARTIFACT_HASH_MISMATCH',
-        error: `Artifact integrity mismatch: expected ${params.expectedSha256}, got ${actualSha256}`
-      };
-    }
-    return { ok: true, bytes, sha256: actualSha256 };
-  } catch (err: any) {
-    return { ok: false, code: 'ARTIFACT_FETCH_ERROR', error: err.message };
+  const result = await safeOutboundRequest(target.url, {
+    method: 'GET',
+    headers: { ...hdrs.headers },
+    timeoutMs: 5000,
+    maxResponseBytes: 50 * 1024 * 1024
+  });
+  if (!result.ok) return result;
+  if (result.response.status < 200 || result.response.status >= 300) {
+    return {
+      ok: false,
+      code: `HTTP_${result.response.status}`,
+      error: `Artifact fetch returned HTTP ${result.response.status}`
+    };
   }
+
+  const bytes = result.response.body;
+  const actualSha256 = sha256Hex(bytes);
+  if (actualSha256.toLowerCase() !== params.expectedSha256.toLowerCase()) {
+    return {
+      ok: false,
+      code: 'ARTIFACT_HASH_MISMATCH',
+      error: `Artifact integrity mismatch: expected ${params.expectedSha256}, got ${actualSha256}`
+    };
+  }
+  return { ok: true, bytes, sha256: actualSha256 };
 }

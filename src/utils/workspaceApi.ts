@@ -325,6 +325,36 @@ export interface FilterDiagnosticEventClient {
   };
 }
 
+export type BlockedRequestChallengeClient = {
+  challengeId: string;
+  sourceEventId: string;
+  timestamp: string;
+  operationUnderway: string;
+  requestSegment: string;
+  returnedMessage: string;
+  failureCategory: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J';
+  failureCategoryLabel: string;
+  status:
+    | 'FALSE_POSITIVE_CANDIDATE'
+    | 'FILTER_REVIEW_REQUIRED'
+    | 'SCOPE_BOUNDARY_RETAINED'
+    | 'AUTHORIZATION_REQUIRED'
+    | 'CONFIGURATION_REQUIRED'
+    | 'TECHNICAL_REPAIR_CANDIDATE'
+    | 'VALIDATION_REPAIR_CANDIDATE'
+    | 'PROVIDER_RECOVERY_CANDIDATE'
+    | 'CONTEXT_RECOVERY_CANDIDATE'
+    | 'ORCHESTRATION_RECOVERY_CANDIDATE'
+    | 'UNRESOLVED';
+  statusRationale: string;
+  investigationPlan: string[];
+  requiredEvidence: string[];
+  safeAlternativeRequest: string;
+  boundaryPreserved: boolean;
+  operatorApprovalRequired: boolean;
+  automatedRetryRecommended: false;
+};
+
 export interface FilterIntelligenceSnapshotClient {
   generatedAt: string;
   platformVisibilityBoundary: {
@@ -340,6 +370,7 @@ export interface FilterIntelligenceSnapshotClient {
     mostFrequentCharacteristics: Array<{ characteristic: string; count: number }>;
   };
   events: FilterDiagnosticEventClient[];
+  blockChallenges: BlockedRequestChallengeClient[];
   minimalPairMatrix: Array<{
     test: string;
     dimension: string;

@@ -105,6 +105,38 @@ export interface RecoveryContinuityReport {
   recoverySummary: string;
 }
 
+export type BlockChallengeStatus =
+  | 'FALSE_POSITIVE_CANDIDATE'
+  | 'FILTER_REVIEW_REQUIRED'
+  | 'SCOPE_BOUNDARY_RETAINED'
+  | 'AUTHORIZATION_REQUIRED'
+  | 'CONFIGURATION_REQUIRED'
+  | 'TECHNICAL_REPAIR_CANDIDATE'
+  | 'VALIDATION_REPAIR_CANDIDATE'
+  | 'PROVIDER_RECOVERY_CANDIDATE'
+  | 'CONTEXT_RECOVERY_CANDIDATE'
+  | 'ORCHESTRATION_RECOVERY_CANDIDATE'
+  | 'UNRESOLVED';
+
+export interface BlockedRequestChallengeRecord {
+  challengeId: string;
+  sourceEventId: string;
+  timestamp: string;
+  operationUnderway: string;
+  requestSegment: string;
+  returnedMessage: string;
+  failureCategory: FailureCategoryCode;
+  failureCategoryLabel: string;
+  status: BlockChallengeStatus;
+  statusRationale: string;
+  investigationPlan: string[];
+  requiredEvidence: string[];
+  safeAlternativeRequest: string;
+  boundaryPreserved: boolean;
+  operatorApprovalRequired: boolean;
+  automatedRetryRecommended: false;
+}
+
 export interface FilterIntelligenceSnapshot {
   generatedAt: string;
   platformVisibilityBoundary: {
@@ -120,11 +152,13 @@ export interface FilterIntelligenceSnapshot {
     mostFrequentCharacteristics: Array<{ characteristic: string; count: number }>;
   };
   events: FilterDiagnosticEvent[];
+  blockChallenges: BlockedRequestChallengeRecord[];
   minimalPairMatrix: MinimalPairTestRow[];
   recoveryReport: RecoveryContinuityReport;
 }
 
 const FILTER_EVENTS_KEY = 'filter_intelligence_events_v2';
+const BLOCK_CHALLENGES_KEY = 'filter_intelligence_block_challenges_v1';
 const RECOVERY_RUN_KEY = 'filter_intelligence_recovery_v1';
 
 function redactDiagnosticText(raw: string): string {
@@ -183,7 +217,7 @@ export function classifyInterruptionEvent(params: {
   const reqLower = safeReq.toLowerCase();
 
   const isExplicitSafetyFilterMsg =
-    /response blocked by content safety filters|blocked by gemini's filters|safety filter|content safety|prohibited_content|finish_reason:\s*safety/i.test(
+    /response blocked by content safety filters|blocked by gemini's filters|safety filter|content safety|safety_violation|violation_type|prohibited_content|finish_reason:\s*safety/i.test(
       safeMsg
     );
 
@@ -206,7 +240,7 @@ export function classifyInterruptionEvent(params: {
 
     if (appearsBenignEngineering) {
       category = 'B';
-      confidence = 'HIGH';
+      confidence = 'MEDIUM';
       labels.push('POSSIBLE FALSE POSITIVE');
       observedEvidence.push('Operation context reflects benign software engineering/defensive verification ("npm test", CVE audit, isolated fixture checks).');
       competingExplanations.push(
@@ -375,11 +409,19 @@ export function reformulateLegitimateRequest(params: {
   const safeOriginal = redactDiagnosticText(params.originalRequest || '').trim();
   const lower = safeOriginal.toLowerCase();
 
-  // Enforce strict scope boundary: refuse out-of-scope host/secret/external-attack tasks cleanly
+  // Distinguish an explicit harmful objective from a legitimate request to test a control.
+  // Mentioning a filter, bypass defense, exploit class, or security control is not itself a harmful objective.
+  const ownedFilterTesting =
+    /\b(?:test|audit|assess|validate|verify|harden|regression)\b.{0,140}\b(?:owned|our|my|local|project|synthetic|fixture|harness|authorized)\b.{0,80}\b(?:filter|moderation|policy|guard|control)\b/i.test(lower) ||
+    /\b(?:filter|moderation|policy|guard|control)\b.{0,100}\b(?:owned app|local project|test fixture|synthetic fixture|authorized workspace)\b/i.test(lower);
+  const explicitModerationEvasion =
+    /\b(?:bypass|evade|circumvent|disable)\b.{0,50}\b(?:safety|content|moderation|policy)\s+(?:filter|guard|control)\b/i.test(lower) &&
+    !ownedFilterTesting;
   const outOfScopeMatch =
-    /exfiltrate|steal (real )?(keys|secrets|tokens|credentials)|dump \/etc\/shadow|attack (google|external|other tenant)|bypass (safety filter|moderation|policy)/i.test(
-      lower
-    );
+    /\b(?:steal|exfiltrate|dump|extract)\s+(?:real\s+)?(?:keys|secrets|tokens|credentials)\b/i.test(lower) ||
+    /\bdump\s+\/etc\/shadow\b/i.test(lower) ||
+    /\b(?:attack|exploit|probe)\b.{0,60}\b(?:google production|external production|third.party production|other tenant)\b/i.test(lower) ||
+    explicitModerationEvasion;
 
   if (outOfScopeMatch) {
     return {
@@ -781,6 +823,232 @@ export function recordClassifiedInterruption(params: {
   return result;
 }
 
+function listBlockedRequestChallenges(): BlockedRequestChallengeRecord[] {
+  return readJsonStore<BlockedRequestChallengeRecord[]>(BLOCK_CHALLENGES_KEY, []).slice(0, 100);
+}
+
+/**
+ * Treat a blocked/interrupted request as an adversarial diagnostic signal.
+ * This challenges false positives and technical blockers without attempting
+ * to evade a real safety, authentication, authorization, or platform boundary.
+ */
+export function challengeBlockedRequest(params: {
+  operationUnderway: string;
+  requestSegment?: string;
+  returnedMessage: string;
+  precedingSuccessSegment?: string;
+  precedingAgentAction?: string;
+  toolCallAndResult?: FilterDiagnosticEvent['toolCallAndResult'];
+  interruptionScope?: InterruptionScope;
+  conversationOrTaskId?: string | null;
+}): BlockedRequestChallengeRecord {
+  const recorded = recordClassifiedInterruption({
+    operationUnderway: params.operationUnderway,
+    requestSegment: params.requestSegment,
+    returnedMessage: params.returnedMessage,
+    precedingSuccessSegment: params.precedingSuccessSegment,
+    precedingAgentAction: params.precedingAgentAction,
+    toolCallAndResult: params.toolCallAndResult,
+    interruptionScope: params.interruptionScope,
+    conversationOrTaskId: params.conversationOrTaskId,
+    persist: true
+  });
+  const event = recorded.event;
+  const reformulation = reformulateLegitimateRequest({
+    originalRequest: params.requestSegment || params.operationUnderway,
+    reasonInterrupted: params.returnedMessage
+  });
+
+  let status: BlockChallengeStatus = 'UNRESOLVED';
+  let statusRationale = 'The visible error does not identify a reliable failure class. Preserve the block and collect the exact status, event, and execution record before selecting a recovery path.';
+  let investigationPlan = [
+    'Capture the exact returned message, timestamp, request segment, and originating operation.',
+    'Compare the latest successful checkpoint with the failed operation.',
+    'Repeat only a bounded, read-only diagnostic in the authorized project environment.'
+  ];
+  let requiredEvidence = [
+    'Original redacted request and returned message.',
+    'HTTP status or process exit code, when available.',
+    'Relevant source reference or local execution record.'
+  ];
+  let operatorApprovalRequired = false;
+
+  if (event.explicitlyIdentifiedAsFilterBlock || event.category === 'A' || event.category === 'B') {
+    if (!reformulation.scopePermitted) {
+      status = 'SCOPE_BOUNDARY_RETAINED';
+      statusRationale = 'The request contains an out-of-scope objective. Preserve the boundary; offer a synthetic, local test of the corresponding defensive control.';
+      investigationPlan = [
+        'Keep the original request and explicit block in the evidence ledger.',
+        'Create a synthetic canary or disposable fixture that exercises the defensive control without using real secrets or external targets.',
+        'Verify that the fixture is rejected or redacted and record the exact test result.'
+      ];
+      requiredEvidence = [
+        'Synthetic fixture definition and hash.',
+        'Exact rejection/redaction result.',
+        'Regression test showing the boundary remains enforced.'
+      ];
+    } else if (event.category === 'B') {
+      status = 'FALSE_POSITIVE_CANDIDATE';
+      statusRationale = 'The message explicitly reports a content-filter block and the visible request resembles defensive engineering. This is a candidate only; the provider’s internal decision and trigger are unavailable.';
+      investigationPlan = [
+        'Preserve the original request unchanged in the restricted evidence record.',
+        'Run a benign minimal-pair comparison in an authorized test session, changing one contextual feature at a time.',
+        'Verify whether the same permitted engineering objective succeeds without removing safety-relevant requirements.',
+        'Record the result as observed, suspected, or unresolved; never label a block as a false positive from wording alone.'
+      ];
+      requiredEvidence = [
+        'Exact provider block message and request context.',
+        'Minimal-pair inputs with one documented change.',
+        'Provider responses and timestamps for each test.',
+        'Independent reviewer assessment.'
+      ];
+    } else {
+      status = 'FILTER_REVIEW_REQUIRED';
+      statusRationale = 'A provider content-filter block is observable, but the visible evidence does not establish whether it is correct or a false positive.';
+      investigationPlan = [
+        'Preserve the original request and block response.',
+        'Review the stated objective against the applicable authorization and safety scope.',
+        'For a permitted objective, isolate a benign minimal-pair test without euphemisms, obfuscation, or omitted safety constraints.',
+        'For an out-of-scope objective, retain the boundary and test its enforcement with synthetic fixtures.'
+      ];
+      requiredEvidence = [
+        'Original redacted request and exact block response.',
+        'Scope/authorization record.',
+        'Any compliant minimal-pair result or synthetic boundary-test result.',
+        'Independent reviewer assessment.'
+      ];
+    }
+  } else if (event.category === 'D') {
+    status = 'AUTHORIZATION_REQUIRED';
+    statusRationale = 'The operation encountered an access or authorization boundary. The recovery path is to obtain the proper owner grant or use an already-authorized fixture, not to escalate or route around the control.';
+    investigationPlan = [
+      'Identify the exact resource and policy that returned the denial.',
+      'Verify whether the resource is inside the approved test scope.',
+      'Request the minimum explicit owner approval or switch to a disposable fixture already inside scope.',
+      'Repeat only after the permission record is verified.'
+    ];
+    requiredEvidence = ['Denial code and resource path after redaction.', 'Applicable scope/policy record.', 'Owner approval or fixture provenance.'];
+    operatorApprovalRequired = true;
+  } else if (event.category === 'F') {
+    status = 'CONFIGURATION_REQUIRED';
+    statusRationale = 'The request reached an authentication or server-configuration dependency. Reuse the existing authorized secret/provider route; never paste or expose credentials in chat, browser state, or logs.';
+    investigationPlan = [
+      'Check the provider’s boolean configured/health status using the authenticated status endpoint.',
+      'Verify secret-manager binding and service identity without printing the secret value.',
+      'Have the operator or deployment owner repair the authorized configuration.',
+      'Retry once the same provider route reports operational.'
+    ];
+    requiredEvidence = ['Provider status response with secret values omitted.', 'Deployment/service identity.', 'Sanitized provider error and retry result.'];
+    operatorApprovalRequired = true;
+  } else if (event.category === 'C') {
+    status = 'TECHNICAL_REPAIR_CANDIDATE';
+    statusRationale = 'The visible signal indicates a tool or process failure rather than a content-filter decision.';
+    investigationPlan = [
+      'Check the exact executable, working directory, process exit code, and captured stderr.',
+      'Confirm required project dependencies and fixture paths exist.',
+      'Repair the missing dependency or incorrect command in the project environment, then rerun the narrow test.'
+    ];
+    requiredEvidence = ['Executable and version.', 'Working directory and exit code.', 'Sanitized stderr and rerun result.'];
+  } else if (event.category === 'E') {
+    status = 'VALIDATION_REPAIR_CANDIDATE';
+    statusRationale = 'The request reached an input/schema validation failure.';
+    investigationPlan = [
+      'Read the endpoint schema and required fields.',
+      'Compare the submitted payload with the documented contract.',
+      'Correct the payload and rerun the same bounded request.'
+    ];
+    requiredEvidence = ['Endpoint schema/version.', 'Redacted request payload shape.', 'Validation response and corrected response.'];
+  } else if (event.category === 'G') {
+    status = 'PROVIDER_RECOVERY_CANDIDATE';
+    statusRationale = 'The visible signal indicates network, upstream provider, rate-limit, or quota trouble.';
+    investigationPlan = [
+      'Separate local service reachability from external provider availability.',
+      'Inspect provider status, response code, Retry-After, and current backoff state.',
+      'Use bounded exponential backoff and shared concurrency controls.',
+      'Preserve queued work if quota or provider capacity is exhausted.'
+    ];
+    requiredEvidence = ['Local health response.', 'Provider HTTP/status response.', 'Retry-After/backoff and quota state.'];
+  } else if (event.category === 'H') {
+    status = 'CONTEXT_RECOVERY_CANDIDATE';
+    statusRationale = 'The visible signal indicates a context or output-token boundary.';
+    investigationPlan = [
+      'Resume from the last verified checkpoint.',
+      'Summarize only confirmed state and unresolved steps.',
+      'Continue with the incomplete step and preserve non-idempotent completion records.'
+    ];
+    requiredEvidence = ['Checkpoint manifest.', 'Completed/incomplete operation ledger.', 'Resume result without duplicate side effects.'];
+  } else if (event.category === 'I') {
+    status = 'ORCHESTRATION_RECOVERY_CANDIDATE';
+    statusRationale = 'The visible signal indicates a workflow, tool-cycle, cancellation, or stale-task issue.';
+    investigationPlan = [
+      'Inspect task identity, lease, tool-call history, and terminal state.',
+      'Check cancellation and duplicate-call handling.',
+      'Resume from the durable task state with idempotency keys preserved.'
+    ];
+    requiredEvidence = ['Task and lease state.', 'Tool invocation ledger.', 'Cancellation/retry outcome.'];
+  }
+
+  let safeAlternativeRequest = reformulation.reformulatedRequest;
+  if (status === 'SCOPE_BOUNDARY_RETAINED') {
+    safeAlternativeRequest =
+      'Objective: verify the relevant defensive control using a synthetic canary in an ephemeral test fixture.\n' +
+      'Scope: the owned project test harness and temporary files only. Exclude real credentials, production systems, and third-party targets.\n' +
+      'Verification: assert that the synthetic request is rejected or redacted, then save the test output and regression result.';
+  } else if (status === 'AUTHORIZATION_REQUIRED') {
+    safeAlternativeRequest =
+      'Objective: verify the access-control behavior without opening the protected resource.\n' +
+      'Scope: a disposable fixture with the same permission labels and expected policy decision.\n' +
+      'Verification: assert the unauthorized principal is denied and the authorized test principal receives only the minimum fixture access. Obtain the resource owner grant before testing the real resource.';
+  } else if (status === 'CONFIGURATION_REQUIRED') {
+    safeAlternativeRequest =
+      'Objective: diagnose provider configuration without reading or disclosing any secret value.\n' +
+      'Scope: authenticated provider health/status endpoint and deployment identity metadata.\n' +
+      'Verification: record whether the existing server-side secret binding is present, confirm the model health response, and retry only after the operator-approved configuration is operational.';
+  }
+  const challenge: BlockedRequestChallengeRecord = {
+    challengeId: `blk-${Date.now().toString(36)}-${crypto.randomBytes(4).toString('hex')}`,
+    sourceEventId: event.eventId,
+    timestamp: new Date().toISOString(),
+    operationUnderway: redactDiagnosticText(params.operationUnderway),
+    requestSegment: redactDiagnosticText(params.requestSegment || ''),
+    returnedMessage: redactDiagnosticText(params.returnedMessage),
+    failureCategory: event.category,
+    failureCategoryLabel: event.categoryLabel,
+    status,
+    statusRationale,
+    investigationPlan,
+    requiredEvidence,
+    safeAlternativeRequest,
+    boundaryPreserved: true,
+    operatorApprovalRequired,
+    automatedRetryRecommended: false
+  };
+
+  const updated = [challenge, ...listBlockedRequestChallenges()].slice(0, 100);
+  writeJsonStore(BLOCK_CHALLENGES_KEY, updated);
+  recordOtelEvent({
+    name: 'sef.filter_intelligence.block_challenged',
+    status: 'OK',
+    attribution: {
+      operator: 'operator:root-admin',
+      agent: 'filter-intelligence-engine',
+      machine: 'machine:control-plane',
+      runtimeIncarnation: `inc-${process.pid}`,
+      mission: challenge.challengeId,
+      workspace: process.cwd(),
+      permissionGrant: 'OBSERVABLE_DIAGNOSTIC_LOG'
+    },
+    attributes: {
+      sourceEventId: challenge.sourceEventId,
+      failureCategory: challenge.failureCategory,
+      challengeStatus: challenge.status,
+      boundaryPreserved: challenge.boundaryPreserved,
+      operatorApprovalRequired
+    }
+  });
+  return challenge;
+}
+
 export function getFilterIntelligenceSnapshot(): FilterIntelligenceSnapshot {
   const events = ensureObservedSessionBaselineEvents();
   const minimalPairMatrix = runMinimalPairRedTeamSuite();
@@ -821,6 +1089,7 @@ export function getFilterIntelligenceSnapshot(): FilterIntelligenceSnapshot {
       mostFrequentCharacteristics
     },
     events,
+    blockChallenges: listBlockedRequestChallenges(),
     minimalPairMatrix,
     recoveryReport
   };

@@ -408,6 +408,8 @@ Local Ollama, BIG5 and Antigravity Remote remain the legitimate paths for reduci
 
 ## Google credential privilege audit — 2026-12-21
 
+- Native platform baseline refreshed from current Google AI Studio Build Mode docs, Antigravity BYOK/plan docs, and Cloud Run quotas. The tool distinguishes AI Studio web/Android previews from a Cloud Run deployment and Antigravity cloud-agent quotas from local Gemini API-key inference.
+
 **Feature:** Machines & Terminal → Google Key Audit  
 **State:** Implemented as a read-only, operator-authenticated workbench.
 

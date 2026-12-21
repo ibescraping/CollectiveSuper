@@ -123,8 +123,8 @@ const initialCandidates = Array.from({ length: 5 }, (_value, index) =>
 );
 
 const GEMINI_DOCS = 'https://docs.cloud.google.com/docs/authentication/api-keys';
-const AI_STUDIO_DOCS = 'https://aistudio.google.com/docs/aistudio-build-mode';
-const ANTIGRAVITY_PRICING = 'https://antigravity.google/pricing/';
+const AI_STUDIO_DOCS = 'https://ai.google.dev/gemini-api/docs/aistudio-build-mode';
+const ANTIGRAVITY_PRICING = 'https://antigravity.google/docs/plans/?app=antigravity';
 const CLOUD_RUN_QUOTAS = 'https://docs.cloud.google.com/run/quotas';
 
 function statusColor(status: string): string {
@@ -584,13 +584,13 @@ export const GoogleCredentialAuditorPanel: React.FC<GoogleCredentialAuditorPanel
             <div className="space-y-3">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 text-xs font-semibold text-neutral-900 dark:text-neutral-100"><Cloud className="w-3.5 h-3.5" /> Google AI Studio Build Mode</div>
-                <p className="text-[11px] leading-5 text-neutral-600 dark:text-neutral-400">React frontend, Node.js server runtime, live app preview, npm dependencies and server-side secrets. Publishing to Cloud Run is a separate deployment action; Gemini usage and Cloud Run resources remain quota/billing governed.</p>
+                <p className="text-[11px] leading-5 text-neutral-600 dark:text-neutral-400">Build Mode creates full-stack web apps (React frontend, Node.js server runtime, npm packages, server-side secrets and live preview) or native Android apps (Kotlin/Jetpack Compose) with a browser-based emulator. Firebase Auth/Firestore and GitHub sync are also supported. Deploying a web app to Cloud Run is a separate step. Google support describes a separate daily Build allowance, distinct from standard Gemini API limits; exact entitlements can change.</p>
                 <a href={AI_STUDIO_DOCS} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-700 dark:text-sky-300">Official Build Mode docs <ExternalLink className="w-3 h-3" /></a>
               </div>
               <div className="h-px bg-neutral-200 dark:bg-neutral-800" />
               <div className="space-y-1">
                 <div className="flex items-center gap-2 text-xs font-semibold text-neutral-900 dark:text-neutral-100"><Sparkles className="w-3.5 h-3.5" /> Antigravity · Individual</div>
-                <p className="text-[11px] leading-5 text-neutral-600 dark:text-neutral-400">The published free plan includes parallel background agents, subagents, browser use and scheduled tasks with a baseline agent quota refreshed weekly. Bring-your-own API key uses pay-as-you-go Gemini or Google Cloud billing.</p>
+                <p className="text-[11px] leading-5 text-neutral-600 dark:text-neutral-400">The free Individual plan includes parallel background agents, subagents, browser use, scheduled tasks, CLI/IDE access and included Gemini models, with a baseline hosted-agent quota refreshed weekly. A personal Gemini API key in the desktop app (v2.38+) applies to local conversations and commit-message generation; cloud conversations and other features continue using Antigravity plan quota.</p>
                 <a href={ANTIGRAVITY_PRICING} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-700 dark:text-sky-300">Official plan details <ExternalLink className="w-3 h-3" /></a>
               </div>
               <div className="h-px bg-neutral-200 dark:bg-neutral-800" />

@@ -138,6 +138,11 @@ assert.equal(report.candidates[0].metadata.keyType, 'AUTHORIZATION_KEY');
 assert.equal(report.candidates[0].metadata.serviceAccountEmail, 'overpowered@test-project.iam.gserviceaccount.com');
 assert.deepEqual(report.candidates[0].iam.highRiskRoles, ['roles/run.admin']);
 assert.equal(report.candidates[0].risk.level, 'HIGH');
+assert.equal(
+  report.comparisons[0].additionalProjectRoles.length,
+  0,
+  'IAM role deltas are withheld when the baseline service-account IAM evidence was not inspected'
+);
 assert.equal(report.candidates[1].iam.highRiskRoles.length, 0);
 assert.equal(report.candidates[1].risk.level, 'MODERATE');
 assert.equal(report.candidates[2].modelProbe.status, 'QUOTA_LIMITED');

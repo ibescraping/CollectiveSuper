@@ -656,7 +656,7 @@ function inspectMetadata(
   const roles = extractDirectProjectRoles(cached.policy, serviceAccountEmail);
   const highRiskRoles = Array.from(new Set(
     roles.map(row => row.role).filter(role =>
-      HIGH_RISK_ROLES.has(role) || role.includes('/roles/')
+      HIGH_RISK_ROLES.has(role)
     )
   ));
 
@@ -695,9 +695,16 @@ function compareRecords(
     const missingModels = baselineAvailable && candidateAvailable
       ? Array.from(baselineNames).filter(name => !candidateNames.has(name)).sort()
       : [];
-    const additionalProjectRoles = Array.from(new Set(candidate.iam.projectRoles.map(row => row.role)))
-      .filter(role => !baselineRoles.has(role))
-      .sort();
+    const baselineIamInspected = Boolean(
+      baseline &&
+      baseline.metadata.status === 'INSPECTED' &&
+      baseline.iam.status === 'INSPECTED'
+    );
+    const additionalProjectRoles = baselineIamInspected
+      ? Array.from(new Set(candidate.iam.projectRoles.map(row => row.role)))
+        .filter(role => !baselineRoles.has(role))
+        .sort()
+      : [];
 
     return {
       label: candidate.label,

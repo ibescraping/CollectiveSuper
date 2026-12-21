@@ -48,8 +48,8 @@ Cloud Run create/deploy privileges are IAM permissions normally evaluated for an
 
 | Surface | Documented native capability | Entitlement boundary |
 |---|---|---|
-| AI Studio Build Mode | React web frontend, Node.js server runtime, npm dependencies, server-side Gemini secrets and live preview; native Android app projects can use Kotlin/Jetpack Compose and browser-based emulator previews. | Preview is an application development runtime, not an unlimited container-launch permission. Publishing/deploying to Cloud Run is separate and is subject to service quotas, region capacity and billing. |
-| Antigravity Individual | Free individual plan includes the app, CLI, IDE extensions and Python SDK; parallel background agents, subagents, browser use and scheduled tasks. | Baseline agent quota refreshes weekly. Pro/Ultra plans advertise higher quotas. Bring-your-own API keys use pay-as-you-go Gemini or Google Cloud billing. |
+| AI Studio Build Mode | Full-stack web apps with React, Node.js runtime, npm packages, server-side secrets and live preview; native Android apps with Kotlin/Jetpack Compose and browser-based emulator preview. Firebase Auth/Firestore and GitHub sync are supported. | Web-app deployment to Cloud Run is a separate step and subject to Cloud Run quotas. Google support describes a daily Build allowance separate from standard Gemini API limits; exact entitlements can change. Android emulator preview is a development environment, not a Cloud Run resource entitlement. |
+| Antigravity Individual | Free plan includes parallel background agents, subagents, browser use, scheduled tasks, app/CLI/IDE and included Gemini models. | Individual hosted-agent quota refreshes weekly. Personal Gemini API key in desktop app v2.38+ covers local conversations and commit-message generation only; cloud conversations and other features continue to use Antigravity plan quota. |
 | Cloud Run | Services, jobs and container instances are provisioned through Cloud Run and its project/region resource APIs. | Resource and capacity quotas apply; quota increases require Google's supported process. API-key catalogue access does not create unlimited container capacity. |
 
 ## Interpreting extra privileges
@@ -79,9 +79,11 @@ The UI accepts a project ID and API key resource ID for each credential. The API
 ## Official references
 
 - https://docs.cloud.google.com/docs/authentication/api-keys
+- https://discuss.ai.google.dev/t/ai-studio-build-quota-issue-is-blocking-an-active-platform-development-project/183399
 - https://docs.cloud.google.com/docs/authentication/api-keys-best-practices
 - https://docs.cloud.google.com/api-keys/docs/reference/rest/v2/projects.locations.keys
 - https://docs.cloud.google.com/sdk/gcloud/reference/services/api-keys/describe
 - https://ai.google.dev/gemini-api/docs/aistudio-build-mode
-- https://antigravity.google/pricing/
+- https://antigravity.google/docs/plans/?app=antigravity
+- https://antigravity.google/docs/models/?app=antigravity
 - https://docs.cloud.google.com/run/quotas

@@ -540,7 +540,8 @@ function classifyIpv4(octets: [number, number, number, number]): 'metadata' | 'l
     (a === 192 && b === 168) ||
     (a === 100 && b >= 64 && b <= 127) ||
     (a === 198 && (b === 18 || b === 19)) ||
-    (a === 192 && b === 0 && octets[2] === 2) ||
+    (a === 192 && b === 0) ||
+    (a === 192 && b === 88 && octets[2] === 99) ||
     (a === 198 && b === 51 && octets[2] === 100) ||
     (a === 203 && b === 0 && octets[2] === 113) ||
     a >= 224
@@ -613,12 +614,13 @@ function classifyIpv6(ip: string): 'metadata' | 'loopback' | 'private' | 'public
     return classifyIpv4(v4);
   }
 
-  // Link-local unicast fe80::/10 (fe80..febf)
-  if ((words[0] & 0xffc0) === 0xfe80) return 'metadata';
-  // Unique local addresses fc00::/7 (includes fd00:ec2::254 AWS IPv6 IMDS)
-  if ((words[0] & 0xfe00) === 0xfc00) return 'private';
-  // Multicast ff00::/8
-  if ((words[0] & 0xff00) === 0xff00) return 'private';
+  // Only global-unicast 2000::/3 addresses are accepted for external requests.
+  if ((words[0] & 0xe000) !== 0x2000) return 'private';
+  // IANA special-purpose / transition / documentation ranges.
+  if (words[0] === 0x2001 && words[1] <= 0x01ff) return 'private'; // 2001::/23
+  if (words[0] === 0x2001 && words[1] === 0x0db8) return 'private'; // 2001:db8::/32
+  if (words[0] === 0x2002) return 'private'; // 6to4 transition
+  if (words[0] === 0x3fff && (words[1] & 0xf000) === 0) return 'private'; // 3fff::/20
 
   return 'public';
 }
@@ -631,6 +633,11 @@ export function validateSafeOutboundUrl(
   rawUrl: string,
   options?: { allowLoopbackInDev?: boolean }
 ): { ok: true; url: URL } | { ok: false; error: string } {
+  if (typeof rawUrl !== 'string' || rawUrl.length === 0 || rawUrl.length > 8192 ||
+      /[\\\\\u0000-\u001f\u007f]/.test(rawUrl)) {
+    return { ok: false, error: 'Outbound URL is empty, oversized, or contains prohibited control characters.' };
+  }
+
   let parsed: URL;
   try {
     parsed = new URL(rawUrl);
@@ -693,9 +700,10 @@ export function validateSafeOutboundUrl(
     return { ok: true, url: parsed };
   }
 
+  const allowLoopbackInDev = options?.allowLoopbackInDev === true && process.env.NODE_ENV !== 'production';
   if (
     (bareHost === 'localhost' || bareHost.endsWith('.localhost')) &&
-    !options?.allowLoopbackInDev
+    !allowLoopbackInDev
   ) {
     return { ok: false, error: 'Loopback hostname blocked.' };
   }

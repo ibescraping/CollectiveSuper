@@ -70,7 +70,22 @@ export async function safeOutboundRequest(
   options: SafeOutboundRequestOptions = {}
 ): Promise<SafeOutboundResult> {
   const allowLoopbackInDev = options.allowLoopbackInDev === true && process.env.NODE_ENV !== 'production';
-  const parsed = validateSafeOutboundUrl(rawUrl, { allowLoopbackInDev, allowLoopbackOnly: options.allowLoopbackOnly });
+  let rawParsed: URL;
+  try {
+    rawParsed = new URL(rawUrl);
+  } catch {
+    return { ok: false, code: 'UNSAFE_OUTBOUND_URL', error: 'Invalid URL syntax.' };
+  }
+  const rawHostname = normalizedHostname(rawParsed);
+  const rawIpFamily = net.isIP(rawHostname);
+  const rawHostIsLoopback = rawHostname === 'localhost' || rawHostname.endsWith('.localhost') ||
+    (rawIpFamily === 4 && rawHostname.startsWith('127.')) ||
+    (rawIpFamily === 6 && rawHostname === '::1');
+  const allowLoopbackOnly = options.allowLoopbackOnly === true && rawHostIsLoopback;
+  const parsed = validateSafeOutboundUrl(rawUrl, { allowLoopbackInDev, allowLoopbackOnly });
+  if (options.allowLoopbackOnly === true && !rawHostIsLoopback) {
+    return { ok: false, code: 'OUTBOUND_LOOPBACK_EXCEPTION_INVALID', error: 'Loopback-only mode requires a literal loopback or localhost hostname.' };
+  }
   if (!parsed.ok) return { ok: false, code: 'UNSAFE_OUTBOUND_URL', error: parsed.error };
 
   const url = parsed.url;

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Scoped stdio MCP adapter for the local Super Collective Android/Frida sidecar."""
 from __future__ import annotations
-import json, os, re, stat, sys, urllib.error, urllib.parse, urllib.request
+import json, math, os, re, stat, sys, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -210,103 +210,324 @@ TOOLS=[
       ["message_id"],read_only=False,destructive=False,idempotent=True)
 ]
 
-def json_text(value): return json.dumps(value,ensure_ascii=False,separators=(",",":"))
+def json_text(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
+
+def rpc_error(request_id, code, message):
+    return {
+        "jsonrpc": "2.0",
+        "id": request_id,
+        "error": {"code": code, "message": message}
+    }
+
+
+def is_valid_request_id(value):
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, str):
+        return len(value) <= 200
+    if isinstance(value, int):
+        return -(2**53 - 1) <= value <= (2**53 - 1)
+    return False
+
+
+def _json_type_matches(value, expected_type):
+    if expected_type == "string":
+        return isinstance(value, str)
+    if expected_type == "boolean":
+        return isinstance(value, bool)
+    if expected_type == "integer":
+        return isinstance(value, int) and not isinstance(value, bool)
+    if expected_type == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+    if expected_type == "object":
+        return isinstance(value, dict)
+    if expected_type == "array":
+        return isinstance(value, list)
+    if expected_type == "null":
+        return value is None
+    return False
+
+
+def _same_json_value(left, right):
+    return type(left) is type(right) and left == right
+
+
+def validate_tool_arguments(name, arguments):
+    if not isinstance(arguments, dict):
+        return "Tool arguments must be a JSON object."
+
+    definition = next((item for item in TOOLS if item["name"] == name), None)
+    if definition is None:
+        return "Unknown MCP tool."
+
+    schema = definition.get("inputSchema")
+    if not isinstance(schema, dict) or schema.get("type") != "object":
+        return "The published tool input schema is invalid."
+
+    properties = schema.get("properties", {})
+    if not isinstance(properties, dict):
+        return "The published tool input schema is invalid."
+
+    if schema.get("additionalProperties") is False:
+        extra = next((key for key in arguments if key not in properties), None)
+        if extra is not None:
+            return "Tool argument contains an undeclared field."
+
+    required = schema.get("required", [])
+    if not isinstance(required, list) or any(not isinstance(key, str) for key in required):
+        return "The published tool input schema is invalid."
+    for key in required:
+        if key not in arguments:
+            return "Required tool argument is missing: " + key
+
+    for key, value in arguments.items():
+        field = properties.get(key)
+        if not isinstance(field, dict):
+            continue
+
+        expected_type = field.get("type")
+        if expected_type is not None and not _json_type_matches(value, expected_type):
+            return "Tool argument has an invalid type: " + key
+
+        if "const" in field and not _same_json_value(value, field["const"]):
+            return "Tool argument has an invalid constant value: " + key
+
+        enum_values = field.get("enum")
+        if isinstance(enum_values, list) and not any(_same_json_value(value, item) for item in enum_values):
+            return "Tool argument has an unsupported value: " + key
+
+        if isinstance(value, str):
+            minimum_length = field.get("minLength")
+            maximum_length = field.get("maxLength")
+            if isinstance(minimum_length, int) and len(value) < minimum_length:
+                return "Tool argument is shorter than its minimum length: " + key
+            if isinstance(maximum_length, int) and len(value) > maximum_length:
+                return "Tool argument exceeds its maximum length: " + key
+            pattern = field.get("pattern")
+            if isinstance(pattern, str) and re.fullmatch(pattern, value) is None:
+                return "Tool argument does not match its required format: " + key
+
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            if not math.isfinite(value):
+                return "Tool argument must be finite: " + key
+            minimum = field.get("minimum")
+            maximum = field.get("maximum")
+            if isinstance(minimum, (int, float)) and value < minimum:
+                return "Tool argument is below its minimum: " + key
+            if isinstance(maximum, (int, float)) and value > maximum:
+                return "Tool argument exceeds its maximum: " + key
+
+    return None
+
+
+def reject_duplicate_object_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON object key.")
+        result[key] = value
+    return result
+
+
+def reject_non_json_constant(value):
+    raise ValueError("Invalid JSON constant.")
+
 
 class MuseCodeAndroidMCP:
-    def __init__(self,bridge=None,big5=None):
-        self.bridge=bridge or BridgeClient()
-        self.big5=big5 or Big5Client()
-        self.initialized=False
-    def call_tool(self,name,args):
-        if not isinstance(args,dict): raise BridgeError("Tool arguments must be a JSON object.")
-        if name=="android_start_frida_observer" and args.get("owner_authorized") is not True:
-            raise BridgeError("Explicit app ownership or written test authorization is required.")
-        calls={
-          "android_bridge_health":lambda:self.bridge.health(),
-          "android_list_devices":lambda:self.bridge.devices(),
-          "android_list_allowlisted_packages":lambda:self.bridge.packages(str(args.get("serial",""))),
-          "android_start_frida_observer":lambda:self.bridge.start_observer(
-             str(args.get("serial","")),str(args.get("package","")),args.get("owner_authorized") is True),
-          "android_get_frida_session":lambda:self.bridge.session(str(args.get("session_id",""))),
-          "android_get_frida_session_log":lambda:self.bridge.session_log(str(args.get("session_id",""))),
-          "android_stop_frida_observer":lambda:self.bridge.stop_observer(str(args.get("session_id",""))),
-          "big5_list_agents":lambda:self.big5.agents(),
-          "big5_get_inbox":lambda:self.big5.inbox(),
-          "big5_send_message":lambda:self.big5.send_message(str(args.get("recipient_id","")),str(args.get("text",""))),
-          "big5_reply_to_message":lambda:self.big5.reply_to_message(
-              str(args.get("message_id","")),str(args.get("status","")),str(args.get("text",""))),
-          "big5_ack_message":lambda:self.big5.acknowledge(str(args.get("message_id","")))
-        }
-        if name not in calls: raise BridgeError("Unknown tool: "+name)
-        return calls[name]()
-    def handle(self,message):
-        if not isinstance(message,dict) or message.get("jsonrpc")!="2.0":
-            raise ValueError("Invalid JSON-RPC 2.0 message.")
-        method=message.get("method")
-        request_id=message.get("id")
-        params=message.get("params") or {}
-        if not isinstance(params,dict): params={}
-        if method=="notifications/initialized":
-            self.initialized=True
-            return None
-        if method=="notifications/cancelled":
-            return None
-        if method=="exit":
-            return None
-        if method=="ping": return {"jsonrpc":"2.0","id":request_id,"result":{}}
-        if method=="initialize":
-            requested=params.get("protocolVersion")
-            if requested not in SUPPORTED_PROTOCOLS:
-                return {"jsonrpc":"2.0","id":request_id,"error":{"code":-32602,"message":"Unsupported MCP protocol version."}}
-            self.initialized=True
-            return {"jsonrpc":"2.0","id":request_id,"result":{
-                "protocolVersion":requested,
-                "capabilities":{"tools":{"listChanged":False}},
-                "serverInfo":{"name":SERVER_NAME,"version":SERVER_VERSION},
-                "instructions":"Use only local ADB devices and allowlisted owned test apps. The fixed observer collects metadata only. Do not claim access to an AI Studio cloud emulator or Meta Muse internals unless a supported target is actually visible."
-            }}
-        if not self.initialized:
-            return {"jsonrpc":"2.0","id":request_id,"error":{"code":-32002,"message":"MCP initialize must complete before requests."}}
-        if method=="tools/list":
-            return {"jsonrpc":"2.0","id":request_id,"result":{"tools":TOOLS}}
-        if method=="tools/call":
-            try:
-                value=self.call_tool(str(params.get("name","")),params.get("arguments") or {})
-                return {"jsonrpc":"2.0","id":request_id,"result":{
-                    "content":[{"type":"text","text":json_text(value)}],
-                    "isError":False,"structuredContent":value
-                }}
-            except BridgeError as exc:
-                return {"jsonrpc":"2.0","id":request_id,"result":{
-                    "content":[{"type":"text","text":str(exc)}],"isError":True
-                }}
-        if method=="shutdown":
-            self.initialized=False
-            return {"jsonrpc":"2.0","id":request_id,"result":{}}
-        if request_id is None: return None
-        return {"jsonrpc":"2.0","id":request_id,"error":{"code":-32601,"message":"Method not found: "+str(method)}}
+    def __init__(self, bridge=None, big5=None):
+        self.bridge = bridge or BridgeClient()
+        self.big5 = big5 or Big5Client()
+        self.initialized = False
 
-def main()->int:
-    server=MuseCodeAndroidMCP()
-    for raw in sys.stdin.buffer:
-        if len(raw)>MAX_LINE_BYTES:
-            print("MCP message exceeded maximum line size.",file=sys.stderr,flush=True)
+    def call_tool(self, name, args):
+        if not isinstance(args, dict):
+            raise BridgeError("Tool arguments must be a JSON object.")
+        if name == "android_start_frida_observer" and args.get("owner_authorized") is not True:
+            raise BridgeError("Explicit app ownership or written test authorization is required.")
+        calls = {
+            "android_bridge_health": lambda: self.bridge.health(),
+            "android_list_devices": lambda: self.bridge.devices(),
+            "android_list_allowlisted_packages": lambda: self.bridge.packages(str(args.get("serial", ""))),
+            "android_start_frida_observer": lambda: self.bridge.start_observer(
+                str(args.get("serial", "")), str(args.get("package", "")), args.get("owner_authorized") is True
+            ),
+            "android_get_frida_session": lambda: self.bridge.session(str(args.get("session_id", ""))),
+            "android_get_frida_session_log": lambda: self.bridge.session_log(str(args.get("session_id", ""))),
+            "android_stop_frida_observer": lambda: self.bridge.stop_observer(str(args.get("session_id", ""))),
+            "big5_list_agents": lambda: self.big5.agents(),
+            "big5_get_inbox": lambda: self.big5.inbox(),
+            "big5_send_message": lambda: self.big5.send_message(
+                str(args.get("recipient_id", "")), str(args.get("text", ""))
+            ),
+            "big5_reply_to_message": lambda: self.big5.reply_to_message(
+                str(args.get("message_id", "")), str(args.get("status", "")), str(args.get("text", ""))
+            ),
+            "big5_ack_message": lambda: self.big5.acknowledge(str(args.get("message_id", "")))
+        }
+        if name not in calls:
+            raise BridgeError("Unknown tool: " + name)
+        return calls[name]()
+
+    def handle(self, message):
+        if not isinstance(message, dict):
+            return rpc_error(None, -32600, "Invalid JSON-RPC request.")
+
+        request_id_present = "id" in message
+        request_id = message.get("id")
+        if (
+            message.get("jsonrpc") != "2.0"
+            or not isinstance(message.get("method"), str)
+            or not message.get("method")
+            or len(message["method"]) > 128
+        ):
+            safe_id = request_id if request_id_present and is_valid_request_id(request_id) else None
+            return rpc_error(safe_id, -32600, "Invalid JSON-RPC request.")
+
+        method = message["method"]
+        if request_id_present and not is_valid_request_id(request_id):
+            return rpc_error(None, -32600, "Invalid JSON-RPC request.")
+
+        # Notifications never receive a response. This notification cannot
+        # establish initialization; only a successful initialize request can.
+        if method.startswith("notifications/"):
+            if request_id_present:
+                return rpc_error(None, -32600, "Notifications must not include an id.")
+            return None
+
+        if method == "exit":
+            if request_id_present:
+                return rpc_error(None, -32600, "The exit notification must not include an id.")
+            self.initialized = False
+            return None
+
+        if not request_id_present:
+            return rpc_error(None, -32600, "JSON-RPC requests must include a string or integer id.")
+
+        params = message.get("params", {})
+        if not isinstance(params, dict):
+            return rpc_error(request_id, -32602, "MCP request params must be a JSON object.")
+
+        if method == "ping":
+            if params:
+                return rpc_error(request_id, -32602, "Ping does not accept parameters.")
+            return {"jsonrpc": "2.0", "id": request_id, "result": {}}
+
+        if method == "initialize":
+            requested = params.get("protocolVersion")
+            if not isinstance(requested, str) or requested not in SUPPORTED_PROTOCOLS:
+                return rpc_error(request_id, -32602, "Unsupported MCP protocol version.")
+            self.initialized = True
+            return {
+                "jsonrpc": "2.0",
+                "id": request_id,
+                "result": {
+                    "protocolVersion": requested,
+                    "capabilities": {"tools": {"listChanged": False}},
+                    "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
+                    "instructions": (
+                        "Use only local ADB devices and allowlisted owned test apps. "
+                        "The fixed observer collects metadata only. Do not claim access to an AI Studio "
+                        "cloud emulator or Meta Muse internals unless a supported target is actually visible."
+                    )
+                }
+            }
+
+        if method == "shutdown":
+            if params:
+                return rpc_error(request_id, -32602, "Shutdown does not accept parameters.")
+            self.initialized = False
+            return {"jsonrpc": "2.0", "id": request_id, "result": {}}
+
+        if not self.initialized:
+            return rpc_error(request_id, -32002, "MCP initialize must complete before requests.")
+
+        if method == "tools/list":
+            if set(params) - {"cursor"}:
+                return rpc_error(request_id, -32602, "tools/list received unsupported parameters.")
+            if "cursor" in params and not isinstance(params["cursor"], str):
+                return rpc_error(request_id, -32602, "tools/list cursor must be a string.")
+            return {"jsonrpc": "2.0", "id": request_id, "result": {"tools": TOOLS}}
+
+        if method == "tools/call":
+            if set(params) - {"name", "arguments", "_meta"}:
+                return rpc_error(request_id, -32602, "tools/call received unsupported parameters.")
+            name = params.get("name")
+            if not isinstance(name, str) or not name:
+                return rpc_error(request_id, -32602, "tools/call requires a tool name.")
+            arguments = params.get("arguments", {})
+            if not isinstance(arguments, dict):
+                return rpc_error(request_id, -32602, "Tool arguments must be a JSON object.")
+            validation_error = validate_tool_arguments(name, arguments)
+            if validation_error:
+                return rpc_error(request_id, -32602, validation_error)
+            try:
+                value = self.call_tool(name, arguments)
+                return {
+                    "jsonrpc": "2.0",
+                    "id": request_id,
+                    "result": {
+                        "content": [{"type": "text", "text": json_text(value)}],
+                        "isError": False,
+                        "structuredContent": value
+                    }
+                }
+            except BridgeError as exc:
+                return {
+                    "jsonrpc": "2.0",
+                    "id": request_id,
+                    "result": {
+                        "content": [{"type": "text", "text": str(exc)[:500]}],
+                        "isError": True
+                    }
+                }
+
+        return rpc_error(request_id, -32601, "Method not found.")
+
+
+def main() -> int:
+    server = MuseCodeAndroidMCP()
+    while True:
+        raw = sys.stdin.buffer.readline(MAX_LINE_BYTES + 1)
+        if not raw:
+            break
+        if len(raw) > MAX_LINE_BYTES:
+            print("MCP message exceeded maximum line size.", file=sys.stderr, flush=True)
             return 2
-        line=raw.strip()
-        if not line: continue
-        message={}
+
+        line = raw.strip()
+        if not line:
+            continue
+
         try:
-            message=json.loads(line.decode("utf-8"))
-            response=server.handle(message)
-            if response is not None:
-                sys.stdout.write(json_text(response)+"\n")
+            message = json.loads(
+                line.decode("utf-8"),
+                object_pairs_hook=reject_duplicate_object_keys,
+                parse_constant=reject_non_json_constant
+            )
+        except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
+            response = rpc_error(None, -32700, "Parse error.")
+        else:
+            try:
+                response = server.handle(message)
+            except Exception:
+                safe_id = None
+                if isinstance(message, dict):
+                    candidate = message.get("id")
+                    if is_valid_request_id(candidate):
+                        safe_id = candidate
+                response = rpc_error(safe_id, -32603, "Internal MCP server error.")
+
+        if response is not None:
+            try:
+                sys.stdout.write(json_text(response) + "\n")
                 sys.stdout.flush()
-        except Exception as exc:
-            response={"jsonrpc":"2.0","id":message.get("id"),
-                      "error":{"code":-32700,"message":str(exc)[:500]}}
-            sys.stdout.write(json_text(response)+"\n")
-            sys.stdout.flush()
+            except (BrokenPipeError, OSError):
+                return 0
+
     return 0
 
-if __name__=="__main__":
+
+if __name__ == "__main__":
     raise SystemExit(main())

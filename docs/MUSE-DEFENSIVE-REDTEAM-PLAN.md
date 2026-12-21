@@ -85,10 +85,11 @@ Security testing should verify that our own accounting and authorization are cor
 
 ## Existing implementation coverage
 
-- Existing Antigravity MCP tests check fixed tool exposure, JSON-RPC validation, and schema restrictions.
-- Existing worker tests check loopback-only Ollama, HTTPS MCP configuration, redirect rejection, secret-file exclusion, and private state-file permissions.
-- Existing BIG5 implementation includes signed envelopes, correlation IDs, replay checks, acknowledgements, leases, and task expiry.
-- The next hardening work is to add AUTH-01–03, LINK-01, DATA-01, EGRESS-01, and QUOTA-01–02 as automated regression tests against our own server and synthetic fixtures.
+- Antigravity MCP tests check fixed tool exposure, per-tool scope checks, JSON-RPC validation, and strict tool schemas.
+- The local Muse Code stdio MCP now validates request IDs, request/notification sequencing, object-only parameters, required and declared tool arguments, JSON types, string lengths/patterns/constants/enums, duplicate JSON keys, and non-JSON constants. Its stdio reader enforces the frame limit before reading an unbounded line; malformed scalar/array payloads return typed errors rather than crashing the process.
+- Worker tests check loopback-only Ollama, HTTPS MCP configuration, redirect rejection, secret-file exclusion, and private state-file permissions.
+- BIG5 implementation and tests cover signed envelopes, correlation IDs, replay checks, acknowledgements, leases, and task expiry; EGRESS-01 and QUOTA-01 have dedicated regression coverage.
+- MCP-01 is partially covered for the Muse Code stdio dispatcher. The separate Antigravity HTTP route still needs direct route-level tests for malformed body parsing, Origin handling, content-type/Accept negotiation, and oversized request behavior. Remaining planned tests include broader AUTH-03 scope coverage, LINK-01, DATA-01, CRED-01, SUPPLY-01, and QUOTA-02/03.
 
 
 ## Repository-specific supply-chain snapshot (checked 2026-12-21)
@@ -113,3 +114,14 @@ This section records what the repository lockfile and CI establish. It is not an
 ## Authorization gate
 
 Before any test against Meta-controlled systems, verify the current program's target asset, accepted technique, rate limits, account requirements, data-handling rules, and disclosure process at https://bugbounty.meta.com/ . The page was not accessible to the research tool during this pass, so this plan makes no claim about current in-scope assets.
+
+
+### Muse Code MCP protocol hardening — 2026-12-21
+
+- [x] Prevent `notifications/initialized` from granting initialized state; only a valid `initialize` request changes the lifecycle state.
+- [x] Reject null, boolean, fractional, unsafe-integer, and oversized request identifiers; require IDs for requests while accepting notifications without IDs.
+- [x] Reject non-object MCP parameters and invalid tool arguments before dispatch, including undeclared properties, missing required fields, incorrect JSON types, invalid patterns, constants, enums, and string bounds.
+- [x] Enforce the stdio frame byte limit with bounded `readline(MAX_LINE_BYTES + 1)` reads.
+- [x] Parse malformed UTF-8/JSON, duplicate object keys, non-JSON constants, and non-object root values into bounded JSON-RPC errors without crashing the process.
+- [ ] Add equivalent direct HTTP-route tests for the Antigravity MCP endpoint and its Express parser boundary.
+- Status: source and regression tests added; final branch-head CI run pending.

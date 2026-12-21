@@ -1117,23 +1117,61 @@ export function recordSharedProviderUsage(params: {
   errorMessage?: string;
   errorCode?: string;
 }): SharedProviderIntelligence {
+  const correlationId = typeof params.correlationId === 'string' ? params.correlationId.trim() : '';
+  if (!correlationId || correlationId.length > 256) {
+    throw new Error('Provider usage correlationId must contain between 1 and 256 characters.');
+  }
+  const validCount = (value: number | undefined): number => {
+    if (value === undefined || value === null) return 0;
+    if (!Number.isSafeInteger(value) || value < 0) {
+      throw new Error('Provider token usage counters must be non-negative safe integers.');
+    }
+    return value;
+  };
+
+  const promptTokens = validCount(params.promptTokens);
+  const candidatesTokens = validCount(params.candidatesTokens);
+  const totalTokens = params.totalTokens === undefined
+    ? promptTokens + candidatesTokens
+    : validCount(params.totalTokens);
   const now = new Date().toISOString();
   const rawErr = params.errorMessage || params.error;
   const safeErr = rawErr ? sanitizeProviderError(rawErr) : null;
-  withTransaction(() => {
+
+  withTransaction(db => {
+    const inserted = db.prepare(
+      `INSERT OR IGNORE INTO provider_usage_events
+        (provider, agent_id, correlation_id, outcome, prompt_tokens, candidates_tokens, total_tokens, error_code, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run(
+      'google-genai',
+      params.agentId,
+      correlationId,
+      params.ok ? 'success' : 'failure',
+      promptTokens,
+      candidatesTokens,
+      totalTokens,
+      params.errorCode || null,
+      now
+    );
+
+    // A repeated delivery with the same logical invocation ID must not alter request,
+    // token, failure, or backoff counters. The unique key is enforced by SQLite.
+    if (Number(inserted.changes) === 0) return;
+
     const state = loadSharedUsageState();
     const bucket = state.perAgentUsage[params.agentId] || emptyBucket(params.agentId);
     bucket.requestsTotal += 1;
-    bucket.lastCorrelationId = params.correlationId;
+    bucket.lastCorrelationId = correlationId;
     bucket.lastInvocationAt = now;
 
     if (params.ok) {
       bucket.requestsSucceeded += 1;
       bucket.lastSuccessAt = now;
       bucket.lastError = null;
-      bucket.promptTokens += params.promptTokens || 0;
-      bucket.candidatesTokens += params.candidatesTokens || 0;
-      bucket.totalTokens += params.totalTokens || 0;
+      bucket.promptTokens += promptTokens;
+      bucket.candidatesTokens += candidatesTokens;
+      bucket.totalTokens += totalTokens;
       state.consecutiveFailures = 0;
       state.backoffUntil = null;
       state.lastError = null;
@@ -1156,6 +1194,7 @@ export function recordSharedProviderUsage(params: {
         state.backoffUntil = new Date(Date.now() + backoffMs).toISOString();
       }
     }
+
     state.perAgentUsage[params.agentId] = bucket;
     state.lastUpdatedAt = now;
     writeJsonStore(SHARED_QUOTA_STORE_KEY, state);

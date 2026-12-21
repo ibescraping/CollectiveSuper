@@ -323,7 +323,7 @@ export class OpenAiCompatibleAdapter implements IModelProviderAdapter {
 
     const t0 = Date.now();
     try {
-      const result = await safeOutboundRequest(`${this.getBaseUrl().replace(/\\/+$/, '')}/models`, {
+      const result = await safeOutboundRequest(`${stripTrailingSlashes(this.getBaseUrl())}/models`, {
         headers: { Authorization: `Bearer ${key}` },
         timeoutMs: 8000,
         maxResponseBytes: 1024 * 1024
@@ -384,7 +384,7 @@ export class OpenAiCompatibleAdapter implements IModelProviderAdapter {
       }
       messages.push({ role: 'user', content: params.prompt });
 
-      const result = await safeOutboundRequest(`${this.getBaseUrl().replace(/\\/+$/, '')}/chat/completions`, {
+      const result = await safeOutboundRequest(`${stripTrailingSlashes(this.getBaseUrl())}/chat/completions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

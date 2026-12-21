@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { GeminiCredentialInspector } from './GeminiCredentialInspector';
 import {
   Sparkles,
   Plus,
@@ -65,7 +66,7 @@ export const AiDeveloperView: React.FC<AiDeveloperViewProps> = ({
   const [liveTools, setLiveTools] = useState<Array<{ id: string; name: string; status: string; args: any; result?: any }>>([]);
   const [lastError, setLastError] = useState<{ code: string; message: string; promptToRetry?: string } | null>(null);
 
-  const [inspectorTab, setInspectorTab] = useState<'diffs' | 'tools' | 'verify'>('diffs');
+  const [inspectorTab, setInspectorTab] = useState<'diffs' | 'tools' | 'verify' | 'credentials'>('diffs');
   const [mobilePane, setMobilePane] = useState<'chat' | 'sessions' | 'inspector'>('chat');
   const [busyProposalId, setBusyProposalId] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -642,7 +643,6 @@ export const AiDeveloperView: React.FC<AiDeveloperViewProps> = ({
                   <option value="gemini-2.5-pro">Gemini 2.5 Pro (Advanced Reasoning)</option>
                   <option value="gemini-4-neon">Gemini 4 Neon (Deep Architecture)</option>
                   <option value="gemini-4-carbon">Gemini 4 Carbon (Deep Reasoning)</option>
-                  <option value="gemini-4-argon">Gemini 4 Argon (Balanced Synthesis)</option>
                 </select>
               </div>
 
@@ -984,6 +984,16 @@ export const AiDeveloperView: React.FC<AiDeveloperViewProps> = ({
             >
               Builds &amp; Tests ({verifyRuns.length})
             </button>
+            <button
+              onClick={() => setInspectorTab('credentials')}
+              className={`px-3 py-2 border-b-2 font-medium transition-colors ${
+                inspectorTab === 'credentials'
+                  ? 'border-neutral-900 dark:border-neutral-100 text-neutral-900 dark:text-white font-semibold'
+                  : 'border-transparent text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200'
+              }`}
+            >
+              Credentials
+            </button>
           </div>
 
           <div className="p-3.5 max-h-[640px] overflow-y-auto space-y-3">
@@ -1133,6 +1143,11 @@ export const AiDeveloperView: React.FC<AiDeveloperViewProps> = ({
                   ))
                 )}
               </div>
+            )}
+
+            {/* GEMINI CREDENTIAL INSPECTOR */}
+            {inspectorTab === 'credentials' && (
+              <GeminiCredentialInspector />
             )}
 
             {/* BUILDS & VERIFICATION TAB */}

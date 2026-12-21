@@ -10,13 +10,14 @@
     "start": "node server.ts",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "npm run test:factory && npm run test:platform && npm run test:router && npm run test:evidence && npm run test:evaluation",
+    "test": "npm run test:factory && npm run test:platform && npm run test:router && npm run test:evidence && npm run test:evaluation && npm run test:credential-inspector",
     "check": "npm run lint && npm run test && npm run build",
     "test:factory": "tsx test/capability-factory.ts",
     "test:platform": "tsx test/platform-upgrade.ts",
     "test:router": "tsx test/capability-router.ts",
     "test:evidence": "tsx test/evidence-lineage.ts",
-    "test:evaluation": "tsx test/evaluation-integrity.ts"
+    "test:evaluation": "tsx test/evaluation-integrity.ts",
+    "test:credential-inspector": "tsx test/gemini-credential-inspector.ts"
   },
   "dependencies": {
     "@babel/parser": "^8.1.3",

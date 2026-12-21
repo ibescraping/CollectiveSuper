@@ -40,24 +40,37 @@ export function sanitizeProviderError(message: string): string {
   return redactSensitiveString(safe).sanitized;
 }
 
-export function getServerGeminiClient(): GoogleGenAI | null {
+export function getServerGeminiClient(options?: {
+  timeoutMs?: number;
+  retryAttempts?: number;
+}): GoogleGenAI | null {
   const apiKey = getConfiguredServerGeminiKey();
   if (!apiKey) return null;
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build'
-      }
+  const httpOptions: {
+    headers: Record<string, string>;
+    timeout?: number;
+    retryOptions?: { attempts: number };
+  } = {
+    headers: {
+      'User-Agent': 'aistudio-build'
     }
-  });
+  };
+  if (options?.timeoutMs !== undefined) {
+    httpOptions.timeout = Math.max(1000, Math.min(60000, options.timeoutMs));
+  }
+  if (options?.retryAttempts !== undefined) {
+    httpOptions.retryOptions = {
+      attempts: Math.max(1, Math.min(3, options.retryAttempts))
+    };
+  }
+  return new GoogleGenAI({ apiKey, httpOptions });
 }
 
 export function normalizeGeminiModelId(id?: string | null): string {
   if (!id) return 'gemini-2.5-flash';
   let m = id.trim();
   if (m.startsWith('models/')) m = m.replace('models/', '');
-  if (m === 'gemini-argon') return 'gemini-4-argon';
+  if (m === 'gemini-argon' || m === 'gemini-4-argon') return 'gemini-4-carbon';
   if (m === 'gemini-carbon') return 'gemini-4-carbon';
   if (m === 'gemini-neon') return 'gemini-4-neon';
   if (m === 'gemini-hydrogen') return 'gemini-4-hydrogen';
@@ -70,7 +83,6 @@ export function normalizeGeminiModelId(id?: string | null): string {
 const GEMINI_4_MODELS = new Set([
   'gemini-4-hydrogen',
   'gemini-4-neon',
-  'gemini-4-argon',
   'gemini-4-carbon'
 ]);
 
@@ -1172,6 +1184,8 @@ export async function invokeSharedGeminiGenerate(params: {
   correlationId?: string;
   maxRetriesPerModel?: number;
   allowFallback?: boolean;
+  timeoutMs?: number;
+  retryAttempts?: number;
   signal?: AbortSignal;
 }): Promise<
   | {
@@ -1192,7 +1206,9 @@ export async function invokeSharedGeminiGenerate(params: {
 > {
   const correlationId =
     params.correlationId || `corr-${params.agentId}-${Date.now().toString(36)}-${crypto.randomBytes(2).toString('hex')}`;
-  const ai = getServerGeminiClient();
+  const ai = params.timeoutMs === undefined && params.retryAttempts === undefined
+    ? getServerGeminiClient()
+    : getServerGeminiClient({ timeoutMs: params.timeoutMs, retryAttempts: params.retryAttempts });
   if (!ai) {
     const errText =
       'GEMINI_API_KEY is not configured in the server runtime environment. Set GEMINI_API_KEY in Settings > Secrets.';

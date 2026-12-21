@@ -140,7 +140,7 @@ export function classifyGeminiCredentialError(error: any): CredentialFailureClas
     };
   }
 
-  if (status === 403) {
+  if (status === 403 || /permission[_ ]denied|forbidden|access[_ ]denied/.test(text)) {
     const billingDenied = /billing|payment|prepay|spend|credit balance|billing account/.test(text);
     return {
       state: billingDenied ? 'BILLING_BLOCKED' : 'MODEL_RESTRICTED',
@@ -159,7 +159,7 @@ export function classifyGeminiCredentialError(error: any): CredentialFailureClas
     };
   }
 
-  if (status === 429 || /resource_exhausted|too many requests/.test(text)) {
+  if (status === 429 || /resource_exhausted|too many requests|quota exceeded/.test(text)) {
     const freeTier = /free[ _-]?tier|free_tier_|free tier quota/.test(text);
     const paidQuotaOrBilling = /paid[ _-]?tier|billing|spend|prepay|pre-paid|payment|budget|credit balance|per[_ -]?day|daily quota/.test(text);
     if (freeTier) {

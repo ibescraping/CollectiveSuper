@@ -452,10 +452,8 @@ export async function inspectGeminiCredentials(
     if (systemFingerprint) seenFingerprints.set(systemFingerprint, 'system');
 
     const prepared = candidateValues.map((value, index) => {
-      const suppliedId = value && typeof value === 'object' && typeof (value as any).id === 'string'
-        ? String((value as any).id).toLowerCase()
-        : '';
-      const id = /^candidate-[1-5]$/.test(suppliedId) ? suppliedId : `candidate-${index + 1}`;
+      // Candidate identity is positional and server-owned; caller IDs must not collide.
+      const id = `candidate-${index + 1}`;
       const raw = typeof value === 'string'
         ? value
         : value && typeof value === 'object' && typeof (value as any).key === 'string'
@@ -726,8 +724,13 @@ function setNoStore(res: express.Response): void {
 export function createGeminiCredentialInspectorRouter(): express.Router {
   const router = express.Router();
 
-  router.post('/inspect', requireOperatorAuth, async (req: AuthenticatedRequest, res: express.Response) => {
+  // Apply no-store before authentication so even rejected requests cannot be cached.
+  router.use((_req, res, next) => {
     setNoStore(res);
+    next();
+  });
+
+  router.post('/inspect', requireOperatorAuth, async (req: AuthenticatedRequest, res: express.Response) => {
     const candidates = Array.isArray(req.body?.candidates) ? req.body.candidates : [];
     if (candidates.length > GEMINI_CREDENTIAL_CANDIDATE_LIMIT) {
       return res.status(400).json({ error: 'A maximum of five candidate credentials may be inspected per request.' });
@@ -753,7 +756,6 @@ export function createGeminiCredentialInspectorRouter(): express.Router {
   });
 
   router.post('/paid-probe', requireOperatorAuth, async (req: AuthenticatedRequest, res: express.Response) => {
-    setNoStore(res);
     const body = req.body || {};
     if (body.confirmBillable !== true) {
       return res.status(400).json({ error: 'Explicit confirmation is required before a potentially billable Carbon inference request.' });

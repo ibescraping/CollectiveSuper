@@ -57,6 +57,12 @@ export interface UniversalGenerateResult {
   error?: string;
 }
 
+function stripTrailingSlashes(value: string): string {
+  let result = value.trim();
+  while (result.endsWith('/')) result = result.slice(0, -1);
+  return result;
+}
+
 function parseProviderResponseBody(body: Buffer): any {
   const text = body.toString('utf8');
   if (!text) return {};

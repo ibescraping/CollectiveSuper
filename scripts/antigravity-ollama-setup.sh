@@ -29,12 +29,15 @@ command -v curl >/dev/null 2>&1 || fail "curl is required."
 command -v df >/dev/null 2>&1 || fail "df is required."
 
 MEMORY_MB="$(awk '/MemTotal:/ {print int($2 / 1024)}' /proc/meminfo)"
+AVAILABLE_MEMORY_MB="$(awk '/MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo)"
 DISK_MB="$(df -Pm "$HOME" | awk 'NR == 2 {print $4}')"
-[[ "$MEMORY_MB" =~ ^[0-9]+$ ]] || fail "Could not read available memory."
+[[ "$MEMORY_MB" =~ ^[0-9]+$ ]] || fail "Could not read total memory."
+[[ "$AVAILABLE_MEMORY_MB" =~ ^[0-9]+$ ]] || fail "Could not read available memory."
 [[ "$DISK_MB" =~ ^[0-9]+$ ]] || fail "Could not read free disk space."
 
-log "Detected architecture=$(uname -m) memory=${MEMORY_MB}MiB home_free_disk=${DISK_MB}MiB model=$MODEL_ID"
-(( MEMORY_MB >= MIN_MEMORY_MB )) || fail "Only ${MEMORY_MB}MiB RAM is available; this setup requires at least ${MIN_MEMORY_MB}MiB."
+log "Detected architecture=$(uname -m) total_memory=${MEMORY_MB}MiB available_memory=${AVAILABLE_MEMORY_MB}MiB home_free_disk=${DISK_MB}MiB model=$MODEL_ID"
+(( MEMORY_MB >= MIN_MEMORY_MB )) || fail "Only ${MEMORY_MB}MiB total RAM is available; this setup requires at least ${MIN_MEMORY_MB}MiB."
+(( AVAILABLE_MEMORY_MB >= 3072 )) || fail "Only ${AVAILABLE_MEMORY_MB}MiB RAM is currently available; at least 3072MiB is required before pulling a local model."
 (( DISK_MB >= MIN_DISK_MB )) || fail "Only ${DISK_MB}MiB disk is available; this setup requires at least ${MIN_DISK_MB}MiB."
 
 if ! command -v ollama >/dev/null 2>&1; then

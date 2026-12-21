@@ -82,7 +82,6 @@ function main() {
     ttlHours: 1
   });
   assert.equal(issued.ok, true);
-  if (!issued.ok) throw new Error(issued.error);
 
   const externalHeader = `Bearer ${issued.token}`;
   const verified = verifyOperatorBearerHeader(externalHeader);
@@ -132,7 +131,6 @@ function main() {
     ttlHours: 1
   });
   assert.equal(rotated.ok, true);
-  if (!rotated.ok) throw new Error(rotated.error);
   assert.ok(verifyOperatorBearerHeader(`Bearer ${rotated.token}`));
   assert.equal(verifyOperatorBearerHeader(externalHeader), null);
   revokeExternalAgentToken(rotated.record.tokenId);
@@ -148,14 +146,12 @@ function main() {
 
   const oneUse = issueTerminalWebSocketTicket(ticketPrincipal, 'session-charlie');
   assert.equal(oneUse.ok, true);
-  if (!oneUse.ok) throw new Error(oneUse.error);
   const accepted = consumeTerminalWebSocketTicket(oneUse.ticket, 'session-charlie');
   assert.equal(accepted?.principalId, ticketPrincipal.principalId);
   assert.equal(consumeTerminalWebSocketTicket(oneUse.ticket, 'session-charlie'), null, 'A consumed ticket cannot be replayed.');
 
   const expired = issueTerminalWebSocketTicket(ticketPrincipal, 'session-delta', 10_000);
   assert.equal(expired.ok, true);
-  if (!expired.ok) throw new Error(expired.error);
   assert.equal(consumeTerminalWebSocketTicket(expired.ticket, 'session-delta', expired.expiresAt), null);
   console.log('[PASS] WebSocket tickets are session-bound, one-use, replay-resistant, and expire after 30 seconds.');
 

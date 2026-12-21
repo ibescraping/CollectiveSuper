@@ -4,7 +4,8 @@ import { GoogleGenAI } from '@google/genai';
 import { AuthenticatedRequest, requireOperatorAuth } from './auth.ts';
 import {
   getConfiguredServerGeminiKey,
-  getServerGeminiClient
+  getServerGeminiClient,
+  invokeSharedGeminiGenerate
 } from './providers.ts';
 
 export const GEMINI_CARBON_MODEL_ID = 'gemini-4-carbon';
@@ -609,37 +610,75 @@ export async function runGeminiCarbonPaidProbe(params: {
       };
     }
 
-    const ai = params.source === 'system'
-      ? getServerGeminiClient({ timeoutMs: PAID_PROBE_TIMEOUT_MS, retryAttempts: 1 })
-      : createTransientGeminiClient(credential, PAID_PROBE_TIMEOUT_MS);
-    if (!ai) {
-      return {
-        id: resultId,
-        source: params.source,
-        state: 'SYSTEM_KEY_MISSING',
-        message: 'The existing server-side Gemini credential is unavailable in this runtime.',
-        modelId: GEMINI_CARBON_MODEL_ID,
-        fingerprint,
-        billableInferenceAttempted: false,
-        markerMatched: false,
-        modelVersionMatches: false,
-        modelVersion: null,
-        responseId: null,
-        finishReason: null,
-        usage: null,
-        checkedAt
-      };
-    }
-
     try {
-      const response: any = await ai.models.generateContent({
-        model: GEMINI_CARBON_MODEL_ID,
-        contents: 'Return exactly CARBON_READY and nothing else.',
-        config: {
-          candidateCount: 1,
-          maxOutputTokens: 8
+      let response: any;
+      let billableInferenceAttempted = false;
+
+      if (params.source === 'system') {
+        const gatewayResult = await invokeSharedGeminiGenerate({
+          agentId: 'chief-engineer',
+          modelId: GEMINI_CARBON_MODEL_ID,
+          contents: 'Return exactly CARBON_READY and nothing else.',
+          config: {
+            candidateCount: 1,
+            maxOutputTokens: 8
+          },
+          maxRetriesPerModel: 1,
+          allowFallback: false,
+          timeoutMs: PAID_PROBE_TIMEOUT_MS,
+          retryAttempts: 1
+        });
+
+        if (!gatewayResult.ok) {
+          const failure = gatewayResult.code === 'CONCURRENCY_LIMIT'
+            ? {
+                state: 'RATE_LIMITED' as const,
+                message: 'The shared Gemini gateway is at capacity. No Google inference request was sent.'
+              }
+            : gatewayResult.code === 'GEMINI_KEY_MISSING'
+              ? {
+                  state: 'SYSTEM_KEY_MISSING' as const,
+                  message: 'The existing server-side Gemini credential is unavailable in this runtime.'
+                }
+              : classifyGeminiCredentialError(gatewayResult.error);
+
+          billableInferenceAttempted =
+            gatewayResult.code !== 'CONCURRENCY_LIMIT' &&
+            gatewayResult.code !== 'GEMINI_KEY_MISSING';
+
+          return {
+            id: resultId,
+            source: params.source,
+            state: failure.state,
+            message: failure.message,
+            modelId: GEMINI_CARBON_MODEL_ID,
+            fingerprint,
+            billableInferenceAttempted,
+            markerMatched: false,
+            modelVersionMatches: false,
+            modelVersion: null,
+            responseId: null,
+            finishReason: null,
+            usage: null,
+            checkedAt
+          };
         }
-      });
+
+        billableInferenceAttempted = true;
+        response = gatewayResult.response;
+      } else {
+        const candidateClient = createTransientGeminiClient(credential, PAID_PROBE_TIMEOUT_MS);
+        billableInferenceAttempted = true;
+        response = await candidateClient.models.generateContent({
+          model: GEMINI_CARBON_MODEL_ID,
+          contents: 'Return exactly CARBON_READY and nothing else.',
+          config: {
+            candidateCount: 1,
+            maxOutputTokens: 8
+          }
+        });
+      }
+
       const verification = evaluateCarbonProbeResponse(response);
       return {
         id: resultId,
@@ -648,7 +687,7 @@ export async function runGeminiCarbonPaidProbe(params: {
         message: verification.message,
         modelId: GEMINI_CARBON_MODEL_ID,
         fingerprint,
-        billableInferenceAttempted: true,
+        billableInferenceAttempted,
         markerMatched: verification.markerMatched,
         modelVersionMatches: verification.modelVersionMatches,
         modelVersion: verification.modelVersion,

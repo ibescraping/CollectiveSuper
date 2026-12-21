@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import {
   DEFAULT_TENANT,
   acknowledgeBig5Message,
@@ -547,7 +548,7 @@ export function handleAntigravityMcpRpc(
     const params = message.params || {};
     const name = String(params.name || '');
     const args = params.arguments;
-    if (!id) return rpcError(null, -32600, 'tools/call requires a request id.');
+    if (id === undefined || id === null) return rpcError(null, -32600, 'tools/call requires a request id.');
     if (!ANTIGRAVITY_MCP_TOOLS.some(tool => tool.name === name)) {
       return rpcError(id, -32602, 'Unknown Antigravity BIG5 tool.');
     }

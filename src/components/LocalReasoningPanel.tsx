@@ -124,7 +124,7 @@ export const LocalReasoningPanel: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [lastRoute, setLastRoute] = useState<string | null>(null);
   const [lastElapsed, setLastElapsed] = useState<number | null>(null);
-  const [routingMode, setRoutingMode] = useState<'stream' | 'big5'>('stream');
+  const [routingMode, setRoutingMode] = useState<'stream' | 'big5' | 'antigravity'>('stream');
   const [workerStatus, setWorkerStatus] = useState<LocalWorkerStatus | null>(null);
   const [workerBusy, setWorkerBusy] = useState(false);
   const [antigravityConnection, setAntigravityConnection] = useState<AntigravityConnection | null>(null);

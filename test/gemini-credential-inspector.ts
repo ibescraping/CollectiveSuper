@@ -6,6 +6,7 @@ import {
   classifyGeminiCredentialError,
   consumeGeminiCredentialInspectorBudget,
   createGeminiCredentialInspectorRouter,
+  requireGeminiCredentialInspectorJson,
   evaluateCarbonProbeResponse,
   fingerprintGeminiCredential,
   GEMINI_CARBON_EXPECTED_MARKER,
@@ -154,6 +155,7 @@ async function runTests(): Promise<void> {
 
   // Route guards and input bounds are tested with synthetic request bodies only.
   const app = express();
+  app.use('/api/gemini/credential-inspector', requireGeminiCredentialInspectorJson);
   app.use('/api/gemini/credential-inspector', express.json({ limit: '16kb' }));
   app.use(express.json({ limit: '16kb' }));
   app.use('/api/gemini/credential-inspector', createGeminiCredentialInspectorRouter());
@@ -171,6 +173,15 @@ async function runTests(): Promise<void> {
     });
     assert.strictEqual(unauthorized.status, 401);
     assert.strictEqual(unauthorized.headers.get('cache-control'), 'no-store, max-age=0');
+
+    const wrongContentTypeResponse = await fetch(`${baseUrl}/inspect`, {
+      method: 'POST',
+      headers: { ...authHeaders, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'candidates=%5B%5D'
+    });
+    await wrongContentTypeResponse.text();
+    assert.strictEqual(wrongContentTypeResponse.status, 415);
+    assert.strictEqual(wrongContentTypeResponse.headers.get('cache-control'), 'no-store, max-age=0');
 
     const tooMany = await httpJson(baseUrl, 'POST', '/inspect', {
       headers: authHeaders,

@@ -45,6 +45,13 @@ function addressUrl(protocol: string, address: string, family: number): string {
   return `${protocol}//${host}/`;
 }
 
+function isLoopbackAddress(address: string, family: number): boolean {
+  if (family === 4) return net.isIPv4(address) && address.split('.')[0] === '127';
+  if (family !== 6 || !net.isIPv6(address)) return false;
+  const normalized = address.toLowerCase().split('%')[0];
+  return normalized === '::1' || normalized === '0:0:0:0:0:0:0:1';
+}
+
 async function resolveAddresses(
   hostname: string,
   resolver?: (hostname: string) => Promise<SafeResolvedAddress[]>
@@ -92,7 +99,19 @@ export async function safeOutboundRequest(
   const hostname = normalizedHostname(url);
   let addresses: SafeResolvedAddress[];
   try {
-    addresses = await resolveAddresses(hostname, options.resolveHost);
+    const dnsTimeoutMs = Math.max(100, Math.min(10_000, options.timeoutMs || DEFAULT_TIMEOUT_MS));
+    let dnsTimer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const timeout = new Promise<never>((_resolve, reject) => {
+        dnsTimer = setTimeout(() => reject(new Error('DNS resolution timed out.')), dnsTimeoutMs);
+      });
+      addresses = await Promise.race([
+        resolveAddresses(hostname, options.resolveHost),
+        timeout
+      ]);
+    } finally {
+      if (dnsTimer) clearTimeout(dnsTimer);
+    }
   } catch (error) {
     return {
       ok: false,
@@ -103,6 +122,13 @@ export async function safeOutboundRequest(
 
   if (addresses.length === 0) {
     return { ok: false, code: 'OUTBOUND_DNS_EMPTY', error: 'Outbound hostname resolved to no addresses.' };
+  }
+  if (addresses.length > 64) {
+    return { ok: false, code: 'OUTBOUND_DNS_TOO_MANY', error: 'Outbound hostname resolved to an excessive number of addresses.' };
+  }
+
+  if (options.allowLoopbackOnly === true && !addresses.every(record => isLoopbackAddress(record.address, record.family))) {
+    return { ok: false, code: 'OUTBOUND_LOOPBACK_ANSWER_NOT_LOOPBACK', error: 'Loopback-only mode requires every resolved address to remain in a loopback range.' };
   }
 
   for (const record of addresses) {

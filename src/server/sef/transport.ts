@@ -125,12 +125,18 @@ function buildSafePeerUrl(
   targetBaseUrl: string,
   routePath: string
 ): { ok: true; url: string } | { ok: false; code: string; error: string } {
+  const hasControl = Array.from(routePath || '').some(character => {
+    const code = character.charCodeAt(0);
+    return code < 32 || code === 127;
+  });
   if (
     typeof routePath !== 'string' ||
     !routePath.startsWith('/') ||
     routePath.startsWith('//') ||
-    routePath.includes('\\') ||
-    /[\r\n?#]/.test(routePath) ||
+    routePath.includes(String.fromCharCode(92)) ||
+    routePath.includes('?') ||
+    routePath.includes('#') ||
+    hasControl ||
     routePath.length > 2048
   ) {
     return { ok: false, code: 'INVALID_TRANSPORT_PATH', error: 'Transport route path must be a bounded absolute path without authority, query, or fragment syntax.' };
@@ -142,8 +148,9 @@ function buildSafePeerUrl(
     return { ok: false, code: 'INVALID_TRANSPORT_BASE_URL', error: 'Transport base URL cannot contain a query or fragment.' };
   }
 
-  const basePath = checked.url.pathname.replace(/\/+$/, '');
-  const combined = \`\${checked.url.origin}\${basePath}\${routePath}\`;
+  let basePath = checked.url.pathname;
+  while (basePath.endsWith('/')) basePath = basePath.slice(0, -1);
+  const combined = checked.url.origin + basePath + routePath;
   const finalCheck = validateSafeOutboundUrl(combined);
   if (!finalCheck.ok || finalCheck.url.origin !== checked.url.origin) {
     return { ok: false, code: 'UNSAFE_TRANSPORT_TARGET', error: finalCheck.ok ? 'Transport route changed the target origin.' : finalCheck.error };

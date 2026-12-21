@@ -25,15 +25,22 @@ This guide documents the authoritative deployment procedure to run Super Collect
    Create the session-signing secret once. Keep it stable across deployments and instances; rotating it invalidates all existing operator and external-agent tokens.
    ```bash
    openssl rand -hex 32 | gcloud secrets create sef-session-secret --data-file=-
+   OPERATOR_PASSCODE="$(openssl rand -hex 32)"
+   printf '%s' "$OPERATOR_PASSCODE" | gcloud secrets create sef-operator-passcode --data-file=-
+   printf 'Store this operator passcode in your password manager: %s\\n' "$OPERATOR_PASSCODE"
+   unset OPERATOR_PASSCODE
    echo -n "YOUR_GEMINI_API_KEY" | gcloud secrets create gemini-api-key --data-file=-
    gcloud secrets add-iam-policy-binding sef-session-secret \
+     --member="serviceAccount:super-collective-runner@${PROJECT_ID}.iam.gserviceaccount.com" \
+     --role="roles/secretmanager.secretAccessor"
+   gcloud secrets add-iam-policy-binding sef-operator-passcode \
      --member="serviceAccount:super-collective-runner@${PROJECT_ID}.iam.gserviceaccount.com" \
      --role="roles/secretmanager.secretAccessor"
    gcloud secrets add-iam-policy-binding gemini-api-key \
      --member="serviceAccount:super-collective-runner@${PROJECT_ID}.iam.gserviceaccount.com" \
      --role="roles/secretmanager.secretAccessor"
    ```
-   The application refuses to start in production when `SEF_SESSION_SECRET` is missing or shorter than 32 bytes. Do not generate a new secret during each deployment. For deliberate rotation, add a new Secret Manager version and plan to re-enroll external agents and sign in again.
+   The application refuses to start in production when `SEF_SESSION_SECRET` is missing or shorter than 32 bytes, or when `SEF_OPERATOR_PASSCODE` is missing or shorter than 16 bytes. The public first-claim route is disabled in production. Do not generate new secrets during each deployment. For deliberate rotation, add a new Secret Manager version and plan to re-enroll external agents and sign in again. The audience-bound token format change also requires existing operator sessions and external-agent tokens to be reissued once when this branch is deployed.
 
 ---
 
@@ -67,7 +74,7 @@ gcloud beta run deploy super-collective \
   --concurrency 16 \
   --timeout 900 \
   --service-account "super-collective-runner@${PROJECT_ID}.iam.gserviceaccount.com" \
-  --set-secrets "GEMINI_API_KEY=gemini-api-key:latest,SEF_SESSION_SECRET=sef-session-secret:latest" \
+  --set-secrets "GEMINI_API_KEY=gemini-api-key:latest,SEF_SESSION_SECRET=sef-session-secret:latest,SEF_OPERATOR_PASSCODE=sef-operator-passcode:latest" \
   --port 3000 \
   --allow-unauthenticated
 ```

@@ -14,6 +14,7 @@ import {
   XCircle
 } from 'lucide-react';
 import { apiAuthFetch } from '../utils/workspaceApi';
+import { LocalReasoningPanel } from './LocalReasoningPanel';
 
 type MuseStatus = {
   configured: boolean;
@@ -716,6 +717,7 @@ export const MuseHybridPanel: React.FC = () => {
 
   return (
     <div className="space-y-5">
+      <LocalReasoningPanel />
       <section className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>

@@ -75,7 +75,11 @@ async function main(): Promise<void> {
     delete process.env.OLLAMA_ALLOW_REMOTE;
     const remoteHttp = await new LocalOllamaAdapter().probeHealth();
     assert.equal(remoteHttp.status, 'unreachable');
-    assert.match(remoteHttp.error || '', /require HTTPS and OLLAMA_ALLOW_REMOTE=true/);
+    assert.match(remoteHttp.error || '', /restricted to literal loopback IP addresses/);
+    process.env.OLLAMA_ALLOW_REMOTE = 'true';
+    const remoteWithOptIn = await new LocalOllamaAdapter().probeHealth();
+    assert.equal(remoteWithOptIn.status, 'unreachable');
+    assert.match(remoteWithOptIn.error || '', /restricted to literal loopback IP addresses/);
     process.env.OLLAMA_BASE_URL = 'http://127.0.0.1:11434';
     console.log('[PASS] Non-loopback Ollama endpoints require explicit HTTPS opt-in.');
 

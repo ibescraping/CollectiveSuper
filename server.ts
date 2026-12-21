@@ -136,6 +136,7 @@ import {
   sanitizeProviderError
 } from './src/server/sef/providers.ts';
 import { listOtelEvents, redactSensitiveString } from './src/server/sef/observability.ts';
+import { assertCloudRunPersistencePolicy } from './src/server/sef/runtimeReadiness.ts';
 import {
   AuthenticatedRequest,
   assertOperatorAuthConfiguration,

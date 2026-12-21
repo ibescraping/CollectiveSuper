@@ -1743,6 +1743,7 @@ async function startServer() {
         hostedModelTokensCharged: false
       });
     } catch (error: any) {
+      if (res.destroyed || res.writableEnded) return;
       res.status(502).json({
         ok: false,
         code: 'LOCAL_BIG5_REASONING_FAILED',

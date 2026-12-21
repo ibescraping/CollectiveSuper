@@ -56,15 +56,18 @@ class AntigravityOllamaWorkerTests(unittest.TestCase):
             worker.MCP_URL, worker.MCP_TOKEN, worker.USE_NETWORK_SECRET = old
 
     def test_ollama_endpoint_must_be_local(self):
-        old = worker.OLLAMA_BASE_URL
+        old = (worker.OLLAMA_BASE_URL, worker.MCP_URL, worker.MCP_TOKEN, worker.USE_NETWORK_SECRET)
         try:
+            worker.MCP_URL = "https://example.com/mcp/antigravity"
+            worker.MCP_TOKEN = "test-token"
+            worker.USE_NETWORK_SECRET = False
             worker.OLLAMA_BASE_URL = "https://ollama.example.com"
             with self.assertRaisesRegex(RuntimeError, "loopback-only local HTTP"):
                 worker.ensure_config()
             worker.OLLAMA_BASE_URL = "http://127.0.0.1:11434"
             worker.ensure_config()
         finally:
-            worker.OLLAMA_BASE_URL = old
+            worker.OLLAMA_BASE_URL, worker.MCP_URL, worker.MCP_TOKEN, worker.USE_NETWORK_SECRET = old
 
     def test_workspace_context_skips_secret_named_files(self):
         old_cwd = Path.cwd()

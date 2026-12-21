@@ -63,6 +63,11 @@ export interface IModelProviderAdapter {
   listSupportedModels(): ProviderModelSpec[];
   probeHealth(): Promise<ProviderHealthReport>;
   generateText(params: UniversalGenerateParams): Promise<UniversalGenerateResult>;
+  streamText?(
+    params: UniversalGenerateParams,
+    onToken: (delta: string) => void,
+    signal?: AbortSignal
+  ): Promise<UniversalGenerateResult>;
 }
 
 // ============================================================================
@@ -584,9 +589,14 @@ export class GrokProviderAdapter implements IModelProviderAdapter {
 export class LocalOllamaAdapter implements IModelProviderAdapter {
   readonly providerId: ProviderId = 'local-ollama';
   readonly displayName = 'Local Model Inference (Ollama / vLLM / llama.cpp)';
+  private discoveredModels: ProviderModelSpec[] = [];
 
   private getEndpoint(): string {
-    return process.env.LOCAL_LLM_BASE_URL || process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434';
+    return (process.env.LOCAL_LLM_BASE_URL || process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434').replace(/\/+$/, '');
+  }
+
+  private getDefaultModel(): string {
+    return process.env.OLLAMA_MODEL_ID?.trim() || this.discoveredModels[0]?.modelId || 'qwen2.5:1.5b';
   }
 
   isConfigured(): boolean {
@@ -594,62 +604,58 @@ export class LocalOllamaAdapter implements IModelProviderAdapter {
   }
 
   listSupportedModels(): ProviderModelSpec[] {
-    return [
+    return this.discoveredModels.length > 0 ? [...this.discoveredModels] : [
       {
-        modelId: 'qwen2.5-coder:7b',
-        displayName: 'Qwen 2.5 Coder 7B (Fast Local)',
-        contextWindow: 32768,
-        supportsStreaming: true,
-        supportsTools: true,
-        costPer1MTokensUsd: 0.0
-      },
-      {
-        modelId: 'deepseek-r1:8b',
-        displayName: 'DeepSeek R1 8B (Local Reasoning)',
+        modelId: this.getDefaultModel(),
+        displayName: this.getDefaultModel() + ' (local default; installed state unverified)',
         contextWindow: 32768,
         supportsStreaming: true,
         supportsTools: false,
-        costPer1MTokensUsd: 0.0
-      },
-      {
-        modelId: 'llama3.3:70b',
-        displayName: 'Llama 3.3 70B (High-Performance Local)',
-        contextWindow: 128000,
-        supportsStreaming: true,
-        supportsTools: true,
         costPer1MTokensUsd: 0.0
       }
     ];
   }
 
+  private async discoverInstalledModels(signal?: AbortSignal): Promise<ProviderModelSpec[]> {
+    const response = await fetch(`${this.getEndpoint()}/api/tags`, {
+      signal: signal || AbortSignal.timeout(5000)
+    });
+    if (!response.ok) {
+      throw new Error(`Ollama model discovery returned HTTP ${response.status}`);
+    }
+    const body = await response.json() as { models?: Array<{ name?: string; model?: string; details?: { family?: string; parameter_size?: string } }> };
+    const models = Array.isArray(body.models) ? body.models : [];
+    this.discoveredModels = models
+      .map(entry => {
+        const modelId = String(entry.name || entry.model || '').trim();
+        if (!modelId) return null;
+        const size = entry.details?.parameter_size ? ' · ' + entry.details.parameter_size : '';
+        return {
+          modelId,
+          displayName: modelId + size,
+          contextWindow: 32768,
+          supportsStreaming: true,
+          supportsTools: false,
+          costPer1MTokensUsd: 0.0
+        } satisfies ProviderModelSpec;
+      })
+      .filter((model): model is ProviderModelSpec => model !== null);
+    return [...this.discoveredModels];
+  }
+
   async probeHealth(): Promise<ProviderHealthReport> {
-    const endpoint = this.getEndpoint();
     const now = new Date().toISOString();
     const t0 = Date.now();
     try {
-      const res = await fetch(`${endpoint}/api/tags`, {
-        signal: AbortSignal.timeout(2000)
-      });
-      const latencyMs = Date.now() - t0;
-      if (res.ok) {
-        return {
-          providerId: this.providerId,
-          displayName: this.displayName,
-          status: 'operational',
-          latencyMs,
-          modelsCount: this.listSupportedModels().length,
-          lastCheckedAt: now,
-          error: null
-        };
-      }
+      const models = await this.discoverInstalledModels();
       return {
         providerId: this.providerId,
         displayName: this.displayName,
-        status: 'unreachable',
-        latencyMs,
-        modelsCount: this.listSupportedModels().length,
+        status: 'operational',
+        latencyMs: Date.now() - t0,
+        modelsCount: models.length,
         lastCheckedAt: now,
-        error: `Local endpoint returned HTTP ${res.status}`
+        error: models.length === 0 ? 'Ollama is reachable, but it reports zero installed models.' : null
       };
     } catch (err: any) {
       return {
@@ -657,48 +663,55 @@ export class LocalOllamaAdapter implements IModelProviderAdapter {
         displayName: this.displayName,
         status: 'unreachable',
         latencyMs: Date.now() - t0,
-        modelsCount: this.listSupportedModels().length,
+        modelsCount: 0,
         lastCheckedAt: now,
-        error: `Local endpoint ${endpoint} offline: ${err?.message || 'connection refused'}`
+        error: `Local Ollama endpoint ${this.getEndpoint()} unavailable: ${err?.message || 'connection failed'}`
       };
     }
   }
 
   async generateText(params: UniversalGenerateParams): Promise<UniversalGenerateResult> {
     const endpoint = this.getEndpoint();
-    const model = params.modelId || 'qwen2.5-coder:7b';
-    const t0 = Date.now();
+    const model = params.modelId || this.getDefaultModel();
+    const startedAt = Date.now();
     try {
-      const res = await fetch(`${endpoint}/api/generate`, {
+      const response = await fetch(`${endpoint}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model,
-          prompt: params.prompt,
-          system: params.systemInstruction,
-          stream: false
+          messages: [
+            ...(params.systemInstruction ? [{ role: 'system', content: params.systemInstruction }] : []),
+            { role: 'user', content: params.prompt }
+          ],
+          stream: false,
+          options: {
+            ...(params.maxTokens ? { num_predict: Math.max(16, Math.min(8192, Math.floor(params.maxTokens))) } : {}),
+            ...(params.temperature !== undefined ? { temperature: Math.max(0, Math.min(2, params.temperature)) } : {})
+          }
         }),
-        signal: AbortSignal.timeout(10000)
+        signal: AbortSignal.timeout(180000)
       });
-
-      const latencyMs = Date.now() - t0;
-      if (!res.ok) {
-        return {
-          ok: false,
-          providerId: this.providerId,
-          modelId: model,
-          text: '',
-          latencyMs,
-          error: `Ollama returned HTTP ${res.status}`
-        };
+      const latencyMs = Date.now() - startedAt;
+      if (!response.ok) {
+        const body = (await response.text()).slice(0, 1000);
+        return { ok: false, providerId: this.providerId, modelId: model, text: '', latencyMs, error: `Ollama returned HTTP ${response.status}: ${body}` };
       }
-
-      const data = await res.json();
+      const data = await response.json() as {
+        message?: { content?: string };
+        prompt_eval_count?: number;
+        eval_count?: number;
+        error?: string;
+      };
+      if (data.error) {
+        return { ok: false, providerId: this.providerId, modelId: model, text: '', latencyMs, error: data.error };
+      }
+      const text = data.message?.content || '';
       return {
         ok: true,
         providerId: this.providerId,
         modelId: model,
-        text: data.response || '',
+        text,
         latencyMs,
         tokensUsed: {
           prompt: data.prompt_eval_count || 0,
@@ -712,8 +725,129 @@ export class LocalOllamaAdapter implements IModelProviderAdapter {
         providerId: this.providerId,
         modelId: model,
         text: '',
-        latencyMs: Date.now() - t0,
+        latencyMs: Date.now() - startedAt,
         error: `Local Ollama generation failed: ${err?.message || 'timeout/offline'}`
+      };
+    }
+  }
+
+  async streamText(
+    params: UniversalGenerateParams,
+    onToken: (delta: string) => void,
+    signal?: AbortSignal
+  ): Promise<UniversalGenerateResult> {
+    const endpoint = this.getEndpoint();
+    const model = params.modelId || this.getDefaultModel();
+    const startedAt = Date.now();
+    let output = '';
+    let promptTokens = 0;
+    let completionTokens = 0;
+    try {
+      const response = await fetch(`${endpoint}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          messages: [
+            ...(params.systemInstruction ? [{ role: 'system', content: params.systemInstruction }] : []),
+            { role: 'user', content: params.prompt }
+          ],
+          stream: true,
+          options: {
+            ...(params.maxTokens ? { num_predict: Math.max(16, Math.min(8192, Math.floor(params.maxTokens))) } : {}),
+            ...(params.temperature !== undefined ? { temperature: Math.max(0, Math.min(2, params.temperature)) } : {})
+          }
+        }),
+        signal: signal || AbortSignal.timeout(180000)
+      });
+      if (!response.ok) {
+        const body = (await response.text()).slice(0, 1000);
+        return {
+          ok: false,
+          providerId: this.providerId,
+          modelId: model,
+          text: '',
+          latencyMs: Date.now() - startedAt,
+          error: `Ollama returned HTTP ${response.status}: ${body}`
+        };
+      }
+      if (!response.body) {
+        return {
+          ok: false,
+          providerId: this.providerId,
+          modelId: model,
+          text: '',
+          latencyMs: Date.now() - startedAt,
+          error: 'Ollama streaming response did not include a readable body.'
+        };
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let done = false;
+      while (!done) {
+        const chunk = await reader.read();
+        done = chunk.done;
+        buffer += decoder.decode(chunk.value || new Uint8Array(), { stream: !done });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed) continue;
+          const event = JSON.parse(trimmed) as {
+            message?: { content?: string };
+            prompt_eval_count?: number;
+            eval_count?: number;
+            error?: string;
+            done?: boolean;
+          };
+          if (event.error) throw new Error(event.error);
+          const delta = event.message?.content || '';
+          if (delta) {
+            output += delta;
+            onToken(delta);
+          }
+          if (typeof event.prompt_eval_count === 'number') promptTokens = event.prompt_eval_count;
+          if (typeof event.eval_count === 'number') completionTokens = event.eval_count;
+        }
+      }
+      if (buffer.trim()) {
+        const event = JSON.parse(buffer.trim()) as {
+          message?: { content?: string };
+          prompt_eval_count?: number;
+          eval_count?: number;
+          error?: string;
+        };
+        if (event.error) throw new Error(event.error);
+        const delta = event.message?.content || '';
+        if (delta) {
+          output += delta;
+          onToken(delta);
+        }
+        if (typeof event.prompt_eval_count === 'number') promptTokens = event.prompt_eval_count;
+        if (typeof event.eval_count === 'number') completionTokens = event.eval_count;
+      }
+      return {
+        ok: true,
+        providerId: this.providerId,
+        modelId: model,
+        text: output,
+        latencyMs: Date.now() - startedAt,
+        tokensUsed: {
+          prompt: promptTokens,
+          completion: completionTokens,
+          total: promptTokens + completionTokens
+        }
+      };
+    } catch (err: any) {
+      return {
+        ok: false,
+        providerId: this.providerId,
+        modelId: model,
+        text: output,
+        latencyMs: Date.now() - startedAt,
+        error: err?.message || 'Local Ollama streaming failed.'
       };
     }
   }
@@ -808,6 +942,19 @@ class ProviderAdapterRegistry {
     const providerId = params.providerId || 'google-genai';
     const adapter = this.getAdapter(providerId);
     return await adapter.generateText(params);
+  }
+
+  async streamGenerate(
+    params: UniversalGenerateParams,
+    onToken: (delta: string) => void,
+    signal?: AbortSignal
+  ): Promise<UniversalGenerateResult> {
+    const providerId = params.providerId || 'google-genai';
+    const adapter = this.getAdapter(providerId);
+    if (adapter.streamText) return await adapter.streamText(params, onToken, signal);
+    const result = await adapter.generateText(params);
+    if (result.ok && result.text) onToken(result.text);
+    return result;
   }
 }
 

@@ -336,6 +336,7 @@ function getWorkspaceFilesystemDiagnostic(): { dfText: string; measurement: Diag
 }
 
 async function startServer() {
+  assertCloudRunPersistencePolicy(process.env);
   assertOperatorAuthConfiguration();
   const app = express();
   // Forwarded identity/client headers are untrusted unless a specific proxy chain is configured.

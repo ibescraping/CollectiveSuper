@@ -2,7 +2,7 @@
 
 ## Release gate
 
-The production container is now defined in the root `Dockerfile` and is built and smoke-tested by GitHub Actions. That closes the missing-container-build gap; it does **not** make the current control plane production-safe on Cloud Run.
+The production container is now defined in the root `Dockerfile` and is built and smoke-tested by GitHub Actions. That closes the missing-container-build gap; it does **not** make the current control plane production-safe on Cloud Run. The application itself also checks the Cloud Run runtime environment and refuses production startup without the explicit disposable-state flag.
 
 The application stores its SQLite database in WAL mode, Ed25519 identity material, task state, worktrees, and artifacts under `.data/sef`. Cloud Run service-instance storage is ephemeral and instance-local. The service manifest allows multiple instances, while this SQLite database and filesystem-backed identity store are not a shared multi-instance datastore.
 
@@ -90,7 +90,7 @@ export SERVICE_ACCOUNT="super-collective-runner@$(gcloud config get-value projec
 
 Set `MODEL_API_KEY_SECRET` and/or `SEF_KEY_ENCRYPTION_SECRET_NAME` only after the corresponding Secret Manager secret exists and the runtime service account has access.
 
-The opt-in is for disposable evaluation data only. A service restart, replacement, or revision change can discard local database and file state. A single-instance limit avoids replica divergence during this temporary evaluation; it does not provide durability.
+The shell opt-in enables the one-instance evaluation deployment and sets `SEF_ALLOW_EPHEMERAL_STATE=true` for the runtime startup gate. The runtime flag is intentionally absent from the Knative manifest. A service restart, replacement, or revision change can discard local database and file state. A single-instance limit avoids replica divergence during this temporary evaluation; it does not provide durability.
 
 The Knative manifest at `deploy/cloud-run/service.yaml` is a configuration template. It still contains project-specific image and service-account fields and must not be applied as a production release while PERSIST-01 is open.
 

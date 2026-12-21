@@ -10,7 +10,7 @@
     "start": "node server.ts",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "npm run test:factory && npm run test:platform && npm run test:router && npm run test:evidence && npm run test:evaluation && npm run test:blocked-challenge && npm run test:local-ollama-stream && npm run test:local-reasoning-task-policy && npm run test:antigravity-remote-mcp && npm run test:auth-token-lifecycle && npm run test:safe-outbound-and-usage",
+    "test": "npm run test:factory && npm run test:platform && npm run test:router && npm run test:evidence && npm run test:evaluation && npm run test:blocked-challenge && npm run test:local-ollama-stream && npm run test:local-reasoning-task-policy && npm run test:antigravity-remote-mcp && npm run test:auth-token-lifecycle && npm run test:safe-outbound-and-usage && npm run test:cloud-run-persistence-guard",
     "check": "npm run lint && npm run test && npm run build",
     "test:factory": "tsx test/capability-factory.ts",
     "test:platform": "tsx test/platform-upgrade.ts",
@@ -22,7 +22,8 @@
     "test:local-reasoning-task-policy": "tsx test/local-reasoning-task-policy.ts",
     "test:antigravity-remote-mcp": "tsx test/antigravity-remote-mcp.ts",
     "test:auth-token-lifecycle": "tsx test/auth-token-lifecycle.ts",
-    "test:safe-outbound-and-usage": "tsx test/safe-outbound-and-usage.ts"
+    "test:safe-outbound-and-usage": "tsx test/safe-outbound-and-usage.ts",
+    "test:cloud-run-persistence-guard": "tsx test/cloud-run-persistence-guard.ts"
   },
   "dependencies": {
     "@babel/parser": "^8.1.3",

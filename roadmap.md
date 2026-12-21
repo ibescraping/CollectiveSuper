@@ -378,3 +378,12 @@ Local Ollama, BIG5 and Antigravity Remote remain the legitimate paths for reduci
 - Status: script and documentation hardened; no cloud deployment performed.
 
 **Release policy:** a successful Docker build proves packaging and boot compatibility. It does not prove durable state, live service readiness, remote agent connectivity, or production deployment safety. Keep PR #1 in draft until PERSIST-01 and post-deployment verification are complete.
+
+
+### Runtime enforcement for PERSIST-01
+
+- [x] Add a startup policy check that detects Cloud Run through the platform-provided `K_SERVICE` environment variable.
+- [x] Refuse production startup on Cloud Run unless `SEF_ALLOW_EPHEMERAL_STATE=true` is explicitly supplied.
+- [x] Only the disposable evaluation deployment helper supplies that runtime opt-in; the Knative manifest omits it.
+- [x] Add regression coverage for local development, production outside Cloud Run, blocked Cloud Run production startup, invalid opt-in, and explicit disposable opt-in.
+- Status: implemented; final branch-head CI verification pending. This gate does not substitute for PERSIST-01 durable-state migration.

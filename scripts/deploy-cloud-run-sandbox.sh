@@ -77,6 +77,7 @@ gcloud beta run deploy "${SERVICE_NAME}" \
   --max 1 \
   --service-account "${SERVICE_ACCOUNT}" \
   --set-secrets "${SECRETS}" \
+  --set-env-vars "SEF_ALLOW_EPHEMERAL_STATE=true" \
   --port 3000 \
   --allow-unauthenticated
 

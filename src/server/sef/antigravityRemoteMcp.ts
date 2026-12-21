@@ -501,6 +501,11 @@ function rpcError(id: string | number | null | undefined, code: number, message:
   return { jsonrpc: '2.0', id: id ?? null, error: { code, message } };
 }
 
+function isValidJsonRpcId(value: unknown): value is string | number {
+  if (typeof value === 'string') return value.length <= 200;
+  return typeof value === 'number' && Number.isSafeInteger(value);
+}
+
 type AntigravityToolFieldSchema = {
   type?: 'string' | 'integer';
   minLength?: number;
@@ -558,7 +563,7 @@ function validateAntigravityToolArguments(toolName: string, args: Record<string,
         return 'Tool argument ' + key + ' exceeds its maximum length.';
       }
     } else if (field.type === 'integer') {
-      if (typeof value !== 'number' || !Number.isInteger(value)) {
+      if (typeof value !== 'number' || !Number.isSafeInteger(value)) {
         return 'Tool argument ' + key + ' must be an integer.';
       }
       if (field.minimum !== undefined && value < field.minimum) {
@@ -585,27 +590,56 @@ export function handleAntigravityMcpRpc(
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     return rpcError(null, -32600, 'Invalid JSON-RPC request.');
   }
+
   const message = input as Partial<AntigravityMcpRpcMessage>;
-  const id = message.id;
-  if (message.jsonrpc !== '2.0' || typeof message.method !== 'string' ||
-      (id !== undefined && id !== null && typeof id !== 'string' && typeof id !== 'number')) {
-    return rpcError(id ?? null, -32600, 'Invalid JSON-RPC request.');
+  const hasId = Object.prototype.hasOwnProperty.call(message, 'id');
+  const rawId = message.id as unknown;
+  if (
+    message.jsonrpc !== '2.0' ||
+    typeof message.method !== 'string' ||
+    message.method.length === 0 ||
+    message.method.length > 128
+  ) {
+    const safeId = hasId && isValidJsonRpcId(rawId) ? rawId : null;
+    return rpcError(safeId, -32600, 'Invalid JSON-RPC request.');
   }
-  if (message.method === 'notifications/initialized' || message.method === 'notifications/cancelled') {
+
+  if (hasId && !isValidJsonRpcId(rawId)) {
+    return rpcError(null, -32600, 'JSON-RPC request id must be a string or safe integer.');
+  }
+
+  if (message.method.startsWith('notifications/')) {
+    if (hasId) return rpcError(null, -32600, 'JSON-RPC notifications must not include an id.');
     return null;
   }
-  if (message.method === 'ping') {
-    return { jsonrpc: '2.0', id: id ?? null, result: {} };
+
+  if (!hasId) {
+    return rpcError(null, -32600, 'JSON-RPC requests must include a string or integer id.');
   }
+  const id = rawId as string | number;
+
+  const rawParams = message.params === undefined ? {} : message.params;
+  if (!rawParams || typeof rawParams !== 'object' || Array.isArray(rawParams)) {
+    return rpcError(id, -32602, 'MCP request params must be an object.');
+  }
+  const params = rawParams as Record<string, unknown>;
+
+  if (message.method === 'ping') {
+    if (Object.keys(params).length > 0) {
+      return rpcError(id, -32602, 'ping does not accept parameters.');
+    }
+    return { jsonrpc: '2.0', id, result: {} };
+  }
+
   if (message.method === 'initialize') {
-    const requested = String((message.params as Record<string, unknown> | undefined)?.protocolVersion || '');
+    const requested = params.protocolVersion;
     const supported = ['2025-06-18', '2025-03-26', '2024-11-05'];
-    if (!supported.includes(requested)) {
+    if (typeof requested !== 'string' || !supported.includes(requested)) {
       return rpcError(id, -32602, 'Unsupported MCP protocol version.');
     }
     return {
       jsonrpc: '2.0',
-      id: id ?? null,
+      id,
       result: {
         protocolVersion: requested,
         capabilities: { tools: { listChanged: false } },
@@ -613,22 +647,44 @@ export function handleAntigravityMcpRpc(
       }
     };
   }
+
   if (message.method === 'tools/list') {
+    const unsupported = Object.keys(params).filter(key => key !== 'cursor' && key !== '_meta');
+    if (unsupported.length > 0 || (params.cursor !== undefined && typeof params.cursor !== 'string')) {
+      return rpcError(id, -32602, 'tools/list received invalid parameters.');
+    }
+    if (params._meta !== undefined && (!params._meta || typeof params._meta !== 'object' || Array.isArray(params._meta))) {
+      return rpcError(id, -32602, 'tools/list _meta must be an object.');
+    }
     const capabilities = Array.isArray(principal.capabilities) ? principal.capabilities : [];
     const tools = ANTIGRAVITY_MCP_TOOLS.filter(tool =>
       capabilities.includes(ANTIGRAVITY_TOOL_REQUIRED_SCOPE[tool.name])
     );
     return {
       jsonrpc: '2.0',
-      id: id ?? null,
+      id,
       result: { tools }
     };
   }
+
   if (message.method === 'tools/call') {
-    const params = message.params || {};
-    const name = String(params.name || '');
-    const args = params.arguments;
-    if (id === undefined || id === null) return rpcError(null, -32600, 'tools/call requires a request id.');
+    const unsupported = Object.keys(params).filter(key => key !== 'name' && key !== 'arguments' && key !== '_meta');
+    if (unsupported.length > 0) {
+      return rpcError(id, -32602, 'tools/call received unsupported parameters.');
+    }
+    if (params._meta !== undefined && (!params._meta || typeof params._meta !== 'object' || Array.isArray(params._meta))) {
+      return rpcError(id, -32602, 'tools/call _meta must be an object.');
+    }
+
+    const name = params.name;
+    if (typeof name !== 'string' || name.length === 0 || name.length > 128) {
+      return rpcError(id, -32602, 'tools/call requires a valid tool name.');
+    }
+    const args = params.arguments === undefined ? {} : params.arguments;
+    if (!args || typeof args !== 'object' || Array.isArray(args)) {
+      return rpcError(id, -32602, 'Tool arguments must be an object.');
+    }
+
     const tool = ANTIGRAVITY_MCP_TOOLS.find(item => item.name === name);
     if (!tool) {
       return rpcError(id, -32602, 'Unknown Antigravity BIG5 tool.');
@@ -638,9 +694,7 @@ export function handleAntigravityMcpRpc(
     if (!requiredScope || !capabilities.includes(requiredScope)) {
       return rpcError(id, -32003, 'The Antigravity principal lacks the capability required by this tool.');
     }
-    if (!args || typeof args !== 'object' || Array.isArray(args)) {
-      return rpcError(id, -32602, 'Tool arguments must be an object.');
-    }
+
     const validationError = validateAntigravityToolArguments(name, args as Record<string, unknown>);
     if (validationError) {
       return rpcError(id, -32602, validationError);
@@ -667,6 +721,6 @@ export function handleAntigravityMcpRpc(
       };
     }
   }
-  if (message.method.startsWith('notifications/')) return null;
+
   return rpcError(id, -32601, 'Method not found.');
 }

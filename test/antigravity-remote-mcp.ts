@@ -164,3 +164,64 @@ console.log('[PASS] Unsupported versions, unknown tools, and malformed requests 
 
 assert.equal(ANTIGRAVITY_MCP_TOOLS.every(tool => tool.inputSchema.additionalProperties === false), true);
 console.log('[PASS] Every published tool schema rejects undeclared input fields.');
+
+
+const invalidIds: unknown[] = [null, true, false, 1.5, Number.MAX_SAFE_INTEGER + 1, {}, []];
+for (const invalidId of invalidIds) {
+  const response = handleAntigravityMcpRpc({
+    jsonrpc: '2.0',
+    id: invalidId,
+    method: 'ping'
+  }, principal, services);
+  assert.equal((response?.error as Record<string, unknown>).code, -32600);
+  assert.equal(response?.id, null);
+}
+assert.equal(calls.length, 1);
+console.log('[PASS] Antigravity RPC rejects null, boolean, fractional, unsafe, and structured request IDs.');
+
+const notificationWithId = handleAntigravityMcpRpc({
+  jsonrpc: '2.0',
+  id: 'notification-id',
+  method: 'notifications/initialized'
+}, principal, services);
+assert.equal((notificationWithId?.error as Record<string, unknown>).code, -32600);
+const malformedParams: unknown[] = [[], 'params', 1, null];
+for (const params of malformedParams) {
+  const response = handleAntigravityMcpRpc({
+    jsonrpc: '2.0',
+    id: 'invalid-params',
+    method: 'tools/list',
+    params
+  }, principal, services);
+  assert.equal((response?.error as Record<string, unknown>).code, -32602);
+}
+const invalidToolName = handleAntigravityMcpRpc({
+  jsonrpc: '2.0',
+  id: 'invalid-tool-name',
+  method: 'tools/call',
+  params: { name: { toString: 'big5_get_task_inbox' }, arguments: {} }
+}, principal, services);
+assert.equal((invalidToolName?.error as Record<string, unknown>).code, -32602);
+const undeclaredMethodParam = handleAntigravityMcpRpc({
+  jsonrpc: '2.0',
+  id: 'undeclared-method-param',
+  method: 'tools/call',
+  params: { name: 'big5_get_task_inbox', arguments: {}, shell: true }
+}, principal, services);
+assert.equal((undeclaredMethodParam?.error as Record<string, unknown>).code, -32602);
+const invalidToolArguments = handleAntigravityMcpRpc({
+  jsonrpc: '2.0',
+  id: 'array-tool-arguments',
+  method: 'tools/call',
+  params: { name: 'big5_get_task_inbox', arguments: [] }
+}, principal, services);
+assert.equal((invalidToolArguments?.error as Record<string, unknown>).code, -32602);
+const invalidListParam = handleAntigravityMcpRpc({
+  jsonrpc: '2.0',
+  id: 'unknown-list-param',
+  method: 'tools/list',
+  params: { unrecognized: true }
+}, principal, services);
+assert.equal((invalidListParam?.error as Record<string, unknown>).code, -32602);
+assert.equal(calls.length, 1);
+console.log('[PASS] Antigravity RPC validates request params and tool names before dispatch.');

@@ -138,6 +138,7 @@ import {
 import { listOtelEvents, redactSensitiveString } from './src/server/sef/observability.ts';
 import {
   AuthenticatedRequest,
+  assertOperatorAuthConfiguration,
   authenticateOperatorPasscode,
   claimOperatorPasscode,
   getOperatorAuthStatus,
@@ -333,6 +334,7 @@ function getWorkspaceFilesystemDiagnostic(): { dfText: string; measurement: Diag
 }
 
 async function startServer() {
+  assertOperatorAuthConfiguration();
   const app = express();
   // Forwarded identity/client headers are untrusted unless a specific proxy chain is configured.
   // The control plane currently derives authentication exclusively from verified Bearer credentials.

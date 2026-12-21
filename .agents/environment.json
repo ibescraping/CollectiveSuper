@@ -1,0 +1,9 @@
+{
+  "install": "bash scripts/antigravity-ollama-setup.sh",
+  "terminals": [
+    {
+      "name": "BIG5 Ollama Worker",
+      "command": "python3 scripts/antigravity_ollama_worker.py --poll-seconds 10"
+    }
+  ]
+}

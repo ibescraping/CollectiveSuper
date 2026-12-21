@@ -25,6 +25,7 @@ import {
   sendShellSignal
 } from './src/server/sandboxAdapter.ts';
 import { generateProjectManifest, verifyWorkspaceAgainstManifest } from './src/server/workspaceManifest.ts';
+import { createGeminiCredentialInspectorRouter } from './src/server/sef/geminiCredentialInspector.ts';
 import {
   runChiefEngineer,
   runChiefEngineerStream,
@@ -304,15 +305,21 @@ function getWorkspaceFilesystemDiagnostic(): { dfText: string; measurement: Diag
 
 async function startServer() {
   const app = express();
+  // Credential inspector requests are parsed with a strict size limit and are deliberately
+  // excluded from the generic raw-body capture so candidate credentials are not duplicated.
+  app.use('/api/gemini/credential-inspector', express.json({ limit: '16kb' }));
   app.use(
     express.json({
       limit: '500mb',
       verify: (req: any, _res, buf) => {
-        req.rawBody = buf.toString('utf8');
+        if (!String(req.originalUrl || '').startsWith('/api/gemini/credential-inspector')) {
+          req.rawBody = buf.toString('utf8');
+        }
       }
     })
   );
   app.use(express.urlencoded({ extended: true, limit: '500mb' }));
+  app.use('/api/gemini/credential-inspector', createGeminiCredentialInspectorRouter());
 
   // API Route: Cryptographic Workspace Manifest
   app.get('/api/workspace/manifest', (_req, res) => {

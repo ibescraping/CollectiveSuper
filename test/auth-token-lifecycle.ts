@@ -61,10 +61,11 @@ function main() {
   try {
     process.env.NODE_ENV = 'production';
     delete process.env.SEF_SESSION_SECRET;
-    assert.throws(assertOperatorAuthConfiguration, /SEF_SESSION_SECRET/);
-    process.env.SEF_SESSION_SECRET = 'short-secret';
+    delete process.env.SEF_OPERATOR_PASSCODE;
     assert.throws(assertOperatorAuthConfiguration, /SEF_SESSION_SECRET/);
     process.env.SEF_SESSION_SECRET = 's'.repeat(32);
+    assert.throws(assertOperatorAuthConfiguration, /SEF_OPERATOR_PASSCODE/);
+    process.env.SEF_OPERATOR_PASSCODE = 'p'.repeat(16);
     assert.doesNotThrow(assertOperatorAuthConfiguration);
   } finally {
     if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
@@ -72,7 +73,17 @@ function main() {
     if (previousSessionSecret === undefined) delete process.env.SEF_SESSION_SECRET;
     else process.env.SEF_SESSION_SECRET = previousSessionSecret;
   }
-  console.log('[PASS] Production startup requires a stable session-signing secret of at least 32 bytes.');
+  console.log('[PASS] Production startup requires a stable signing secret and a strong operator passcode.');
+
+  const previousMode = process.env.NODE_ENV;
+  try {
+    process.env.NODE_ENV = 'production';
+    assert.equal(isInitialOperatorClaimEnabled(), false, 'Production must never expose the first-claim flow.');
+  } finally {
+    if (previousMode === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousMode;
+  }
+  console.log('[PASS] Initial administrator claim is disabled in production.');
 
   const operator = issueOperatorToken('operator:auth-regression');
   const operatorHeader = `Bearer ${operator.token}`;

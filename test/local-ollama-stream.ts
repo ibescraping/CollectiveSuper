@@ -70,6 +70,14 @@ async function main(): Promise<void> {
     console.log('[PASS] Ollama model discovery reports the models actually installed.');
     console.log('[PASS] Ollama streaming forwards incremental chunks and final usage metadata.');
 
+    process.env.OLLAMA_BASE_URL = 'http://example.com:11434';
+    delete process.env.OLLAMA_ALLOW_REMOTE;
+    const remoteHttp = await new LocalOllamaAdapter().probeHealth();
+    assert.equal(remoteHttp.status, 'unreachable');
+    assert.match(remoteHttp.error || '', /require HTTPS and OLLAMA_ALLOW_REMOTE=true/);
+    process.env.OLLAMA_BASE_URL = 'http://127.0.0.1:11434';
+    console.log('[PASS] Non-loopback Ollama endpoints require explicit HTTPS opt-in.');
+
     globalThis.fetch = (async (input: RequestInfo | URL) => {
       const url = String(input);
       if (url.endsWith('/api/chat')) return new Response('upstream unavailable', { status: 503 });

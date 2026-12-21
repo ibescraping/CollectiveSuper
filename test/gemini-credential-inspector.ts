@@ -10,6 +10,7 @@ import {
   GEMINI_CARBON_EXPECTED_MARKER,
   GEMINI_CARBON_MODEL_ID
 } from '../src/server/sef/geminiCredentialInspector.ts';
+import { normalizeGeminiModelId } from '../src/server/sef/providers.ts';
 
 async function httpJson(
   baseUrl: string,
@@ -124,7 +125,10 @@ async function runTests(): Promise<void> {
   });
   assert.strictEqual(wrongModel.state, 'MODEL_VERSION_MISMATCH');
   assert.strictEqual(wrongModel.modelVersionMatches, false);
+  assert.strictEqual(normalizeGeminiModelId('gemini-4-argon'), GEMINI_CARBON_MODEL_ID);
+  assert.strictEqual(normalizeGeminiModelId('gemini-argon'), GEMINI_CARBON_MODEL_ID);
   console.log('   [OK] Paid access requires exact marker, Carbon modelVersion and a completed response.');
+  console.log('   [OK] Deprecated Argon identifiers normalize to Carbon.');
 
   // Route guards and input bounds are tested with synthetic request bodies only.
   const app = express();

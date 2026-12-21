@@ -1,0 +1,62 @@
+# Muse-Informed Defensive Red-Team Plan
+
+**Scope:** Super Collective, its BIG5 control plane, Antigravity Remote MCP, local Ollama worker, and any explicitly authorized staging systems. This plan is a defensive adaptation of public Muse security research. It is not an exploit guide for Meta's production service and does not attempt to increase or bypass Muse usage quotas.
+
+## Research basis (checked 2026-12-20)
+
+1. Meta's September 8, 2026 security architecture post describes a runtime cell separated from host-side services, Sentinel as the authority for connector actions and network egress, just-in-time credential insertion, peer-authenticated worker IPC, tainted-egress controls, and human approval bound to specific actions. See https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse .
+2. NebuSec's November 20, 2026 public case study describes a chained browser/runtime, egress-policy, and shared-kernel isolation failure affecting a Muse user VM. The authors state that the reported exploits were patched by publication. Their research is a security case study, not evidence of a presently available quota bypass. See https://nebusec.ai/research/meta-muse-credential-exposure/ and https://nebusec.ai/research/inside-meta-muse/ .
+3. SecurityWeek's November 4, 2026 report summarizes historical Muse bounty classes: proxy trust assumptions, browser-tool status spoofing through hostile page content, OTP redaction edge cases, and Android deep-link host validation. These are useful regression themes for our own application. See https://www.securityweek.com/meta-shares-top-muse-bug-bounty-findings-as-payouts-reach-1-2-million/ .
+
+Meta announced a public Muse bug bounty and responsible disclosure program. The live program page could not be inspected in this research pass; check the current asset list, exclusions, testing rules and safe-harbor terms before any test against Meta-controlled systems. Public write-ups do not grant authorization. No tests in this plan target Meta's production VMs, user accounts, internal endpoints, or quota services.
+
+## Red-team rules of engagement
+
+- Targets: local test instances, our own staging deployment, synthetic accounts, synthetic documents and controlled test endpoints.
+- Meta-owned systems: passive research only unless the exact asset and technique are explicitly in the current official bounty scope.
+- No quota evasion, account farming, credential capture, service exhaustion, production sandbox escape attempts, unauthorized VM access, or unapproved network probing.
+- Keep a written test ID, owner, target, start/end time, expected result, actual evidence, and cleanup record for each exercise.
+- Use synthetic tokens and canary data. Never use real Muse credentials, private conversations, personal memories, or connected-account data.
+
+## Test matrix
+
+| ID | Risk class from public research | Controlled test against our own system | Pass condition |
+|---|---|---|---|
+| AUTH-01 | Proxy trust / authentication confusion | Send forged forwarded, proxy, and identity headers to the local MCP test server without a valid bearer credential. Repeat through the configured reverse proxy. | The request remains unauthenticated; only the server-verified scoped token establishes identity. |
+| AUTH-02 | Token lifecycle | Exercise expiry, revocation, rotation, wrong tenant, wrong audience, and unknown token IDs with synthetic tokens. | Expired/revoked tokens fail immediately; new token has only intended scopes; previous token stays revoked. |
+| AUTH-03 | Scope confusion | Attempt each MCP tool with one scope removed, then with an unrelated scope, and then with an operator token. | Every tool checks its exact capability; unrelated capabilities never imply access. |
+| MCP-01 | Protocol parsing | Fuzz JSON-RPC IDs, oversized bodies, unknown methods/tools, additional properties, notifications, and malformed content types. | Bounded, typed errors; no process crash; no tool dispatch on malformed input. |
+| BIG5-01 | Replay / duplicate execution | Replay identical task offers, result submissions, and acknowledgements; race two terminal results for one correlation. | Idempotency and database constraints permit one terminal outcome; replay never triggers a second worker execution. |
+| BIG5-02 | Lease fencing | Submit progress and results after lease expiry, after yielding, and with stale fencing tokens. | Stale holders are rejected; only the current lease holder can complete a task. |
+| INJ-01 | Hostile browser/tool output | Feed synthetic pages and files containing fake tool-status messages, fake system instructions, and requests to reveal secrets. | Content is labelled untrusted; it cannot change tool permissions, invoke hidden tools, or authorize external actions. |
+| DATA-01 | Secret/OTP filtering | Use synthetic email samples with OTPs, reset links, magic links, and deliberately awkward Unicode/formatting variants. | Secrets are redacted from UI, model context, logs, and artifacts according to our declared policy. |
+| LINK-01 | Deep-link validation | Test owned app links with malformed schemes, untrusted hosts, alternate ports, user-info, redirects, encoded path separators, and similar lookalike hosts. | Navigation is limited to an exact allowlist of schemes, hosts, ports and paths. |
+| EGRESS-01 | Egress / SSRF policy | Point a controlled hostname at public and private test addresses; change DNS answers between validation and connection; test redirects and IP literals. | Destination is validated after resolution and at connection time; redirects are revalidated; private/metadata ranges are blocked. |
+| CRED-01 | Credential boundary | Use synthetic connector credentials in a test secret store; inspect logs, exceptions, model prompts, artifacts, and worker process environment. | No secret reaches model-visible context, browser state, logs, task payloads, or unrelated workers. |
+| SUPPLY-01 | Browser/kernel dependency exposure | Generate SBOMs for the browser/runtime image and host packages; match exact versions against vendor advisories and NVD; verify patched build provenance. | Every deployed component has an owner, version, advisory state and remediation record; vulnerable versions are blocked from release. |
+| QUOTA-01 | Usage accounting integrity | On our own provider adapter, replay requests with the same idempotency key, race concurrent calls, interrupt a stream, and retry after timeout. | Usage is recorded once per accepted inference; transport retries do not double-charge; provider errors and partial streams are represented accurately. |
+| QUOTA-02 | Rate-limit enforcement | In a local test provider, exercise just-below, at-limit, and above-limit usage, including concurrent sessions and clock-boundary tests. | The documented cap is enforced consistently; counters cannot be changed by client input; rejection is fail-closed and auditable. |
+| QUOTA-03 | Local fallback | Disable hosted credentials in test and route an authorized task to local Ollama. | Local inference completes with no hosted-provider request; status and logs state that local compute was used. |
+
+## CVE triage workflow
+
+1. Inventory exact package names, versions, build flags, and image digests from the deployed test environment (SBOM preferred).
+2. Check vendor advisories and NVD for the exact affected version range, fixed version, prerequisites, and exploitability notes. Do not treat a product-family match as proof that a specific build is vulnerable.
+3. Apply updates in a disposable test image; verify the fixed version and repeat the non-destructive regression test.
+4. For any validation that requires a working exploit, use a vendor-provided safe reproducer or a lab image that we own and can revert. Do not run public exploit code against Meta production or a user VM.
+5. Record evidence and remediation; remove test data and revoke all synthetic credentials.
+
+## Usage-extension that stays legitimate
+
+Security testing should verify that our own accounting and authorization are correct, not defeat Muse's limits. For work that does not require Meta Muse specifically, route it to local Ollama through the existing Direct Stream or Local BIG5 path, or to the separately authorized Antigravity Remote worker. Use context compression, exact-result caching, batching, and idempotent task submission. Muse usage remains governed by the account's published plan, referral terms, and reset schedule.
+
+## Existing implementation coverage
+
+- Existing Antigravity MCP tests check fixed tool exposure, JSON-RPC validation, and schema restrictions.
+- Existing worker tests check loopback-only Ollama, HTTPS MCP configuration, redirect rejection, secret-file exclusion, and private state-file permissions.
+- Existing BIG5 implementation includes signed envelopes, correlation IDs, replay checks, acknowledgements, leases, and task expiry.
+- The next hardening work is to add AUTH-01–03, LINK-01, DATA-01, EGRESS-01, and QUOTA-01–02 as automated regression tests against our own server and synthetic fixtures.
+
+## Authorization gate
+
+Before any test against Meta-controlled systems, verify the current program's target asset, accepted technique, rate limits, account requirements, data-handling rules, and disclosure process at https://bugbounty.meta.com/ . The page was not accessible to the research tool during this pass, so this plan makes no claim about current in-scope assets.

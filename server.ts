@@ -1218,6 +1218,7 @@ async function startServer() {
             replyToMessageId: typeof payload.replyToMessageId === 'string' ? payload.replyToMessageId : null,
             issuedAt: record.envelope.issuedAt,
             verified: record.verified,
+            expired: !Number.isFinite(Date.parse(record.envelope.expiresAt)) || Date.parse(record.envelope.expiresAt) <= Date.now(),
             trustBoundary: 'UNTRUSTED_AGENT_MESSAGE',
             acknowledgedAt: record.acknowledgedAt,
             llmTokensUsed: 0,
@@ -1316,6 +1317,11 @@ async function startServer() {
       }
       const accepted = prior.some(record => (record.envelope.payload as Record<string, unknown>).status === 'accepted');
       const terminal = prior.some(record => ['completed', 'failed'].includes(String((record.envelope.payload as Record<string, unknown>).status || '')));
+      const originalExpiry = Date.parse(original.envelope.expiresAt);
+      const originalExpired = !Number.isFinite(originalExpiry) || originalExpiry <= Date.now();
+      if (originalExpired && !accepted) {
+        return res.status(410).json({ ok: false, code: 'MESSAGE_EXPIRED', error: 'The request expired before Muse Code accepted it.' });
+      }
       if (status === 'accepted' && prior.length > 0) {
         return res.status(409).json({ ok: false, code: 'REPLY_STATE_CONFLICT', error: 'This message already has a reply state.' });
       }

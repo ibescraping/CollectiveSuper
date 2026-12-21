@@ -25,6 +25,7 @@ export interface SafeOutboundRequestOptions {
   timeoutMs?: number;
   maxResponseBytes?: number;
   allowLoopbackInDev?: boolean;
+  allowLoopbackOnly?: boolean;
   resolveHost?: (hostname: string) => Promise<SafeResolvedAddress[]>;
 }
 
@@ -69,7 +70,7 @@ export async function safeOutboundRequest(
   options: SafeOutboundRequestOptions = {}
 ): Promise<SafeOutboundResult> {
   const allowLoopbackInDev = options.allowLoopbackInDev === true && process.env.NODE_ENV !== 'production';
-  const parsed = validateSafeOutboundUrl(rawUrl, { allowLoopbackInDev });
+  const parsed = validateSafeOutboundUrl(rawUrl, { allowLoopbackInDev, allowLoopbackOnly: options.allowLoopbackOnly });
   if (!parsed.ok) return { ok: false, code: 'UNSAFE_OUTBOUND_URL', error: parsed.error };
 
   const url = parsed.url;
@@ -94,7 +95,7 @@ export async function safeOutboundRequest(
     if ((family !== 4 && family !== 6) || family !== record.family) {
       return { ok: false, code: 'OUTBOUND_DNS_INVALID', error: 'DNS returned an invalid address record.' };
     }
-    const target = validateSafeOutboundUrl(addressUrl(url.protocol, record.address, family), { allowLoopbackInDev });
+    const target = validateSafeOutboundUrl(addressUrl(url.protocol, record.address, family), { allowLoopbackInDev, allowLoopbackOnly: options.allowLoopbackOnly });
     if (!target.ok) {
       return {
         ok: false,

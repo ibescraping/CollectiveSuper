@@ -47,6 +47,22 @@ assert.deepEqual(tools.map(tool => tool.name), [
 assert.equal(tools.some(tool => /shell|exec|command|filesystem|ssh/i.test(tool.name)), false);
 console.log('[PASS] Antigravity only sees the five scoped BIG5 task tools.');
 
+const readOnlyPrincipal: AntigravityMcpPrincipal = {
+  ...principal,
+  capabilities: ['antigravity:big5:read']
+};
+const readOnlyList = handleAntigravityMcpRpc(
+  { jsonrpc: '2.0', id: 20, method: 'tools/list' },
+  readOnlyPrincipal,
+  services
+);
+const readOnlyTools = (readOnlyList?.result as { tools: Array<{ name: string }> }).tools;
+assert.deepEqual(readOnlyTools.map(tool => tool.name), [
+  'big5_get_task_inbox',
+  'big5_get_task_status'
+]);
+console.log('[PASS] tools/list exposes only tools allowed by the principal capabilities.');
+
 const called = handleAntigravityMcpRpc({
   jsonrpc: '2.0',
   id: 'call-1',
@@ -58,6 +74,53 @@ assert.equal(calls[0].name, 'big5_get_task_inbox');
 assert.equal(calls[0].args.limit, 4);
 assert.equal((called?.result as Record<string, unknown>).isError, false);
 console.log('[PASS] MCP tool calls preserve scoped principal and typed arguments.');
+
+const deniedByScope = handleAntigravityMcpRpc({
+  jsonrpc: '2.0',
+  id: 'read-only-cannot-accept',
+  method: 'tools/call',
+  params: { name: 'big5_accept_task', arguments: { messageId: 'message-1' } }
+}, readOnlyPrincipal, services);
+assert.equal((deniedByScope?.error as Record<string, unknown>).code, -32003);
+assert.equal(calls.length, 1);
+console.log('[PASS] RPC handler rejects tool calls outside the principal capability set.');
+
+const undeclaredField = handleAntigravityMcpRpc({
+  jsonrpc: '2.0',
+  id: 'extra-field',
+  method: 'tools/call',
+  params: { name: 'big5_get_task_inbox', arguments: { limit: 4, shell: true } }
+}, principal, services);
+assert.equal((undeclaredField?.error as Record<string, unknown>).code, -32602);
+assert.equal(calls.length, 1);
+
+const wrongType = handleAntigravityMcpRpc({
+  jsonrpc: '2.0',
+  id: 'wrong-type',
+  method: 'tools/call',
+  params: { name: 'big5_get_task_inbox', arguments: { limit: '4' } }
+}, principal, services);
+assert.equal((wrongType?.error as Record<string, unknown>).code, -32602);
+assert.equal(calls.length, 1);
+
+const outOfRange = handleAntigravityMcpRpc({
+  jsonrpc: '2.0',
+  id: 'out-of-range',
+  method: 'tools/call',
+  params: { name: 'big5_get_task_inbox', arguments: { limit: 21 } }
+}, principal, services);
+assert.equal((outOfRange?.error as Record<string, unknown>).code, -32602);
+assert.equal(calls.length, 1);
+
+const missingRequired = handleAntigravityMcpRpc({
+  jsonrpc: '2.0',
+  id: 'missing-required',
+  method: 'tools/call',
+  params: { name: 'big5_accept_task', arguments: {} }
+}, principal, services);
+assert.equal((missingRequired?.error as Record<string, unknown>).code, -32602);
+assert.equal(calls.length, 1);
+console.log('[PASS] MCP dispatcher enforces required fields, types, bounds, and additionalProperties.');
 
 const notification = handleAntigravityMcpRpc({
   jsonrpc: '2.0',

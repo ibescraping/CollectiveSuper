@@ -1184,6 +1184,8 @@ export async function invokeSharedGeminiGenerate(params: {
   correlationId?: string;
   maxRetriesPerModel?: number;
   allowFallback?: boolean;
+  timeoutMs?: number;
+  retryAttempts?: number;
   signal?: AbortSignal;
 }): Promise<
   | {
@@ -1204,7 +1206,9 @@ export async function invokeSharedGeminiGenerate(params: {
 > {
   const correlationId =
     params.correlationId || `corr-${params.agentId}-${Date.now().toString(36)}-${crypto.randomBytes(2).toString('hex')}`;
-  const ai = getServerGeminiClient();
+  const ai = params.timeoutMs === undefined && params.retryAttempts === undefined
+    ? getServerGeminiClient()
+    : getServerGeminiClient({ timeoutMs: params.timeoutMs, retryAttempts: params.retryAttempts });
   if (!ai) {
     const errText =
       'GEMINI_API_KEY is not configured in the server runtime environment. Set GEMINI_API_KEY in Settings > Secrets.';

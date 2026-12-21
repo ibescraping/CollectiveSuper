@@ -4,6 +4,7 @@ import express from 'express';
 import { issueOperatorToken } from '../src/server/sef/auth.ts';
 import {
   classifyGeminiCredentialError,
+  consumeGeminiCredentialInspectorBudget,
   createGeminiCredentialInspectorRouter,
   evaluateCarbonProbeResponse,
   fingerprintGeminiCredential,
@@ -86,6 +87,22 @@ async function runTests(): Promise<void> {
     message: 'Model not found'
   });
   assert.strictEqual(missingModel.state, 'MODEL_NOT_DISCOVERED');
+  const budgetActor = 'credential-inspector-budget-regression-test';
+  for (let index = 0; index < 5; index++) {
+    assert.strictEqual(consumeGeminiCredentialInspectorBudget(budgetActor, 'inspect').allowed, true);
+  }
+  const inspectBudgetBlocked = consumeGeminiCredentialInspectorBudget(budgetActor, 'inspect');
+  assert.strictEqual(inspectBudgetBlocked.allowed, false);
+  assert.ok(inspectBudgetBlocked.retryAfterSeconds > 0);
+
+  for (let index = 0; index < 2; index++) {
+    assert.strictEqual(consumeGeminiCredentialInspectorBudget(budgetActor, 'paid-probe').allowed, true);
+  }
+  const paidBudgetBlocked = consumeGeminiCredentialInspectorBudget(budgetActor, 'paid-probe');
+  assert.strictEqual(paidBudgetBlocked.allowed, false);
+  assert.ok(paidBudgetBlocked.retryAfterSeconds > 0);
+  console.log('   [OK] Per-operator metadata and paid-probe request budgets enforced.');
+
   console.log('   [OK] Authentication, billing, quota, rate-limit, outage and model failures classified.');
 
   // Fingerprints are stable, short, and never equal the supplied credential.
@@ -153,6 +170,7 @@ async function runTests(): Promise<void> {
       body: { candidates: [] }
     });
     assert.strictEqual(unauthorized.status, 401);
+    assert.strictEqual(unauthorized.headers.get('cache-control'), 'no-store, max-age=0');
 
     const tooMany = await httpJson(baseUrl, 'POST', '/inspect', {
       headers: authHeaders,

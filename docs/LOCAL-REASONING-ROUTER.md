@@ -9,7 +9,7 @@ Run Super Collective on the same machine as Ollama for the default setup.
 - Ollama API: `http://127.0.0.1:11434`
 - Default model: `qwen2.5:1.5b`; set `OLLAMA_MODEL_ID` to choose another installed model.
 - Optional endpoint override: `OLLAMA_BASE_URL` or `LOCAL_LLM_BASE_URL`.
-- Remote endpoint policy: a non-loopback endpoint requires HTTPS and `OLLAMA_ALLOW_REMOTE=true`. Keep a remote inference endpoint behind private network controls and an authenticated gateway. Never publish Ollama's unauthenticated API directly to the internet.
+- Dedicated Ollama adapter policy: the control-plane Ollama adapter accepts only literal loopback IP endpoints (`127.0.0.1` or `::1`) and rejects redirects. `OLLAMA_ALLOW_REMOTE` does not relax this boundary. For remote inference, use the governed OpenAI-compatible provider adapter, which pins DNS answers, rejects private/reserved destinations and refuses redirects.
 
 Ollama runs on the host where the Super Collective server process runs. A browser-hosted AI Studio Preview does not make that host's Ollama service available automatically. The preview runtime and the user's Linux laptop are distinct machines.
 

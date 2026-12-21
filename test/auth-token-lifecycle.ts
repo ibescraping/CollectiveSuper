@@ -170,7 +170,6 @@ function main() {
   const ticketPrincipal = issueOperatorToken('operator:websocket-ticket-regression').principal;
   const ticket = issueTerminalWebSocketTicket(ticketPrincipal, 'session-alpha');
   assert.equal(ticket.ok, true);
-  if (!ticket.ok) throw new Error(ticket.error);
   const wrongSession = consumeTerminalWebSocketTicket(ticket.ticket, 'session-bravo');
   assert.equal(wrongSession, null);
   assert.equal(consumeTerminalWebSocketTicket(ticket.ticket, 'session-alpha'), null, 'A mismatched attempt consumes the ticket.');

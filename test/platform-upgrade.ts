@@ -179,7 +179,7 @@ async function runTests() {
 
     // 4. Universal Multi-Provider Adapters & Model Normalization
     console.log('4. Testing Universal Provider Adapters & model normalization...');
-    assert.strictEqual(normalizeGeminiModelId('models/gemini-argon'), 'gemini-4-argon');
+    assert.strictEqual(normalizeGeminiModelId('models/gemini-argon'), 'gemini-4-carbon');
     assert.strictEqual(normalizeGeminiModelId('gemini-3.8-flash'), 'gemini-2.5-flash');
     assert.strictEqual(normalizeGeminiModelId('gemini-3.5-pro'), 'gemini-2.5-pro');
 

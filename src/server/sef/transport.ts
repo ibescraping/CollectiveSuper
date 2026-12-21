@@ -244,7 +244,7 @@ export async function fetchVerifiedArtifactOverNetwork(params: {
 
   const result = await safeOutboundRequest(target.url, {
     method: 'GET',
-    headers: hdrs.headers,
+    headers: { ...hdrs.headers },
     timeoutMs: 5000,
     maxResponseBytes: 50 * 1024 * 1024
   });

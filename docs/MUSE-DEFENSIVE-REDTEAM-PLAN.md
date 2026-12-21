@@ -47,6 +47,30 @@ Meta announced a public Muse bug bounty and responsible disclosure program. The 
 - Production startup requires a stable `SEF_SESSION_SECRET` (at least 32 bytes) and `SEF_OPERATOR_PASSCODE` (at least 16 bytes). Cloud Run receives both through Secret Manager. Public first-claim bootstrap is disabled in production.
 - `test/auth-token-lifecycle.ts` runs in CI and covers forged forwarded headers, bearer expiry, malformed headers, audience, external scope/tenant binding, revocation, token replacement, terminal ticket replay/expiry/session binding, and production secret/bootstrap configuration.
 - The audience claim changes the token format. On first deployment, existing operator sessions and external-agent tokens must be reissued once. Keep the session-signing secret stable across normal deployments; rotate it deliberately because rotation invalidates all signed tokens.
+## Implemented EGRESS-01 / QUOTA-01 hardening (2026-12-21)
+
+### EGRESS-01 — DNS-pinned outbound transport
+
+- Added `src/server/sef/safeOutboundHttp.ts`. It resolves all A/AAAA answers before connection, rejects an empty, invalid, excessive, or timed-out answer set, validates every address, and pins the socket to a validated IP to prevent a second DNS lookup from changing the destination.
+- Preserves the original HTTP `Host` header and original HTTPS SNI/server name while connecting to the pinned address. This keeps virtual hosting and TLS identity checks bound to the requested hostname.
+- Rejects all 3xx responses rather than following redirects; enforces HTTP/HTTPS only, rejects embedded URL credentials and prohibited hosts/ranges, accepts identity encoding only, and applies bounded timeouts, cancellation, and response-byte limits.
+- Expanded IPv4 and IPv6 special-use address rejection. DNS answers containing any prohibited address fail closed, including mixed public/private answer sets.
+- Added a separate loopback-only exception for local inference. It requires a literal `localhost`/loopback host and requires every resolved address to be loopback. A DNS name that resolves to loopback, or `localhost` resolving to a public address, is rejected.
+- Routed BIG5 peer delivery and artifact fetch, OpenAI-compatible and xAI adapters, Anthropic health probing, configurable local-provider calls, and the local BIG5 worker dispatch through the safe transport.
+- The dedicated Ollama adapter now accepts only literal `127.0.0.1` or `::1` endpoints and sets `redirect: error` on model discovery, generation, and streaming. `OLLAMA_ALLOW_REMOTE` no longer bypasses this rule; remote inference uses the governed OpenAI-compatible adapter instead.
+
+### QUOTA-01 — Idempotent provider usage ledger
+
+- Added SQLite schema migration 12 with `provider_usage_events`, keyed uniquely by `(provider, agent_id, correlation_id)`.
+- `recordSharedProviderUsage` inserts the logical invocation event first; only the first successful insert mutates request, success/failure, backoff, or token counters. Replayed success/failure callbacks with the same correlation ID cannot double-count.
+- Prompt, completion, and total token counts must be non-negative safe integers; total tokens must be at least prompt plus completion tokens.
+- Local Ollama token metadata is explicitly excluded from shared hosted-provider counters and is marked `modelTokensCharged: false` in the local reasoning stream.
+
+### Regression coverage and verification
+
+`test/safe-outbound-and-usage.ts` covers special-use IPv4/IPv6 ranges, production loopback policy, DNS rebinding, mixed A/AAAA results, arbitrary-host loopback exceptions, poisoned localhost resolution, DNS timeout, IP pinning with original Host preservation, redirect refusal, duplicate usage callbacks, invalid token totals, and local-versus-hosted accounting. `test/local-ollama-stream.ts` asserts that a remote URL stays rejected even when the legacy `OLLAMA_ALLOW_REMOTE` flag is set.
+
+Latest current PR head `bdea139c27fd4606ab990271f21b4ee032dd83f0` passed the full GitHub Actions CI workflow: [run 50738140919](https://github.com/ibescraping/CollectiveSuper/actions/runs/50738140919).
 ## CVE triage workflow
 
 1. Inventory exact package names, versions, build flags, and image digests from the deployed test environment (SBOM preferred).

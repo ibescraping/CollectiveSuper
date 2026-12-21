@@ -289,7 +289,8 @@ The source does not contain the actual public APP_URL/domain. The draft design u
 ### Muse Code local Android/Frida MCP
 
 - Added `tools/muse_code_android_mcp.py`, a stdio MCP server for Meta's Muse Code CLI.
-- Exposes eleven fixed tools: seven Android/Frida functions and four BIG5 chat functions. The chat bridge uses a dedicated server-side Ed25519 identity and external-agent token scoped to muse-code:read and muse-code:send.
+- Exposes twelve fixed tools: seven Android/Frida functions and five BIG5 RPC functions, including a signed correlated reply path for accepted/completed/failed task states. The chat bridge uses a dedicated server-side Ed25519 identity and external-agent token scoped to muse-code:read and muse-code:send.
+- BIG5 task replies carry the original message ID and correlation ID. The accepted → completed/failed sequence is idempotent and enforced server-side; received content remains untrusted and cannot authorize tool execution.
 - Uses only the local loopback sidecar and private operator-token file; no arbitrary shell or arbitrary Frida script is exposed. Observer logs are capped at 16 KiB and redact bearer tokens, JWT-like values, and email addresses.
 - The observer start tool is side-effectful and requires Muse Code's normal approval. Keep Muse Code's OS sandbox enabled and use `--approval-mode untrusted` plus `--sandbox-network proxy-only` for security tasks.
 - CI compiles and tests the sidecar and Muse Code MCP adapter. The BIG5 message transport records llmTokensUsed=0; the separate API credential is not an LLM token.

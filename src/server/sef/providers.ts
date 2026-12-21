@@ -46,7 +46,11 @@ export function getServerGeminiClient(options?: {
 }): GoogleGenAI | null {
   const apiKey = getConfiguredServerGeminiKey();
   if (!apiKey) return null;
-  const httpOptions: Record<string, any> = {
+  const httpOptions: {
+    headers: Record<string, string>;
+    timeout?: number;
+    retryOptions?: { attempts: number };
+  } = {
     headers: {
       'User-Agent': 'aistudio-build'
     }

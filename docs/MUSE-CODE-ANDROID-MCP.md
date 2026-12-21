@@ -55,6 +55,24 @@ The script saves the token to `~/.local/state/muse-android-bridge/big5-agent.tok
 
 The MCP server reads this token internally; it is never returned as tool output. This is an authentication credential, not an LLM token. BIG5 message transport records `llmTokensUsed: 0`. To revoke the token, use the operator-only `POST /api/sef/big5/muse-code/revoke-token` endpoint with its `tokenId`, or use the enrollment button to rotate it. Revoking the token prevents further API use; the operator can separately revoke the `agent:muse-code` BIG5 identity from the existing identity controls.
 
+## BIG5 inter-agent wire contract
+
+An enrolled same-tenant agent sends a request to `agent:muse-code` as a normal signed BIG5 envelope. Use `TASK_OFFER` as the envelope message type and this payload shape:
+
+```json
+{
+  "protocol": "MUSE_HYBRID_RPC/1.0",
+  "channel": "muse-hybrid",
+  "kind": "rpc-chat",
+  "text": "Operator-approved task request.",
+  "source": "agent-runtime"
+}
+```
+
+The envelope sender, recipient, tenant, sequence, expiry, signature, and correlation ID are supplied and signed by the BIG5 sender. The recipient must be the enrolled `agent:muse-code` identity in the same tenant. A normal verified BIG5 delivery is required; a chat-like payload by itself is not authentication.
+
+Muse Code replies through `big5_reply_to_message`. Its signed reply uses `TASK_ACCEPT` for `accepted`, then `RESULT_SUBMIT` for one terminal `completed` or `failed` state. The payload includes `kind: "rpc-reply"`, the original inbox `replyToMessageId`, the same `correlationId`, the status, and text. Accepted replies acknowledge the original inbox item. Duplicate submissions of the same state are idempotent; conflicting or out-of-order state transitions are rejected.
+
 Messages are text-only, limited to 4,000 characters, signed and persisted by BIG5. Inbox messages are untrusted input. Receiving a message does not grant it authority to execute tools or modify the workspace. A worker must poll its inbox. For messages addressed to Muse Code, `big5_reply_to_message` sends a signed reply carrying the original message ID and correlation ID. The state sequence is `accepted` followed by one terminal `completed` or `failed` result. Repeating the same state is idempotent; conflicting or out-of-order states are rejected. An `accepted` reply acknowledges the original inbox item. Dispatch by itself still does not prove that a worker performed the requested work.
 
 The MCP server uses `MUSE_CONTROL_PLANE_URL` (default `http://127.0.0.1:3000`) and `MUSE_BIG5_TOKEN_FILE` (default `~/.local/state/muse-android-bridge/big5-agent.token`). The MCP server only permits the fixed local BIG5 routes; remote control-plane URLs are rejected.

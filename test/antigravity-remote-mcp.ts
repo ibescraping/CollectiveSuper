@@ -3,6 +3,7 @@ import {
   ANTIGRAVITY_MCP_TOOLS,
   handleAntigravityMcpRpc,
   isAllowedAntigravityMcpOrigin,
+  formatAntigravityMcpParserError,
   type AntigravityMcpPrincipal
 } from '../src/server/sef/antigravityRemoteMcp.ts';
 
@@ -262,3 +263,21 @@ assert.equal(isAllowedAntigravityMcpOrigin('http://evil.test:3000', {
   PORT: '3000'
 }), false);
 console.log('[PASS] Antigravity MCP browser origins are restricted to the configured application or loopback development origins.');
+
+
+const malformedBody = formatAntigravityMcpParserError({ type: 'entity.parse.failed' });
+assert.equal(malformedBody.httpStatus, 400);
+assert.equal((malformedBody.response.error as Record<string, unknown>).code, -32700);
+assert.equal((malformedBody.response.error as Record<string, unknown>).message, 'Parse error.');
+const oversizedBody = formatAntigravityMcpParserError({ type: 'entity.too.large' });
+assert.equal(oversizedBody.httpStatus, 413);
+assert.equal((oversizedBody.response.error as Record<string, unknown>).code, -32600);
+assert.match(String((oversizedBody.response.error as Record<string, unknown>).message), /256 KiB/);
+const unsupportedEncoding = formatAntigravityMcpParserError({ type: 'encoding.unsupported' });
+assert.equal(unsupportedEncoding.httpStatus, 415);
+assert.equal((unsupportedEncoding.response.error as Record<string, unknown>).code, -32600);
+const unknownParserFailure = formatAntigravityMcpParserError(new Error('sensitive parser internals'));
+assert.equal(unknownParserFailure.httpStatus, 400);
+assert.equal((unknownParserFailure.response.error as Record<string, unknown>).message, 'Invalid MCP request body.');
+assert.equal(JSON.stringify(unknownParserFailure).includes('sensitive parser internals'), false);
+console.log('[PASS] Antigravity MCP body-parser failures map to bounded JSON-RPC errors without leaking parser details.');

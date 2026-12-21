@@ -186,6 +186,7 @@ import {
   getAntigravityTaskInbox,
   getAntigravityTaskStatus,
   handleAntigravityMcpRpc,
+  formatAntigravityMcpParserError,
   isAllowedAntigravityMcpOrigin,
   reportAntigravityProgress,
   submitAntigravityResult
@@ -2995,6 +2996,15 @@ async function startServer() {
 
   // Evaluation Integrity & Adaptive Benchmarking Subsystem (/api/sef/evaluation-integrity/*)
   app.use('/api/sef/evaluation-integrity', createEvaluationIntegrityRouter());
+
+  // Convert Express JSON parser failures on the MCP endpoint into bounded JSON-RPC errors.
+  app.use((error: unknown, req: any, res: any, next: (error?: unknown) => void) => {
+    if (req.path !== '/mcp/antigravity' || res.headersSent) {
+      return next(error);
+    }
+    const failure = formatAntigravityMcpParserError(error);
+    return res.status(failure.httpStatus).json(failure.response);
+  });
 
   const httpServer = http.createServer(app);
 

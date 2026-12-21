@@ -537,6 +537,39 @@ function configuredOrigin(value: string, production: boolean): string | null {
  * Native MCP clients may omit Origin; browser-origin requests must exactly match
  * an explicitly configured application origin or a loopback development origin.
  */
+export interface AntigravityMcpBodyParserFailure {
+  httpStatus: number;
+  response: Record<string, unknown>;
+}
+
+export function formatAntigravityMcpParserError(error: unknown): AntigravityMcpBodyParserFailure {
+  const source = error && typeof error === 'object'
+    ? error as Record<string, unknown>
+    : {};
+  if (source.type === 'entity.too.large') {
+    return {
+      httpStatus: 413,
+      response: rpcError(null, -32600, 'MCP request exceeds the 256 KiB request limit.')
+    };
+  }
+  if (source.type === 'entity.parse.failed') {
+    return {
+      httpStatus: 400,
+      response: rpcError(null, -32700, 'Parse error.')
+    };
+  }
+  if (source.type === 'encoding.unsupported') {
+    return {
+      httpStatus: 415,
+      response: rpcError(null, -32600, 'Unsupported MCP request content encoding.')
+    };
+  }
+  return {
+    httpStatus: 400,
+    response: rpcError(null, -32600, 'Invalid MCP request body.')
+  };
+}
+
 export function isAllowedAntigravityMcpOrigin(
   originHeader: unknown,
   env: AntigravityMcpOriginEnvironment = process.env

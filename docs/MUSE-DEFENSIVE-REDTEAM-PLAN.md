@@ -89,7 +89,7 @@ Security testing should verify that our own accounting and authorization are cor
 - The local Muse Code stdio MCP now validates request IDs, request/notification sequencing, object-only parameters, required and declared tool arguments, JSON types, string lengths/patterns/constants/enums, duplicate JSON keys, and non-JSON constants. Its stdio reader enforces the frame limit before reading an unbounded line; malformed scalar/array payloads return typed errors rather than crashing the process.
 - Worker tests check loopback-only Ollama, HTTPS MCP configuration, redirect rejection, secret-file exclusion, and private state-file permissions.
 - BIG5 implementation and tests cover signed envelopes, correlation IDs, replay checks, acknowledgements, leases, and task expiry; EGRESS-01 and QUOTA-01 have dedicated regression coverage.
-- MCP-01 is partially covered for the Muse Code stdio dispatcher. The separate Antigravity HTTP route still needs integration tests for malformed Express body-parser errors, content-type/Accept negotiation, and oversized request behavior; its origin policy and JSON-RPC handler are covered by focused unit tests. Remaining planned tests include broader AUTH-03 scope coverage, LINK-01, DATA-01, CRED-01, SUPPLY-01, and QUOTA-02/03.
+- MCP-01 is partially covered for the Muse Code stdio dispatcher. The Antigravity HTTP path now applies an exact browser-origin policy before parsing, and Express parser failures map to bounded JSON-RPC errors. Unit tests cover malformed/oversized/unsupported-encoding classifications; full HTTP integration tests for content-type/Accept negotiation and parser middleware wiring remain. Remaining planned tests include broader AUTH-03 scope coverage, LINK-01, DATA-01, CRED-01, SUPPLY-01, and QUOTA-02/03.
 
 
 ## Repository-specific supply-chain snapshot (checked 2026-12-21)
@@ -134,5 +134,6 @@ Before any test against Meta-controlled systems, verify the current program's ta
 - [x] Permit only localhost/127.0.0.1/[::1] origins on the configured server port or Vite port 5173 in non-production mode.
 - [x] Reject opaque/null origins, non-HTTPS production origins, user-info, alternate ports, path-suffixed Origin values, and lookalike domains.
 - [x] Add tests for exact match, cross-origin, lookalike, default/alternate ports, loopback development, and origin-less clients.
-- [ ] Add HTTP integration tests for Express parser failures and content negotiation.
-- Status: implementation and tests added; final CI verification pending.
+- [x] Map Express malformed JSON, oversized bodies, and unsupported content encodings to bounded JSON-RPC error responses.
+- [ ] Add full HTTP integration tests for content-type/Accept negotiation and parser middleware wiring.
+- Status: source and unit tests added; final CI verification pending.

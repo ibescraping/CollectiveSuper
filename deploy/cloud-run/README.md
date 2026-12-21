@@ -94,6 +94,14 @@ The shell opt-in enables the one-instance evaluation deployment and sets `SEF_AL
 
 The Knative manifest at `deploy/cloud-run/service.yaml` is a configuration template. It still contains project-specific image and service-account fields and must not be applied as a production release while PERSIST-01 is open.
 
+## MCP browser-origin allowlist
+
+The Antigravity Streamable HTTP endpoint accepts origin-less native MCP clients. When an `Origin` header is present, the server requires an exact match against the origin derived from `APP_URL` or one of the comma-separated origins in `MCP_ALLOWED_ORIGINS`. Production browser origins must use HTTPS. Development mode additionally permits loopback origins on the configured `PORT` and Vite port 5173.
+
+For a browser client hosted on a separate HTTPS origin, configure `MCP_ALLOWED_ORIGINS` with exact serialized origins such as `https://operator.example.com,https://console.example.com`. Wildcards, suffix matching, lookalike domains, credentials in URLs, and non-HTTPS production origins are rejected. Requests without an `Origin` header remain available to native MCP clients authenticated by bearer token.
+
+Malformed JSON, oversized frames, and unsupported request encodings are returned as bounded JSON-RPC errors; Express parser internals are not exposed to callers.
+
 ## 4. Post-deployment checks
 
 For a disposable evaluation, confirm the service URL and backend status:

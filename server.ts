@@ -1299,7 +1299,7 @@ async function startServer() {
         return res.status(400).json({ ok: false, error: 'Reply text must be 1 to 4000 characters.' });
       }
 
-      const idempotencyKey = 'muse-code-reply:' + original.messageId + ':' + status;
+      const idempotencyKey = 'muse-code-reply:' + original.messageId + ':' + (status === 'accepted' ? 'accepted' : 'terminal');
       const prior = listBig5Messages('outbox', undefined, identity.tenant)
         .filter(record => record.envelope.senderId === identity.id)
         .filter(record => {
@@ -1359,10 +1359,19 @@ async function startServer() {
           record.envelope.senderId === identity.id && record.envelope.idempotencyKey === idempotencyKey
         );
         if (raced) {
+          const racedPayload = raced.envelope.payload as Record<string, unknown>;
+          const racedStatus = String(racedPayload.status || '');
+          if (racedStatus !== status) {
+            return res.status(409).json({
+              ok: false, code: 'REPLY_STATE_CONFLICT',
+              error: 'A different terminal reply already won the atomic idempotency claim.',
+              terminalStatus: racedStatus
+            });
+          }
           const ack = acknowledgeBig5Message(original.messageId);
           return res.json({
             ok: true, messageId: raced.messageId, correlationId: original.envelope.correlationId,
-            status, idempotent: true, originalAcknowledged: ack.ok, llmTokensUsed: 0
+            status: racedStatus, idempotent: true, originalAcknowledged: ack.ok, llmTokensUsed: 0
           });
         }
         return res.status(409).json({ ok: false, code: dispatched.code, error: dispatched.error });

@@ -4,6 +4,7 @@ import { LocalOllamaAdapter } from '../src/server/providerAdapters.ts';
 async function main(): Promise<void> {
   const originalFetch = globalThis.fetch;
   const originalEndpoint = process.env.OLLAMA_BASE_URL;
+  const originalRemoteOptIn = process.env.OLLAMA_ALLOW_REMOTE;
   process.env.OLLAMA_BASE_URL = 'http://127.0.0.1:11434';
 
   const calls: Array<{ url: string; init?: RequestInit }> = [];
@@ -95,6 +96,8 @@ async function main(): Promise<void> {
     globalThis.fetch = originalFetch;
     if (originalEndpoint === undefined) delete process.env.OLLAMA_BASE_URL;
     else process.env.OLLAMA_BASE_URL = originalEndpoint;
+    if (originalRemoteOptIn === undefined) delete process.env.OLLAMA_ALLOW_REMOTE;
+    else process.env.OLLAMA_ALLOW_REMOTE = originalRemoteOptIn;
   }
 }
 

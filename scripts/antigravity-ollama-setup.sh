@@ -10,6 +10,11 @@ MODEL_DIR="${HOME}/.ollama/models"
 
 mkdir -p "$LOG_DIR" "$MODEL_DIR"
 chmod 700 "$LOG_DIR" "$HOME/.ollama"
+case "$OLLAMA_HOST_VALUE" in
+  127.0.0.1:*|localhost:*) ;;
+  *) fail "Ollama must bind to loopback inside the Remote Agent workspace. Use 127.0.0.1 or localhost." ;;
+esac
+
 export OLLAMA_HOST="$OLLAMA_HOST_VALUE"
 export OLLAMA_MODELS="$MODEL_DIR"
 export OLLAMA_CONTEXT_LENGTH="${OLLAMA_CONTEXT_LENGTH:-8192}"

@@ -85,7 +85,7 @@ Security testing should verify that our own accounting and authorization are cor
 
 ## Existing implementation coverage
 
-- Antigravity MCP tests check fixed tool exposure, per-tool scope checks, JSON-RPC validation, and strict tool schemas.
+- Antigravity MCP tests check fixed tool exposure, strict JSON-RPC parsing, schema validation, and a one-scope-at-a-time matrix proving each capability exposes and executes only its exact tool set; prefix/wildcard-like and unrelated scopes grant zero access.
 - The local Muse Code stdio MCP now validates request IDs, request/notification sequencing, object-only parameters, required and declared tool arguments, JSON types, string lengths/patterns/constants/enums, duplicate JSON keys, and non-JSON constants. Its stdio reader enforces the frame limit before reading an unbounded line; malformed scalar/array payloads return typed errors rather than crashing the process.
 - Worker tests check loopback-only Ollama, HTTPS MCP configuration, redirect rejection, secret-file exclusion, and private state-file permissions.
 - BIG5 implementation and tests cover signed envelopes, correlation IDs, replay checks, acknowledgements, leases, and task expiry; EGRESS-01 and QUOTA-01 have dedicated regression coverage.
@@ -137,3 +137,13 @@ Before any test against Meta-controlled systems, verify the current program's ta
 - [x] Map Express malformed JSON, oversized bodies, and unsupported content encodings to bounded JSON-RPC error responses.
 - [ ] Add full HTTP integration tests for content-type/Accept negotiation and parser middleware wiring.
 - Status: source and unit tests added; final CI verification pending.
+
+
+### AUTH-03 exact capability matrix — 2026-12-21
+
+- [x] Test read, accept, progress, and result scopes independently against every published tool.
+- [x] Verify tools/list exposes exactly the tools granted by one capability and no others.
+- [x] Verify disallowed calls return the capability error before the service dispatcher runs.
+- [x] Verify prefix-like, wildcard-like, and unrelated capabilities grant no access.
+- [ ] Add HTTP route integration coverage for external-agent role, tenant, and bearer-token rejection.
+- Status: exact per-tool capability matrix added; final CI verification pending.

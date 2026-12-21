@@ -281,3 +281,103 @@ assert.equal(unknownParserFailure.httpStatus, 400);
 assert.equal((unknownParserFailure.response.error as Record<string, unknown>).message, 'Invalid MCP request body.');
 assert.equal(JSON.stringify(unknownParserFailure).includes('sensitive parser internals'), false);
 console.log('[PASS] Antigravity MCP body-parser failures map to bounded JSON-RPC errors without leaking parser details.');
+
+
+const exactScopeCases = [
+  {
+    scope: 'antigravity:big5:read',
+    visible: ['big5_get_task_inbox', 'big5_get_task_status']
+  },
+  {
+    scope: 'antigravity:big5:accept',
+    visible: ['big5_accept_task']
+  },
+  {
+    scope: 'antigravity:big5:progress',
+    visible: ['big5_report_progress']
+  },
+  {
+    scope: 'antigravity:big5:result',
+    visible: ['big5_submit_result']
+  }
+] as const;
+const validCallArguments: Record<string, Record<string, unknown>> = {
+  big5_get_task_inbox: { limit: 4 },
+  big5_get_task_status: { missionId: 'mission-scope-test' },
+  big5_accept_task: { messageId: 'message-scope-test' },
+  big5_report_progress: {
+    taskId: 'task-scope-test',
+    missionId: 'mission-scope-test',
+    leaseId: 'lease-scope-test',
+    fencingToken: 1,
+    progressPct: 40,
+    note: 'Synthetic scope regression test.'
+  },
+  big5_submit_result: {
+    taskId: 'task-scope-test',
+    missionId: 'mission-scope-test',
+    leaseId: 'lease-scope-test',
+    fencingToken: 1,
+    status: 'completed',
+    resultText: 'Synthetic scoped result.'
+  }
+};
+const allToolNames = ANTIGRAVITY_MCP_TOOLS.map(tool => tool.name);
+for (const scopeCase of exactScopeCases) {
+  const scopedPrincipal: AntigravityMcpPrincipal = {
+    ...principal,
+    capabilities: [scopeCase.scope]
+  };
+  const listResponse = handleAntigravityMcpRpc({
+    jsonrpc: '2.0',
+    id: 'scope-list-' + scopeCase.scope,
+    method: 'tools/list'
+  }, scopedPrincipal, services);
+  const exposedNames = (listResponse?.result as { tools: Array<{ name: string }> }).tools.map(tool => tool.name);
+  assert.deepEqual(exposedNames, scopeCase.visible);
+
+  for (const toolName of allToolNames) {
+    const before = calls.length;
+    const response = handleAntigravityMcpRpc({
+      jsonrpc: '2.0',
+      id: 'scope-call-' + scopeCase.scope + '-' + toolName,
+      method: 'tools/call',
+      params: { name: toolName, arguments: validCallArguments[toolName] }
+    }, scopedPrincipal, services);
+    if ((scopeCase.visible as readonly string[]).includes(toolName)) {
+      assert.equal((response?.result as Record<string, unknown>).isError, false);
+      assert.equal(calls.length, before + 1);
+      assert.equal(calls[calls.length - 1].name, toolName);
+    } else {
+      assert.equal((response?.error as Record<string, unknown>).code, -32003);
+      assert.equal(calls.length, before);
+    }
+  }
+}
+console.log('[PASS] Every Antigravity capability exposes and executes only its exact tool set.');
+
+for (const unrelatedScope of [
+  'antigravity:big5:read:admin',
+  'antigravity:big5:*',
+  'big5:read',
+  'operator-admin'
+]) {
+  const unrelatedPrincipal: AntigravityMcpPrincipal = {
+    ...principal,
+    capabilities: [unrelatedScope]
+  };
+  const listing = handleAntigravityMcpRpc({
+    jsonrpc: '2.0',
+    id: 'unrelated-list-' + unrelatedScope,
+    method: 'tools/list'
+  }, unrelatedPrincipal, services);
+  assert.deepEqual((listing?.result as { tools: Array<{ name: string }> }).tools, []);
+  const denied = handleAntigravityMcpRpc({
+    jsonrpc: '2.0',
+    id: 'unrelated-call-' + unrelatedScope,
+    method: 'tools/call',
+    params: { name: 'big5_get_task_inbox', arguments: {} }
+  }, unrelatedPrincipal, services);
+  assert.equal((denied?.error as Record<string, unknown>).code, -32003);
+}
+console.log('[PASS] Prefix, wildcard-like, and unrelated capabilities never imply Antigravity tool access.');

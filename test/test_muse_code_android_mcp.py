@@ -1,8 +1,10 @@
 from __future__ import annotations
 import importlib.util
+import io
+import json
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 ROOT=Path(__file__).resolve().parents[1]
 SPEC=importlib.util.spec_from_file_location("muse_code_android_mcp",ROOT/"tools"/"muse_code_android_mcp.py")
@@ -122,6 +124,172 @@ class MuseCodeAndroidMCPTests(unittest.TestCase):
         self.assertTrue(result["result"]["structuredContent"]["ok"])
     def test_notifications_have_no_response(self):
         self.assertIsNone(self.server.handle({"jsonrpc":"2.0","method":"notifications/initialized"}))
+
+    def test_initialized_notification_does_not_initialize_session(self):
+        response=self.server.handle({"jsonrpc":"2.0","method":"notifications/initialized"})
+        self.assertIsNone(response)
+        self.assertFalse(self.server.initialized)
+        blocked=self.server.handle({"jsonrpc":"2.0","id":1,"method":"tools/list"})
+        self.assertEqual(blocked["error"]["code"],-32002)
+
+    def test_only_initialize_request_enables_session(self):
+        self.assertIsNone(self.server.handle({"jsonrpc":"2.0","method":"notifications/initialized"}))
+        response=self.server.handle({
+            "jsonrpc":"2.0","id":"init-1","method":"initialize",
+            "params":{"protocolVersion":"2025-06-18"}
+        })
+        self.assertEqual(response["id"],"init-1")
+        self.assertTrue(self.server.initialized)
+
+    def test_non_object_json_values_return_invalid_request(self):
+        for value in ([], [1], "scalar", 7, True, None):
+            with self.subTest(value=value):
+                response=self.server.handle(value)
+                self.assertEqual(response["error"]["code"],-32600)
+                self.assertIsNone(response["id"])
+
+    def test_invalid_request_ids_are_rejected(self):
+        self.server.initialized=True
+        for request_id in (None, True, False, 1.5, 2**53, -(2**53), ["id"], {"id":1}):
+            with self.subTest(request_id=request_id):
+                response=self.server.handle({
+                    "jsonrpc":"2.0","id":request_id,"method":"tools/call",
+                    "params":{"name":"android_bridge_health","arguments":{}}
+                })
+                self.assertEqual(response["error"]["code"],-32600)
+                self.assertIsNone(response["id"])
+        self.bridge.health.assert_not_called()
+
+    def test_requests_without_ids_are_rejected_before_tool_dispatch(self):
+        self.server.initialized=True
+        response=self.server.handle({
+            "jsonrpc":"2.0","method":"tools/call",
+            "params":{"name":"android_bridge_health","arguments":{}}
+        })
+        self.assertEqual(response["error"]["code"],-32600)
+        self.bridge.health.assert_not_called()
+
+    def test_notifications_with_ids_are_rejected(self):
+        response=self.server.handle({
+            "jsonrpc":"2.0","id":"notification-id","method":"notifications/initialized"
+        })
+        self.assertEqual(response["error"]["code"],-32600)
+        self.assertFalse(self.server.initialized)
+
+    def test_non_object_params_are_rejected(self):
+        self.server.initialized=True
+        for params in ([], "bad", 1, True, None):
+            with self.subTest(params=params):
+                response=self.server.handle({
+                    "jsonrpc":"2.0","id":1,"method":"tools/call","params":params
+                })
+                self.assertEqual(response["error"]["code"],-32602)
+        self.bridge.health.assert_not_called()
+
+    def test_tool_schema_rejects_extra_missing_and_wrong_type_arguments(self):
+        self.server.initialized=True
+        invalid_requests=[
+            {"name":"android_bridge_health","arguments":{"shell":True}},
+            {"name":"android_list_allowlisted_packages","arguments":{}},
+            {"name":"android_list_allowlisted_packages","arguments":{"serial":123}},
+            {"name":"android_start_frida_observer","arguments":{
+                "serial":"emulator-5554","package":"com.example.ownedtest","owner_authorized":1
+            }},
+            {"name":"android_get_frida_session","arguments":{"session_id":"../other"}},
+        ]
+        for index,arguments in enumerate(invalid_requests):
+            with self.subTest(arguments=arguments):
+                response=self.server.handle({
+                    "jsonrpc":"2.0","id":index+1,"method":"tools/call","params":arguments
+                })
+                self.assertEqual(response["error"]["code"],-32602)
+        self.bridge.health.assert_not_called()
+        self.bridge.packages.assert_not_called()
+        self.bridge.start_observer.assert_not_called()
+        self.bridge.session.assert_not_called()
+
+    def test_tool_schema_allows_valid_arguments_and_dispatches_once(self):
+        self.server.initialized=True
+        self.bridge.packages.return_value={"packages":["com.example.ownedtest"]}
+        response=self.server.handle({
+            "jsonrpc":"2.0","id":8,"method":"tools/call",
+            "params":{"name":"android_list_allowlisted_packages","arguments":{"serial":"emulator-5554"}}
+        })
+        self.assertFalse(response["result"]["isError"])
+        self.bridge.packages.assert_called_once_with("emulator-5554")
+
+    def test_main_returns_typed_parse_error_and_keeps_processing(self):
+        payload=(
+            b"{invalid json}\n"
+            b'{"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}\n'
+        )
+        stdin=type("FakeStdin",(),{"buffer":io.BytesIO(payload)})()
+        stdout=io.StringIO()
+        stderr=io.StringIO()
+        with patch.object(MODULE.sys,"stdin",stdin), \
+             patch.object(MODULE.sys,"stdout",stdout), \
+             patch.object(MODULE.sys,"stderr",stderr):
+            result=MODULE.main()
+        self.assertEqual(result,0)
+        responses=[json.loads(line) for line in stdout.getvalue().splitlines()]
+        self.assertEqual(responses[0]["error"]["code"],-32700)
+        self.assertEqual(responses[1]["id"],2)
+        self.assertEqual(responses[1]["result"]["protocolVersion"],"2025-06-18")
+
+    def test_main_rejects_oversized_frame_with_bounded_read(self):
+        class BoundedReader:
+            def __init__(self,payload):
+                self.payload=payload
+                self.read_sizes=[]
+            def readline(self,size=-1):
+                self.read_sizes.append(size)
+                return self.payload[:size]
+        reader=BoundedReader(b"x"*(MODULE.MAX_LINE_BYTES+100))
+        stdin=type("FakeStdin",(),{"buffer":reader})()
+        stdout=io.StringIO()
+        stderr=io.StringIO()
+        with patch.object(MODULE.sys,"stdin",stdin), \
+             patch.object(MODULE.sys,"stdout",stdout), \
+             patch.object(MODULE.sys,"stderr",stderr):
+            result=MODULE.main()
+        self.assertEqual(result,2)
+        self.assertEqual(reader.read_sizes,[MODULE.MAX_LINE_BYTES+1])
+        self.assertIn("maximum line size",stderr.getvalue())
+        self.assertEqual(stdout.getvalue(),"")
+
+    def test_main_handles_non_object_payload_without_process_crash(self):
+        payload=(
+            b'[]\n'
+            b'{"jsonrpc":"2.0","id":"ok","method":"initialize","params":{"protocolVersion":"2025-06-18"}}\n'
+        )
+        stdin=type("FakeStdin",(),{"buffer":io.BytesIO(payload)})()
+        stdout=io.StringIO()
+        stderr=io.StringIO()
+        with patch.object(MODULE.sys,"stdin",stdin), \
+             patch.object(MODULE.sys,"stdout",stdout), \
+             patch.object(MODULE.sys,"stderr",stderr):
+            result=MODULE.main()
+        self.assertEqual(result,0)
+        responses=[json.loads(line) for line in stdout.getvalue().splitlines()]
+        self.assertEqual(responses[0]["error"]["code"],-32600)
+        self.assertEqual(responses[1]["id"],"ok")
+
+    def test_main_rejects_duplicate_keys_and_non_json_constants(self):
+        payload=(
+            b'{"jsonrpc":"2.0","jsonrpc":"1.0","id":1,"method":"ping"}\n'
+            b'{"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocolVersion":"2025-06-18","value":NaN}}\n'
+        )
+        stdin=type("FakeStdin",(),{"buffer":io.BytesIO(payload)})()
+        stdout=io.StringIO()
+        stderr=io.StringIO()
+        with patch.object(MODULE.sys,"stdin",stdin), \
+             patch.object(MODULE.sys,"stdout",stdout), \
+             patch.object(MODULE.sys,"stderr",stderr):
+            result=MODULE.main()
+        self.assertEqual(result,0)
+        responses=[json.loads(line) for line in stdout.getvalue().splitlines()]
+        self.assertEqual([item["error"]["code"] for item in responses],[-32700,-32700])
+
 
 if __name__=="__main__":
     unittest.main(verbosity=2)

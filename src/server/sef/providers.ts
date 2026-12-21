@@ -1149,6 +1149,9 @@ export function recordSharedProviderUsage(params: {
   const totalTokens = params.totalTokens === undefined
     ? promptTokens + candidatesTokens
     : validCount(params.totalTokens);
+  if (totalTokens < promptTokens + candidatesTokens) {
+    throw new Error('Provider totalTokens must be at least promptTokens plus candidatesTokens.');
+  }
   const now = new Date().toISOString();
   const rawErr = params.errorMessage || params.error;
   const safeErr = rawErr ? sanitizeProviderError(rawErr) : null;

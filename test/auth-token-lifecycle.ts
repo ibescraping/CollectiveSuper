@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  assertOperatorAuthConfiguration,
   consumeTerminalWebSocketTicket,
   issueExternalAgentToken,
   issueOperatorToken,
@@ -54,6 +55,24 @@ function main() {
   assert.equal(terminalSource.includes('&token='), false, 'The browser must never place the operator bearer credential in a WebSocket URL.');
   assert.ok(terminalSource.includes("fetch('/api/terminal/ws-ticket'"));
   console.log('[PASS] Express proxy trust is explicit and browser terminal URLs carry only one-use tickets.');
+
+  const previousNodeEnv = process.env.NODE_ENV;
+  const previousSessionSecret = process.env.SEF_SESSION_SECRET;
+  try {
+    process.env.NODE_ENV = 'production';
+    delete process.env.SEF_SESSION_SECRET;
+    assert.throws(assertOperatorAuthConfiguration, /SEF_SESSION_SECRET/);
+    process.env.SEF_SESSION_SECRET = 'short-secret';
+    assert.throws(assertOperatorAuthConfiguration, /SEF_SESSION_SECRET/);
+    process.env.SEF_SESSION_SECRET = 's'.repeat(32);
+    assert.doesNotThrow(assertOperatorAuthConfiguration);
+  } finally {
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
+    if (previousSessionSecret === undefined) delete process.env.SEF_SESSION_SECRET;
+    else process.env.SEF_SESSION_SECRET = previousSessionSecret;
+  }
+  console.log('[PASS] Production startup requires a stable session-signing secret of at least 32 bytes.');
 
   const operator = issueOperatorToken('operator:auth-regression');
   const operatorHeader = `Bearer ${operator.token}`;

@@ -340,3 +340,12 @@ The source does not contain the actual public APP_URL/domain. The draft design u
 4. Capture one live task with a verified BIG5 result message ID before calling the remote integration operational.
 
 Verification: GitHub Actions run [50711502121](https://github.com/ibescraping/CollectiveSuper/actions/runs/50711502121) passed on commit `47e638658408efe6d62f5bda1f4146b5c1fb201f`, covering TypeScript, all project suites, local Ollama and Antigravity MCP tests, Python worker tests, shell/JS syntax and production build. Later lease-heartbeat and documentation commits require a fresh CI run against the final branch head before the final delivery claim.
+
+
+## Muse-informed defensive red-team research — 2026-12-21
+
+Added `docs/MUSE-DEFENSIVE-REDTEAM-PLAN.md` from current public Muse security research. This maps high-level public finding classes to controlled tests of our own app: proxy/auth trust, MCP scope enforcement, token lifecycle, BIG5 replay and lease fencing, hostile tool output, OTP redaction, deep-link validation, egress/SSRF policy, credential boundaries, SBOM/CVE triage, and quota-accounting integrity.
+
+The plan explicitly excludes attempts to evade Muse usage limits, obtain unauthorized compute, or test Meta production assets outside the exact live bounty scope. The latest public NebuSec case study says its reported exploits had been patched by publication; it is not evidence of an active unlimited-usage path. The current Meta bounty scope page was inaccessible during research, so scope and allowed techniques must be confirmed manually before any Meta-targeted test.
+
+Local Ollama, BIG5 and Antigravity Remote remain the legitimate paths for reducing hosted-model usage. The plan is a defensive research document; its new documentation commit requires its own CI result.

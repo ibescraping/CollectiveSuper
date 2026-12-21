@@ -506,6 +506,94 @@ function isValidJsonRpcId(value: unknown): value is string | number {
   return typeof value === 'number' && Number.isSafeInteger(value);
 }
 
+
+export interface AntigravityMcpOriginEnvironment {
+  APP_URL?: string;
+  MCP_ALLOWED_ORIGINS?: string;
+  NODE_ENV?: string;
+  PORT?: string;
+}
+
+function configuredOrigin(value: string, production: boolean): string | null {
+  try {
+    const parsed = new URL(value);
+    if (
+      (parsed.protocol !== 'https:' && !(parsed.protocol === 'http:' && !production)) ||
+      parsed.username ||
+      parsed.password ||
+      parsed.search ||
+      parsed.hash
+    ) {
+      return null;
+    }
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Validate browser Origin headers for the Streamable HTTP endpoint.
+ * Native MCP clients may omit Origin; browser-origin requests must exactly match
+ * an explicitly configured application origin or a loopback development origin.
+ */
+export function isAllowedAntigravityMcpOrigin(
+  originHeader: unknown,
+  env: AntigravityMcpOriginEnvironment = process.env
+): boolean {
+  if (originHeader === undefined) return true;
+  if (typeof originHeader !== 'string' || originHeader.length === 0 || originHeader.length > 2048) {
+    return false;
+  }
+
+  let requestOrigin: string;
+  try {
+    const parsed = new URL(originHeader);
+    if (
+      parsed.origin === 'null' ||
+      parsed.origin !== originHeader ||
+      (parsed.protocol !== 'https:' && !(parsed.protocol === 'http:' && env.NODE_ENV !== 'production')) ||
+      parsed.username ||
+      parsed.password
+    ) {
+      return false;
+    }
+    requestOrigin = parsed.origin;
+  } catch {
+    return false;
+  }
+
+  const production = env.NODE_ENV === 'production';
+  const allowed = new Set<string>();
+
+  if (env.APP_URL) {
+    const normalized = configuredOrigin(env.APP_URL, production);
+    if (normalized) allowed.add(normalized);
+  }
+
+  if (env.MCP_ALLOWED_ORIGINS !== undefined) {
+    const entries = env.MCP_ALLOWED_ORIGINS.split(',').map(value => value.trim()).filter(Boolean);
+    for (const entry of entries) {
+      const normalized = configuredOrigin(entry, production);
+      if (!normalized) return false;
+      allowed.add(normalized);
+    }
+  }
+
+  if (!production) {
+    const configuredPort = Number(env.PORT || '3000');
+    const port = Number.isInteger(configuredPort) && configuredPort >= 1 && configuredPort <= 65535
+      ? configuredPort
+      : 3000;
+    for (const host of ['localhost', '127.0.0.1', '[::1]']) {
+      allowed.add('http://' + host + ':' + port);
+      allowed.add('http://' + host + ':5173');
+    }
+  }
+
+  return allowed.has(requestOrigin);
+}
+
 type AntigravityToolFieldSchema = {
   type?: 'string' | 'integer';
   minLength?: number;

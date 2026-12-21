@@ -186,6 +186,7 @@ import {
   getAntigravityTaskInbox,
   getAntigravityTaskStatus,
   handleAntigravityMcpRpc,
+  isAllowedAntigravityMcpOrigin,
   reportAntigravityProgress,
   submitAntigravityResult
 } from './src/server/sef/antigravityRemoteMcp.ts';
@@ -408,6 +409,13 @@ async function startServer() {
           jsonrpc: '2.0',
           id: null,
           error: { code: -32003, message: 'The Antigravity MCP token lacks read capability.' }
+        });
+      }
+      if (!isAllowedAntigravityMcpOrigin(req.headers.origin, process.env)) {
+        return res.status(403).json({
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32003, message: 'The Antigravity MCP request origin is not allowlisted.' }
         });
       }
       if (!req.is('application/json')) {

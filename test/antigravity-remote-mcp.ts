@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {
   ANTIGRAVITY_MCP_TOOLS,
   handleAntigravityMcpRpc,
+  isAllowedAntigravityMcpOrigin,
   type AntigravityMcpPrincipal
 } from '../src/server/sef/antigravityRemoteMcp.ts';
 
@@ -225,3 +226,39 @@ const invalidListParam = handleAntigravityMcpRpc({
 assert.equal((invalidListParam?.error as Record<string, unknown>).code, -32602);
 assert.equal(calls.length, 1);
 console.log('[PASS] Antigravity RPC validates request params and tool names before dispatch.');
+
+
+const productionOriginPolicy = {
+  NODE_ENV: 'production',
+  APP_URL: 'https://control.example'
+};
+assert.equal(isAllowedAntigravityMcpOrigin(undefined, productionOriginPolicy), true);
+assert.equal(isAllowedAntigravityMcpOrigin('https://control.example', productionOriginPolicy), true);
+assert.equal(isAllowedAntigravityMcpOrigin('https://control.example.evil.test', productionOriginPolicy), false);
+assert.equal(isAllowedAntigravityMcpOrigin('https://evil.example', productionOriginPolicy), false);
+assert.equal(isAllowedAntigravityMcpOrigin('https://control.example:444', productionOriginPolicy), false);
+assert.equal(isAllowedAntigravityMcpOrigin('https://control.example/', productionOriginPolicy), false);
+assert.equal(isAllowedAntigravityMcpOrigin('null', productionOriginPolicy), false);
+assert.equal(isAllowedAntigravityMcpOrigin('http://control.example', productionOriginPolicy), false);
+assert.equal(isAllowedAntigravityMcpOrigin('https://user@control.example', productionOriginPolicy), false);
+assert.equal(isAllowedAntigravityMcpOrigin('https://secondary.example', {
+  NODE_ENV: 'production',
+  MCP_ALLOWED_ORIGINS: 'https://control.example,https://secondary.example'
+}), true);
+assert.equal(isAllowedAntigravityMcpOrigin('https://secondary.example.evil.test', {
+  NODE_ENV: 'production',
+  MCP_ALLOWED_ORIGINS: 'https://secondary.example'
+}), false);
+assert.equal(isAllowedAntigravityMcpOrigin('http://localhost:3000', {
+  NODE_ENV: 'development',
+  PORT: '3000'
+}), true);
+assert.equal(isAllowedAntigravityMcpOrigin('http://127.0.0.1:5173', {
+  NODE_ENV: 'development',
+  PORT: '3000'
+}), true);
+assert.equal(isAllowedAntigravityMcpOrigin('http://evil.test:3000', {
+  NODE_ENV: 'development',
+  PORT: '3000'
+}), false);
+console.log('[PASS] Antigravity MCP browser origins are restricted to the configured application or loopback development origins.');

@@ -483,7 +483,7 @@ export async function inspectGeminiCredentials(
           result: {
             id,
             source: 'candidate' as const,
-            label: `Candidate ${index + 1}`,
+            label: `Candidate ${candidateNumber}`,
             fingerprint,
             state: 'DUPLICATE_CREDENTIAL' as const,
             message: `This credential matches ${duplicateOf}; the duplicate was skipped.`,

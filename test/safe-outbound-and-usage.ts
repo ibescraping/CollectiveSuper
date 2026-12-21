@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 
 import { safeOutboundRequest } from '../src/server/sef/safeOutboundHttp.ts';
+import { validateSafeOutboundUrl } from '../src/server/sef/auth.ts';
 import { getSharedProviderIntelligence, recordSharedProviderUsage } from '../src/server/sef/providers.ts';
 import { LocalOllamaAdapter } from '../src/server/providerAdapters.ts';
 
@@ -36,6 +37,17 @@ async function main(): Promise<void> {
 
   const { server, port, requests } = await startTestServer();
   try {
+    assert.equal(validateSafeOutboundUrl('http://192.0.0.1/').ok, false);
+    assert.equal(validateSafeOutboundUrl('http://192.88.99.1/').ok, false);
+    assert.equal(validateSafeOutboundUrl('http://192.0.2.1/').ok, false);
+    assert.equal(validateSafeOutboundUrl('http://[2001:db8::1]/').ok, false);
+    assert.equal(validateSafeOutboundUrl('http://[2002::1]/').ok, false);
+    assert.equal(validateSafeOutboundUrl('https://[2001:4860:4860::8888]/').ok, true);
+    assert.equal(validateSafeOutboundUrl('http://127.0.0.1/', { allowLoopbackInDev: true }).ok, true);
+    process.env.NODE_ENV = 'production';
+    assert.equal(validateSafeOutboundUrl('http://127.0.0.1/', { allowLoopbackInDev: true }).ok, false);
+    process.env.NODE_ENV = 'test';
+    console.log('[PASS] Reserved/special-use IPv4 and IPv6 ranges are rejected; development loopback does not carry into production.');
     const rebinding = await safeOutboundRequest(`http://rebind.example:${port}/`, {
       resolveHost: async () => [{ address: '127.0.0.1', family: 4 }]
     });

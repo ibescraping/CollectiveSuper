@@ -25,7 +25,10 @@ import {
   sendShellSignal
 } from './src/server/sandboxAdapter.ts';
 import { generateProjectManifest, verifyWorkspaceAgainstManifest } from './src/server/workspaceManifest.ts';
-import { createGeminiCredentialInspectorRouter } from './src/server/sef/geminiCredentialInspector.ts';
+import {
+  createGeminiCredentialInspectorRouter,
+  requireGeminiCredentialInspectorJson
+} from './src/server/sef/geminiCredentialInspector.ts';
 import {
   runChiefEngineer,
   runChiefEngineerStream,
@@ -305,6 +308,9 @@ function getWorkspaceFilesystemDiagnostic(): { dfText: string; measurement: Diag
 
 async function startServer() {
   const app = express();
+  // Reject alternate body encodings before the app-wide URL-encoded parser can process them.
+  // The route guard also applies no-store headers to parser and authentication failures.
+  app.use('/api/gemini/credential-inspector', requireGeminiCredentialInspectorJson);
   // Credential inspector requests are parsed with a strict size limit and are deliberately
   // excluded from the generic raw-body capture so candidate credentials are not duplicated.
   app.use('/api/gemini/credential-inspector', express.json({ limit: '16kb' }));

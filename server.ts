@@ -373,6 +373,44 @@ async function startServer() {
     return identity;
   };
   app.use(
+    '/mcp/antigravity',
+    (req, res, next) => {
+      const principal = verifyOperatorBearerHeader(req.headers.authorization);
+      if (!principal || principal.role !== 'external-agent') {
+        res.setHeader('WWW-Authenticate', 'Bearer realm="super-collective-antigravity-big5"');
+        return res.status(401).json({
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32001, message: 'A valid Antigravity BIG5 bearer token is required.' }
+        });
+      }
+      if (principal.tenant !== DEFAULT_TENANT) {
+        return res.status(403).json({
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32003, message: 'This Antigravity MCP token is outside the supported tenant.' }
+        });
+      }
+      const capabilities = Array.isArray(principal.capabilities) ? principal.capabilities : [];
+      if (!capabilities.includes('antigravity:big5:read')) {
+        return res.status(403).json({
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32003, message: 'The Antigravity MCP token lacks read capability.' }
+        });
+      }
+      if (!req.is('application/json')) {
+        return res.status(415).json({
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32600, message: 'MCP Streamable HTTP requests must use application/json.' }
+        });
+      }
+      next();
+    },
+    express.json({ limit: '256kb' })
+  );
+  app.use(
     express.json({
       limit: '500mb',
       verify: (req: any, _res, buf) => {

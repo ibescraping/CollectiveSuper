@@ -125,3 +125,10 @@ The draft proposes:
 - No raw unrestricted shell, credential reads, privilege escalation, or machine-setting writes.
 
 Poppy endpoints, OAuth, and Session verification are not implemented yet. The design is awaiting the project owner's approval, and the actual public HTTPS hostname must be supplied by the runtime APP_URL or a project-owned domain before publication and validator testing.
+
+
+## 10. Local Reasoning and Antigravity Remote BIG5
+
+Project Blackout / Muse Hybrid now includes authenticated local Ollama streaming, a dedicated local BIG5 Ollama worker, and an Antigravity Remote Agent BIG5 integration. The Remote Agent worker runs Ollama in its own Google-managed Linux environment and exchanges task offers, leases, progress and signed results through five fixed MCP tools. Setup, credential, resource, and deployment gates are documented in [docs/ANTIGRAVITY-REMOTE-BIG5.md](docs/ANTIGRAVITY-REMOTE-BIG5.md). The local Ollama API and worker setup are documented in [docs/LOCAL-REASONING-ROUTER.md](docs/LOCAL-REASONING-ROUTER.md).
+
+The Antigravity Remote MCP requires a real deployed HTTPS `APP_URL` before enrollment can publish a reachable endpoint. The host `q` has not been deployed or tested from this branch while SentinelX/Desktop Commander report it offline. CI tests the code and fixtures; it does not provision an Antigravity Remote Agent environment or prove a live model pull.

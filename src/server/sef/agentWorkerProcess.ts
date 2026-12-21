@@ -16,7 +16,8 @@ import {
 import { verifyBig5TransportHeaders } from './transport.ts';
 import { SEF_ARTIFACTS_DIR } from './persistence.ts';
 import { LocalOllamaAdapter } from '../providerAdapters.ts';
-import { validateLocalReasoningTask, ValidatedLocalReasoningTask } from './localReasoningTask.ts';
+import { validateLocalReasoningTask } from './localReasoningTask.ts';
+import type { ValidatedLocalReasoningTask } from './localReasoningTask.ts';
 
 function constantTimeStrEqual(a: string, b: string): boolean {
   const bufA = Buffer.from(a, 'utf8');

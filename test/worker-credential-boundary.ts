@@ -112,6 +112,6 @@ assert.equal(invalidValues.K_SERVICE, undefined);
 assert.equal(invalidValues.GOOGLE_CLOUD_PROJECT, undefined);
 assert.equal(invalidValues.GOOGLE_CLOUD_REGION, undefined);
 assert.equal(invalidValues.TERM, 'xterm-256color', 'unsafe TERM input is rejected and the fixed safe default remains');
-assert.equal(invalidValues.FORCE_COLOR, '2', 'invalid FORCE_COLOR input is rejected and the fixed safe default remains');
+assert.equal(invalidValues.FORCE_COLOR, undefined, 'invalid FORCE_COLOR input is omitted');
 
 console.log('[PASS] Worker and sandbox subprocess environments contain only validated runtime metadata and fixed safe defaults.');

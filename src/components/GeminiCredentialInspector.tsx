@@ -139,7 +139,7 @@ export const GeminiCredentialInspector: React.FC = () => {
       const res = await apiAuthFetch('/api/gemini/credential-inspector/inspect', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ candidates: candidates.map(key => key.trim()).filter(Boolean).map(key => ({ key })) })
+        body: JSON.stringify({ candidates: candidates.map((key, index) => ({ id: `candidate-${index + 1}`, key: key.trim() })).filter(candidate => candidate.key) })
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {

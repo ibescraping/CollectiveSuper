@@ -89,7 +89,7 @@ Security testing should verify that our own accounting and authorization are cor
 - The local Muse Code stdio MCP now validates request IDs, request/notification sequencing, object-only parameters, required and declared tool arguments, JSON types, string lengths/patterns/constants/enums, duplicate JSON keys, and non-JSON constants. Its stdio reader enforces the frame limit before reading an unbounded line; malformed scalar/array payloads return typed errors rather than crashing the process.
 - Worker tests check loopback-only Ollama, HTTPS MCP configuration, redirect rejection, secret-file exclusion, and private state-file permissions.
 - BIG5 implementation and tests cover signed envelopes, correlation IDs, replay checks, acknowledgements, leases, and task expiry; EGRESS-01 and QUOTA-01 have dedicated regression coverage.
-- MCP-01 is partially covered for the Muse Code stdio dispatcher. The Antigravity HTTP path now applies an exact browser-origin policy before parsing, and Express parser failures map to bounded JSON-RPC errors. Unit tests cover malformed/oversized/unsupported-encoding classifications; full HTTP integration tests for content-type/Accept negotiation and parser middleware wiring remain. Remaining planned tests include broader AUTH-03 scope coverage, LINK-01, DATA-01, CRED-01, SUPPLY-01, and QUOTA-02/03.
+- MCP-01 is partially covered for the Muse Code stdio dispatcher. The Antigravity HTTP path now applies an exact browser-origin policy before parsing, and Express parser failures map to bounded JSON-RPC errors. Unit tests cover malformed/oversized/unsupported-encoding classifications; full HTTP integration tests for content-type/Accept negotiation and parser middleware wiring remain. Remaining planned tests include direct HTTP route integration, LINK-01, CRED-01, SUPPLY-01, and QUOTA-02/03. DATA-01 now has synthetic OTP/magic-link fixtures and telemetry write/read regression coverage.
 
 
 ## Repository-specific supply-chain snapshot (checked 2026-12-21)
@@ -147,3 +147,16 @@ Before any test against Meta-controlled systems, verify the current program's ta
 - [x] Verify prefix-like, wildcard-like, and unrelated capabilities grant no access.
 - [ ] Add HTTP route integration coverage for external-agent role, tenant, and bearer-token rejection.
 - Status: exact per-tool capability matrix added; final CI verification pending.
+
+
+### DATA-01 sensitive-data redaction — 2026-12-21
+
+- [x] Redact labelled OTP, one-time, verification, confirmation, security, login, MFA, 2FA, and recovery codes, including digit groups separated by Unicode spaces or dash characters.
+- [x] Redact sensitive query values including OTP/code, verification/confirmation/recovery code, access/refresh/ID token, reset link/token, and magic-link fields.
+- [x] Redact tokens in recognized magic-login, password-reset, email-verification, and recovery-link path segments.
+- [x] Redact full URLs when explicitly labelled as a magic, reset, recovery, or email-verification link.
+- [x] Redact nested object fields such as otp, verificationCode, oneTimeCode, magicLink, passwordResetUrl, and numeric/non-string secret values; preserve unrelated fields such as statusCode and email.
+- [x] Apply redaction to telemetry event names, attribution, attributes, writes, and reads so older persisted trace records are sanitized when read.
+- [x] Add synthetic email-body, Unicode formatting, URL, nested-object, trace-write and trace-read fixtures to the default test suite.
+- [ ] Verify any future email-ingestion, model-context, and artifact pipelines call the shared sanitizer at their own boundaries; this repository has no email-ingestion subsystem to test today.
+- Status: implementation and tests added; final branch-head CI verification pending.

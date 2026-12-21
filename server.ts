@@ -142,6 +142,8 @@ import {
   claimOperatorPasscode,
   getOperatorAuthStatus,
   issueExternalAgentToken,
+  issueTerminalWebSocketTicket,
+  consumeTerminalWebSocketTicket,
   listExternalAgentTokens,
   revokeExternalAgentToken,
   requireOperatorAuth,
@@ -332,6 +334,9 @@ function getWorkspaceFilesystemDiagnostic(): { dfText: string; measurement: Diag
 
 async function startServer() {
   const app = express();
+  // Forwarded identity/client headers are untrusted unless a specific proxy chain is configured.
+  // The control plane currently derives authentication exclusively from verified Bearer credentials.
+  app.set('trust proxy', false);
   const MUSE_CODE_BIG5_IDENTITY_ID = 'agent:muse-code';
   const MUSE_CODE_BIG5_SIGNING_CAPABILITY = 'MUSE_CODE_MESSAGE_SEND';
   const requireMuseCodeRpcCapability = (requiredCapability: 'muse-code:read' | 'muse-code:send') =>
@@ -590,6 +595,15 @@ async function startServer() {
     } catch (err: any) {
       res.status(500).json({ error: err.message });
     }
+  });
+
+  // Browser WebSocket authentication: exchange the Bearer token for a short-lived, one-use ticket.
+  app.post('/api/terminal/ws-ticket', requireOperatorAuth, (req: AuthenticatedRequest, res) => {
+    const sessionId = typeof req.body?.sessionId === 'string' ? req.body.sessionId : '';
+    const issued = issueTerminalWebSocketTicket(req.authPrincipal!, sessionId);
+    if (!issued.ok) return res.status(400).json(issued);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ok: true, ticket: issued.ticket, expiresAt: issued.expiresAt });
   });
 
   // API Route: Create & Verify Sandbox Session (Authenticated)
@@ -2996,26 +3010,28 @@ async function startServer() {
       return;
     }
 
-    const headerAuth = request?.headers?.authorization as string | undefined;
-    const queryToken = url.searchParams.get('token');
-    const candidateAuth = headerAuth || (queryToken ? `Bearer ${queryToken}` : undefined);
-    const principal = verifyOperatorBearerHeader(candidateAuth);
-    if (!principal) {
-      ws.send(
-        JSON.stringify({
-          type: 'error',
-          code: 'UNAUTHORIZED',
-          error: 'Operator Bearer authentication required for /ws/terminal.'
-        })
-      );
-      ws.close(1008, 'UNAUTHORIZED');
-      return;
-    }
-
     const sessionId = url.searchParams.get('sessionId') || '';
     if (!sessionId) {
       ws.send(JSON.stringify({ type: 'error', code: 'MISSING_SESSION_ID', error: 'sessionId query parameter is required.' }));
       ws.close(1008, 'Missing sessionId');
+      return;
+    }
+
+    // Browser WebSocket APIs cannot set Authorization headers; use a one-use ticket instead.
+    // Non-browser clients may authenticate with an Authorization header, never a URL bearer token.
+    const headerAuth = request?.headers?.authorization as string | undefined;
+    const headerPrincipal = verifyOperatorBearerHeader(headerAuth);
+    const ticketPrincipal = consumeTerminalWebSocketTicket(url.searchParams.get('ticket'), sessionId);
+    const principal = headerPrincipal || ticketPrincipal;
+    if (!principal || principal.role !== 'operator-admin') {
+      ws.send(
+        JSON.stringify({
+          type: 'error',
+          code: 'UNAUTHORIZED',
+          error: 'A valid operator Bearer header or one-use terminal WebSocket ticket is required.'
+        })
+      );
+      ws.close(1008, 'UNAUTHORIZED');
       return;
     }
 

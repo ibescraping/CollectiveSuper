@@ -104,7 +104,7 @@ function errorSignals(error: any): { status: number | null; text: string } {
     bodyText = '';
   }
   const sourceText = [
-    error?.message,
+    typeof error === 'string' ? error : error?.message,
     error?.status,
     error?.code,
     error?.error?.message,
@@ -112,10 +112,12 @@ function errorSignals(error: any): { status: number | null; text: string } {
     bodyText
   ].filter(value => value !== undefined && value !== null).join(' ');
   const explicitStatus = Number(
-    error?.status ??
-    error?.response?.status ??
-    error?.error?.code ??
-    (typeof error?.code === 'number' ? error.code : NaN)
+    typeof error === 'string'
+      ? NaN
+      : error?.status ??
+        error?.response?.status ??
+        error?.error?.code ??
+        (typeof error?.code === 'number' ? error.code : NaN)
   );
   const messageStatus = sourceText.match(/\bHTTP\s+(\d{3})\b/i);
   const status = Number.isFinite(explicitStatus) && explicitStatus > 0

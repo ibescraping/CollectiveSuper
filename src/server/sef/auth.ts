@@ -43,9 +43,22 @@ export interface AuthenticatedRequest extends Request {
   authPrincipal?: AuthenticatedPrincipal;
 }
 
+function hasConfiguredSessionSigningSecret(): boolean {
+  const configured = process.env.SEF_SESSION_SECRET?.trim();
+  return Boolean(configured && Buffer.byteLength(configured, 'utf8') >= 32);
+}
+
+export function assertOperatorAuthConfiguration(): void {
+  if (process.env.NODE_ENV === 'production' && !hasConfiguredSessionSigningSecret()) {
+    throw new Error('SEF_SESSION_SECRET must be configured as a shared secret of at least 32 bytes in production.');
+  }
+}
+
 function getSessionSigningSecret(): string {
   const configured = process.env.SEF_SESSION_SECRET?.trim();
-  return configured && configured.length >= 16 ? configured : IN_MEMORY_SESSION_FALLBACK;
+  if (configured && Buffer.byteLength(configured, 'utf8') >= 32) return configured;
+  assertOperatorAuthConfiguration();
+  return IN_MEMORY_SESSION_FALLBACK;
 }
 
 function isPlaceholderEnvPasscode(raw: string | undefined): boolean {
@@ -67,14 +80,17 @@ function constantTimeStrEqual(a: string, b: string): boolean {
 
 export function getOperatorAuthStatus(): {
   envPasscodeConfigured: boolean;
+  sessionSigningSecretConfigured: boolean;
   claimed: boolean;
   claimRequired: boolean;
 } {
   const envPasscodeConfigured = !isPlaceholderEnvPasscode(process.env.SEF_OPERATOR_PASSCODE);
+  const sessionSigningSecretConfigured = hasConfiguredSessionSigningSecret();
   const claim = readJsonStore<OperatorClaimRecord | null>(CLAIM_STORE_KEY, null);
   const claimed = Boolean(claim?.hash);
   return {
     envPasscodeConfigured,
+    sessionSigningSecretConfigured,
     claimed,
     claimRequired: !envPasscodeConfigured && !claimed
   };

@@ -639,7 +639,7 @@ export class LocalOllamaAdapter implements IModelProviderAdapter {
     const body = await response.json() as { models?: Array<{ name?: string; model?: string; details?: { family?: string; parameter_size?: string } }> };
     const models = Array.isArray(body.models) ? body.models : [];
     this.discoveredModels = models
-      .map(entry => {
+      .map((entry): ProviderModelSpec | null => {
         const modelId = String(entry.name || entry.model || '').trim();
         if (!modelId) return null;
         const size = entry.details?.parameter_size ? ' · ' + entry.details.parameter_size : '';
@@ -650,7 +650,7 @@ export class LocalOllamaAdapter implements IModelProviderAdapter {
           supportsStreaming: true,
           supportsTools: false,
           costPer1MTokensUsd: 0.0
-        } satisfies ProviderModelSpec;
+        };
       })
       .filter((model): model is ProviderModelSpec => model !== null);
     return [...this.discoveredModels];

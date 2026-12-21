@@ -359,7 +359,7 @@ Local Ollama, BIG5 and Antigravity Remote remain the legitimate paths for reduci
 - [x] Exclude host state, local environment files, node_modules, and host build output from the image context.
 - [x] Pin the CI Bun version to the same version used by the image.
 - [x] Build and boot the production image in CI; validate HTTP readiness, SQLite compatibility, and runtime executables.
-- Status: implemented in source; final verification depends on the new branch-head CI run.
+- Status: PASS. GitHub Actions run [50740187419](https://github.com/ibescraping/CollectiveSuper/actions/runs/50740187419) on commit `a5c6052811d1acc012d9446a7044f1f5fa5fde41` passed the full project suite, Docker image build, and production-container boot smoke test.
 
 **PERSIST-01 — durable shared control-plane state**
 - [ ] Replace instance-local SQLite WAL state with a shared transactional database and tested migration path.
@@ -386,4 +386,11 @@ Local Ollama, BIG5 and Antigravity Remote remain the legitimate paths for reduci
 - [x] Refuse production startup on Cloud Run unless `SEF_ALLOW_EPHEMERAL_STATE=true` is explicitly supplied.
 - [x] Only the disposable evaluation deployment helper supplies that runtime opt-in; the Knative manifest omits it.
 - [x] Add regression coverage for local development, production outside Cloud Run, blocked Cloud Run production startup, invalid opt-in, and explicit disposable opt-in.
-- Status: implemented; final branch-head CI verification pending. This gate does not substitute for PERSIST-01 durable-state migration.
+- Status: PASS on commit `a5c6052811d1acc012d9446a7044f1f5fa5fde41`, CI run `50740187419`. This gate does not substitute for PERSIST-01 durable-state migration.
+
+
+### Container verification evidence
+
+- GitHub Actions [50740187419](https://github.com/ibescraping/CollectiveSuper/actions/runs/50740187419) completed successfully on `a5c6052811d1acc012d9446a7044f1f5fa5fde41`.
+- The run passed dependency installation, Python/observer/shell validation, the default deployment-guard check, TypeScript and full test suites, production image build, and live container HTTP/toolchain smoke checks.
+- This is CI evidence for the image and startup contract only. No Google Cloud project, service, public URL, Secret Manager grant, or production deployment was changed or claimed.

@@ -15,9 +15,10 @@ spec:
         run.googleapis.com/execution-environment: gen2
         # Enable official Cloud Run Sandbox launcher extension at /usr/local/gcp/bin/sandbox
         run.googleapis.com/sandbox: enabled
-        # Concurrency and autoscaling bounds
+        # PERSIST-01: keep disposable evaluation to one instance until state is durable and shared.
+        # The application startup guard still requires explicit SEF_ALLOW_EPHEMERAL_STATE=true.
         autoscaling.knative.dev/minScale: "1"
-        autoscaling.knative.dev/maxScale: "10"
+        autoscaling.knative.dev/maxScale: "1"
         run.googleapis.com/cpu-throttling: "false"
     spec:
       containerConcurrency: 16

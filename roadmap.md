@@ -394,3 +394,13 @@ Local Ollama, BIG5 and Antigravity Remote remain the legitimate paths for reduci
 - GitHub Actions [50740187419](https://github.com/ibescraping/CollectiveSuper/actions/runs/50740187419) completed successfully on `a5c6052811d1acc012d9446a7044f1f5fa5fde41`.
 - The run passed dependency installation, Python/observer/shell validation, the default deployment-guard check, TypeScript and full test suites, production image build, and live container HTTP/toolchain smoke checks.
 - This is CI evidence for the image and startup contract only. No Google Cloud project, service, public URL, Secret Manager grant, or production deployment was changed or claimed.
+
+
+## Worker credential boundary — 2026-12-21
+
+**CRED-01 — subprocess credential isolation**
+- [x] Replace sandbox child environment denylist with a validated allowlist of runtime metadata.
+- [x] Fix both agent worker task subprocesses so run-node-check and run-tsc-check receive the sanitized environment explicitly.
+- [x] Block provider credentials, worker bearer tokens, session/operator secrets, database URLs, proxy credentials, cloud credential file paths, SSH agent sockets, package-manager auth, shell startup hooks, runtime injection variables, and arbitrary application settings.
+- [x] Add default-suite tests for accepted metadata, fixed defaults, blocked secret names, and unsafe value rejection.
+- Status: implementation committed; final CI run pending.

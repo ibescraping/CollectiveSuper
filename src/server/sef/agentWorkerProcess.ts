@@ -14,6 +14,7 @@ import {
   verifyBig5Envelope
 } from './big5.ts';
 import { verifyBig5TransportHeaders } from './transport.ts';
+import { sanitizeEnvironmentVariables } from './childProcessEnvironment.ts';
 import { SEF_ARTIFACTS_DIR } from './persistence.ts';
 import { LocalOllamaAdapter } from '../providerAdapters.ts';
 import { validateLocalReasoningTask } from './localReasoningTask.ts';
@@ -343,6 +344,7 @@ async function main() {
               const out = execFileSync('node', commandArgs, {
                 cwd: worktreePath,
                 encoding: 'utf8',
+                env: sanitizeEnvironmentVariables(process.env),
                 timeout: 15000
               });
               outputText = out;
@@ -366,6 +368,7 @@ async function main() {
               const out = execFileSync(process.execPath, args, {
                 cwd: worktreePath,
                 encoding: 'utf8',
+                env: sanitizeEnvironmentVariables(process.env),
                 timeout: 45000
               });
               outputText = out || 'TypeScript type-check (tsc --noEmit) passed with 0 errors.';

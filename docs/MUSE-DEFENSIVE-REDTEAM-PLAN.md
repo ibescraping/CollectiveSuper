@@ -160,3 +160,14 @@ Before any test against Meta-controlled systems, verify the current program's ta
 - [x] Add synthetic email-body, Unicode formatting, URL, nested-object, trace-write and trace-read fixtures to the default test suite.
 - [ ] Verify any future email-ingestion, model-context, and artifact pipelines call the shared sanitizer at their own boundaries; this repository has no email-ingestion subsystem to test today.
 - Status: implementation and tests added; final branch-head CI verification pending.
+
+
+### CRED-01 child-process credential isolation — 2026-12-21
+
+- [x] Replace sandbox child environment inheritance with an explicit validated runtime allowlist.
+- [x] Keep fixed PATH/HOME/TMP directories and safe shell defaults; disable interactive Git credential prompts and system Git config.
+- [x] Exclude worker bearer tokens, session/passcode secrets, model provider keys, database/cache URLs, package registry credentials, cloud credential files/tokens, proxy settings, SSH agent sockets, Git credential helpers, shell startup hooks, runtime loader overrides, Python injection paths, and arbitrary app variables.
+- [x] Apply the same sanitizer to worker task subprocesses; run-node-check and run-tsc-check previously inherited the full worker process environment.
+- [x] Add synthetic regression coverage for the allowlist, blocked credential classes, fixed HOME/PATH/tmp, and unsafe values.
+- [ ] Verify any future worker subprocess action is added through the same helper and does not use implicit environment inheritance.
+- Status: implementation and tests added; final branch-head CI verification pending.

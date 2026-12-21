@@ -48,7 +48,7 @@ function main() {
   const operatorHeader = `Bearer ${operator.token}`;
   assert.ok(verifyOperatorBearerHeader(operatorHeader));
   assert.equal(verifyOperatorBearerHeader(operatorHeader, { nowMs: operator.principal.expiresAt }), null);
-  assert.equal(verifyOperatorBearerHeader('bearer ' + operator.token), null, 'Authorization scheme comparison remains strict');
+  assert.ok(verifyOperatorBearerHeader('bearer ' + operator.token), 'HTTP authentication schemes are case-insensitive');
   assert.equal(verifyOperatorBearerHeader(operatorHeader + 'x'), null);
   assert.equal(verifyOperatorBearerHeader('Bearer ' + 'A'.repeat(20_000)), null);
   console.log('[PASS] Operator tokens verify, expire at the exact boundary, and reject malformed/oversized headers.');

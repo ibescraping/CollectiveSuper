@@ -404,3 +404,21 @@ Local Ollama, BIG5 and Antigravity Remote remain the legitimate paths for reduci
 - [x] Block provider credentials, worker bearer tokens, session/operator secrets, database URLs, proxy credentials, cloud credential file paths, SSH agent sockets, package-manager auth, shell startup hooks, runtime injection variables, and arbitrary application settings.
 - [x] Add default-suite tests for accepted metadata, fixed defaults, blocked secret names, and unsafe value rejection.
 - Status: implementation committed; final CI run pending.
+
+
+## Google credential privilege audit — 2026-12-21
+
+**Feature:** Machines & Terminal → Google Key Audit  
+**State:** Implemented as a read-only, operator-authenticated workbench.
+
+- Compares one standard Gemini control key with up to five candidate keys.
+- Probes only the fixed Gemini models.list endpoint using x-goog-api-key; one request per credential, sequentially, without inference generation or retries.
+- Optionally inspects API key metadata using the application runtime's separate authenticated gcloud identity and a supplied project ID + key resource ID.
+- Confirms authorization-key status only when Google metadata returns serviceAccountEmail; key string prefixes are not used as evidence.
+- Optionally reads direct project IAM role bindings for a bound service account, highlighting sensitive role names. Inherited folder/organization grants and resource-level bindings remain outside the report.
+- No API key string is persisted, logged, placed in a URL, passed to gcloud, or included in the report. The endpoint is operator-authenticated, has a 32 KiB route-local body parser, and clears request references after processing.
+- No generateContent request, container creation, Cloud Run Admin API call, API key mutation, IAM mutation, or quota-avoidance behavior is implemented.
+- The UI includes the current AI Studio Build Mode, Antigravity Individual plan and Cloud Run quota baseline with official source links.
+- Test suite: test/google-credential-audit.ts; included in npm test.
+
+**Interpretation:** Google authorization keys are service-account-bound bearer credentials for supported APIs. The currently documented authorization-key services are Gemini API and Vertex AI. A bound service account with broad direct project roles is an important credential-risk finding, but this tool does not claim the key can use Cloud Run resource-management APIs or create unlimited preview containers. A model catalogue result does not prove paid-tier generation or a specific quota; a paid/billable inference probe is intentionally excluded.

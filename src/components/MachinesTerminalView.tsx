@@ -13,6 +13,7 @@ import { SessionManagerPanel } from './SessionManagerPanel';
 import { CloudRunProvisioningPanel } from './CloudRunProvisioningPanel';
 import { ReconnaissancePanel } from './ReconnaissancePanel';
 import { CloudRunContainerLauncherCard } from './CloudRunContainerLauncherCard';
+import { GoogleCredentialAuditorPanel } from './GoogleCredentialAuditorPanel';
 import { apiAuthFetch, formatBytesCompact } from '../utils/workspaceApi';
 import {
   Server,
@@ -77,7 +78,7 @@ export const MachinesTerminalView: React.FC<MachinesTerminalViewProps> = ({
   onRefreshStatus,
   onRefreshOverview
 }) => {
-  const [subTab, setSubTab] = useState<'targets' | 'terminal' | 'sessions' | 'cloud-run' | 'recon'>('targets');
+  const [subTab, setSubTab] = useState<'targets' | 'terminal' | 'sessions' | 'cloud-run' | 'recon' | 'google-keys'>('targets');
 
   // Enrollment form for Owned Linux VM / Remote Linux Host
   const [targetType, setTargetType] = useState<'GCE_LINUX_VM' | 'ENROLLED_LINUX_HOST'>('GCE_LINUX_VM');
@@ -313,7 +314,8 @@ export const MachinesTerminalView: React.FC<MachinesTerminalViewProps> = ({
             { id: 'terminal', label: 'Sandbox Terminal', icon: <Terminal className="w-3.5 h-3.5" /> },
             { id: 'sessions', label: `Sandbox Sessions (${sessions.length})`, icon: <ListTree className="w-3.5 h-3.5" /> },
             { id: 'cloud-run', label: 'Cloud Run Worker Setup', icon: <Cloud className="w-3.5 h-3.5" /> },
-            { id: 'recon', label: 'Environment Recon', icon: <ShieldCheck className="w-3.5 h-3.5" /> }
+            { id: 'recon', label: 'Environment Recon', icon: <ShieldCheck className="w-3.5 h-3.5" /> },
+            { id: 'google-keys', label: 'Google Key Audit', icon: <KeyRound className="w-3.5 h-3.5" /> }
           ].map(t => (
             <button
               key={t.id}
@@ -616,6 +618,13 @@ export const MachinesTerminalView: React.FC<MachinesTerminalViewProps> = ({
           report={reconReport}
           onRefresh={onRefreshStatus}
           isRefreshing={isProbing}
+        />
+      )}
+
+      {subTab === 'google-keys' && (
+        <GoogleCredentialAuditorPanel
+          isAuthenticated={isAuthenticated}
+          onFocusAuth={onFocusAuth}
         />
       )}
     </div>

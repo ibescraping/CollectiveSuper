@@ -176,6 +176,7 @@ import {
 } from './src/server/sef/hyperscaleCodebaseEngine.ts';
 import { verifyBig5TransportHeaders } from './src/server/sef/transport.ts';
 import { safeOutboundRequest } from './src/server/sef/safeOutboundHttp.ts';
+import { auditGoogleCredentialBatch, GoogleCredentialAuditInputError } from './src/server/sef/googleCredentialAuditor.ts';
 import {
   ANTIGRAVITY_REMOTE_AGENT_ID,
   ANTIGRAVITY_REMOTE_SCOPES,
@@ -430,6 +431,38 @@ async function startServer() {
     },
     express.json({ limit: '256kb' })
   );
+  // Operator-only, read-only Google credential audit. This route owns its small JSON parser
+  // and is registered before the generic raw-body parser so credential strings are not copied to req.rawBody.
+  app.post(
+    '/api/sef/google-credential-audit',
+    requireOperatorAuth,
+    express.json({ limit: '32kb', strict: true }),
+    async (req: AuthenticatedRequest, res: any) => {
+      res.setHeader('Cache-Control', 'no-store, max-age=0');
+      res.setHeader('Pragma', 'no-cache');
+      try {
+        const report = await auditGoogleCredentialBatch(req.body);
+        return res.json(report);
+      } catch (error: any) {
+        const status = error instanceof GoogleCredentialAuditInputError ? 400 : 502;
+        const message = error instanceof GoogleCredentialAuditInputError
+          ? error.message
+          : 'Google credential audit failed. Sensitive input and provider error details were discarded.';
+        return res.status(status).json({ error: message });
+      } finally {
+        const body = req.body && typeof req.body === 'object' ? req.body : {};
+        if (body.baseline && typeof body.baseline === 'object') body.baseline.apiKey = '';
+        if (Array.isArray(body.candidates)) {
+          for (const candidate of body.candidates) {
+            if (candidate && typeof candidate === 'object') candidate.apiKey = '';
+          }
+        }
+        req.body = undefined;
+        delete (req as any).rawBody;
+      }
+    }
+  );
+
   app.use(
     express.json({
       limit: '500mb',

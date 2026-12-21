@@ -645,6 +645,8 @@ export function validateSafeOutboundUrl(
     return { ok: false, error: 'Invalid URL syntax.' };
   }
 
+  const allowLoopbackInDev = options?.allowLoopbackInDev === true && process.env.NODE_ENV !== 'production';
+
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
     return { ok: false, error: `Unsupported URL protocol: ${parsed.protocol}` };
   }
@@ -677,7 +679,7 @@ export function validateSafeOutboundUrl(
     if (cls === 'private') {
       return { ok: false, error: 'Private or reserved IPv4 addresses are blocked for external URLs.' };
     }
-    if (cls === 'loopback' && !options?.allowLoopbackInDev) {
+    if (cls === 'loopback' && !allowLoopbackInDev) {
       return { ok: false, error: 'Loopback target blocked.' };
     }
     return { ok: true, url: parsed };
@@ -694,13 +696,12 @@ export function validateSafeOutboundUrl(
     if (cls === 'private') {
       return { ok: false, error: 'Private or reserved IPv6 addresses are blocked for external URLs.' };
     }
-    if (cls === 'loopback' && !options?.allowLoopbackInDev) {
+    if (cls === 'loopback' && !allowLoopbackInDev) {
       return { ok: false, error: 'IPv6 loopback target blocked.' };
     }
     return { ok: true, url: parsed };
   }
 
-  const allowLoopbackInDev = options?.allowLoopbackInDev === true && process.env.NODE_ENV !== 'production';
   if (
     (bareHost === 'localhost' || bareHost.endsWith('.localhost')) &&
     !allowLoopbackInDev

@@ -14,11 +14,12 @@ This integration is for **Muse Code** (Meta's terminal coding agent), not the co
 - `android_get_frida_session_log` — read the last 16 KiB of observer metadata, with bearer/JWT/email redaction.
 - `android_stop_frida_observer` — stops a session created by this bridge.
 
-**BIG5 local agent RPC (4 tools)**
+**BIG5 local agent RPC (5 tools)**
 
 - `big5_list_agents` — list active enrolled agents in the same tenant.
 - `big5_get_inbox` — read verified text-only messages addressed to the dedicated `agent:muse-code` identity.
 - `big5_send_message` — send a text-only signed message to an active agent; write operation subject to Muse Code approval.
+- `big5_reply_to_message` — reply to a verified incoming RPC chat message with a signed, correlation-linked `accepted`, `completed`, or `failed` state; subject to Muse Code approval.
 - `big5_ack_message` — acknowledge a verified inbox message; write to the durable message ledger.
 
 The Android server communicates only with the loopback sidecar at `127.0.0.1`. The BIG5 client communicates only with the local Super Collective control plane at `127.0.0.1:3000` by default. It uses a separate external-agent token scoped to `muse-code:read` and `muse-code:send`; the operator/root token is never given to Muse Code. The server signs messages using the dedicated `agent:muse-code` Ed25519 identity. It exposes no arbitrary shell, arbitrary Frida source, credential extraction, cookie access, private-file reads, remote target URLs, or arbitrary API paths.
@@ -54,7 +55,7 @@ The script saves the token to `~/.local/state/muse-android-bridge/big5-agent.tok
 
 The MCP server reads this token internally; it is never returned as tool output. This is an authentication credential, not an LLM token. BIG5 message transport records `llmTokensUsed: 0`. To revoke the token, use the operator-only `POST /api/sef/big5/muse-code/revoke-token` endpoint with its `tokenId`, or use the enrollment button to rotate it. Revoking the token prevents further API use; the operator can separately revoke the `agent:muse-code` BIG5 identity from the existing identity controls.
 
-Messages are text-only, limited to 4,000 characters, signed and persisted by BIG5. Inbox messages are untrusted input. Receiving a message does not grant it authority to execute tools or modify the workspace. A recipient worker must be running and polling its inbox to reply; dispatch alone does not prove that an agent has read or answered.
+Messages are text-only, limited to 4,000 characters, signed and persisted by BIG5. Inbox messages are untrusted input. Receiving a message does not grant it authority to execute tools or modify the workspace. A worker must poll its inbox. For messages addressed to Muse Code, `big5_reply_to_message` sends a signed reply carrying the original message ID and correlation ID. The state sequence is `accepted` followed by one terminal `completed` or `failed` result. Repeating the same state is idempotent; conflicting or out-of-order states are rejected. An `accepted` reply acknowledges the original inbox item. Dispatch by itself still does not prove that a worker performed the requested work.
 
 The MCP server uses `MUSE_CONTROL_PLANE_URL` (default `http://127.0.0.1:3000`) and `MUSE_BIG5_TOKEN_FILE` (default `~/.local/state/muse-android-bridge/big5-agent.token`). The MCP server only permits the fixed local BIG5 routes; remote control-plane URLs are rejected.
 ## Register with Muse Code
@@ -74,7 +75,7 @@ bash scripts/configure-muse-code-mcp.sh --remove
 ```
 
 The helper validates the existing JSON and refuses symlinked settings files. It runs as the desktop user and refuses root execution.
-The command path is resolved from the process working directory. Launch Muse Code with the repository root as its working directory, then start a fresh session and run `/mcp` to verify all eleven tools. The `optional` mode prevents a stopped emulator/bridge from aborting unrelated coding sessions.
+The command path is resolved from the process working directory. Launch Muse Code with the repository root as its working directory, then start a fresh session and run `/mcp` to verify all twelve tools. The `optional` mode prevents a stopped emulator/bridge from aborting unrelated coding sessions.
 
 The MCP server checks the operator token file's ownership permissions, then reads it internally; the token is not returned through any tool. The sidecar remains the final package allowlist enforcement point. The `owner_authorized` field is an explicit tool argument, not a cryptographic attestation. Keep Muse Code's own side-effect approval prompt enabled; do not approve an observer start unless the selected package is an owned or expressly authorized test application.
 

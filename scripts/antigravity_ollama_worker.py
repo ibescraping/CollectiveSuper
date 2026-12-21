@@ -13,11 +13,13 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import urllib.parse
 from pathlib import Path
 from typing import Any
 
 MCP_URL = os.environ.get("ANTIGRAVITY_BIG5_MCP_URL", "").strip()
 MCP_TOKEN = os.environ.get("ANTIGRAVITY_BIG5_TOKEN", "").strip()
+USE_NETWORK_SECRET = os.environ.get("ANTIGRAVITY_BIG5_USE_NETWORK_SECRET", "").lower() == "true"
 OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
 MODEL_ID = os.environ.get("OLLAMA_MODEL_ID", "qwen2.5:1.5b").strip()
 STATE_PATH = Path(os.environ.get(
@@ -38,6 +40,14 @@ STOP = False
 RPC_ID = 0
 
 
+class RejectRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, request: Any, fp: Any, code: int, message: str, headers: Any, newurl: str) -> None:
+        return None
+
+
+NO_REDIRECT_OPENER = urllib.request.build_opener(RejectRedirects())
+
+
 def log(message: str) -> None:
     print("[antigravity-big5-worker] " + message, file=sys.stderr, flush=True)
 
@@ -54,12 +64,13 @@ signal.signal(signal.SIGTERM, stop_handler)
 def ensure_config() -> None:
     if not MCP_URL:
         raise RuntimeError("Set ANTIGRAVITY_BIG5_MCP_URL in Antigravity Project Settings → Environment.")
-    if not MCP_TOKEN:
-        raise RuntimeError("Set ANTIGRAVITY_BIG5_TOKEN in Antigravity Project Settings → Environment.")
-    if not MCP_URL.startswith("https://"):
-        raise RuntimeError("ANTIGRAVITY_BIG5_MCP_URL must be a public HTTPS URL.")
-    if not MCP_URL.rstrip("/").endswith("/mcp/antigravity"):
+    parsed = urllib.parse.urlparse(MCP_URL)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+        raise RuntimeError("ANTIGRAVITY_BIG5_MCP_URL must be a clean public HTTPS URL without embedded credentials, query, or fragment.")
+    if not parsed.path.rstrip("/").endswith("/mcp/antigravity"):
         raise RuntimeError("ANTIGRAVITY_BIG5_MCP_URL must end with /mcp/antigravity.")
+    if not MCP_TOKEN and not USE_NETWORK_SECRET:
+        raise RuntimeError("Set ANTIGRAVITY_BIG5_TOKEN, or set ANTIGRAVITY_BIG5_USE_NETWORK_SECRET=true and configure a host-scoped Antigravity Network Secret for the MCP hostname.")
     if not MODEL_ID:
         raise RuntimeError("OLLAMA_MODEL_ID must be non-empty.")
 
@@ -69,9 +80,11 @@ def http_json(url: str, payload: dict[str, Any], headers: dict[str, str] | None 
     request_headers = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
     if headers:
         request_headers.update(headers)
+    if url == MCP_URL and MCP_TOKEN:
+        request_headers["Authorization"] = "Bearer " + MCP_TOKEN
     request = urllib.request.Request(url, data=body, headers=request_headers, method="POST")
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with NO_REDIRECT_OPENER.open(request, timeout=timeout) as response:
             raw = response.read(2 * 1024 * 1024)
             decoded = raw.decode("utf-8", errors="replace")
             return response.status, json.loads(decoded) if decoded.strip() else None
@@ -239,7 +252,7 @@ def ollama_generate(task: dict[str, Any], context: str) -> tuple[str, dict[str, 
     output: list[str] = []
     usage = {"prompt": 0, "completion": 0, "total": 0}
     try:
-        with urllib.request.urlopen(request, timeout=360) as response:
+        with NO_REDIRECT_OPENER.open(request, timeout=360) as response:
             for raw_line in response:
                 if STOP:
                     raise RuntimeError("Worker received a shutdown signal during local inference.")

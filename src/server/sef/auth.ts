@@ -6,6 +6,7 @@ import { readJsonStore, withTransaction, writeJsonStore } from './persistence.ts
 const CLAIM_STORE_KEY = 'operator_auth_claim_v1';
 const AGENT_TOKENS_STORE_KEY = 'external_agent_tokens_v1';
 const IN_MEMORY_SESSION_FALLBACK = crypto.randomBytes(32).toString('hex');
+const SESSION_TOKEN_AUDIENCE = 'super-collective-control-plane';
 
 interface OperatorClaimRecord {
   salt: string;
@@ -28,6 +29,7 @@ export interface ExternalAgentTokenRecord {
 }
 
 export interface AuthenticatedPrincipal {
+  audience: string;
   principalId: string;
   role: 'operator-admin' | 'external-agent';
   capabilities?: string[];
@@ -169,6 +171,7 @@ export function issueOperatorToken(
 ): { token: string; principal: AuthenticatedPrincipal } {
   const now = Date.now();
   const principal: AuthenticatedPrincipal = {
+    audience: SESSION_TOKEN_AUDIENCE,
     principalId,
     role: 'operator-admin',
     capabilities: ['*'],
@@ -241,6 +244,7 @@ export function issueExternalAgentToken(params: {
   });
 
   const principal: AuthenticatedPrincipal = {
+    audience: SESSION_TOKEN_AUDIENCE,
     principalId,
     role: 'external-agent',
     capabilities,
@@ -409,6 +413,7 @@ export function verifyOperatorBearerHeader(
     if (
       !parsed ||
       typeof parsed !== 'object' ||
+      parsed.audience !== SESSION_TOKEN_AUDIENCE ||
       typeof parsed.principalId !== 'string' ||
       !parsed.principalId.trim() ||
       parsed.principalId.length > 160 ||

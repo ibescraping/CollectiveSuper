@@ -721,6 +721,19 @@ function setNoStore(res: express.Response): void {
   res.setHeader('Pragma', 'no-cache');
 }
 
+export function requireGeminiCredentialInspectorJson(
+  req: express.Request,
+  res: express.Response,
+  next: express.NextFunction
+): void {
+  setNoStore(res);
+  if (!req.is('application/json')) {
+    res.status(415).json({ error: 'Credential inspector endpoints accept application/json requests only.' });
+    return;
+  }
+  next();
+}
+
 export function createGeminiCredentialInspectorRouter(): express.Router {
   const router = express.Router();
 
